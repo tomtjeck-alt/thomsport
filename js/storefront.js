@@ -1085,15 +1085,34 @@ window.THOMSPORT_STOREFRONT = (function () {
     let activeIdx = 0;
     let isPlaying = true;
     let autoChain = true;
-    let chainTimer = null;
+    let tickTimer = null;
+    let elapsedSec = 0;
+    const SLIDE_DURATION = 7;
+
+    function updateProgressUI() {
+      const bar = document.getElementById("cin-progress-fill");
+      const timeEl = document.getElementById("cin-timecode");
+      if (bar) bar.style.width = `${Math.min(100, (elapsedSec / SLIDE_DURATION) * 100)}%`;
+      if (timeEl) timeEl.textContent = `00:0${Math.min(SLIDE_DURATION, Math.floor(elapsedSec))} / 00:0${SLIDE_DURATION}`;
+    }
 
     function resetTimer() {
-      if (chainTimer) clearInterval(chainTimer);
-      if (isPlaying && autoChain && !playlist[activeIdx].videoUrl) {
-        chainTimer = setInterval(() => {
-          activeIdx = (activeIdx + 1) % playlist.length;
-          draw();
-        }, 7000);
+      if (tickTimer) clearInterval(tickTimer);
+      elapsedSec = 0;
+      updateProgressUI();
+      if (isPlaying && !playlist[activeIdx].videoUrl) {
+        tickTimer = setInterval(() => {
+          elapsedSec += 0.25;
+          if (elapsedSec >= SLIDE_DURATION) {
+            if (autoChain) {
+              activeIdx = (activeIdx + 1) % playlist.length;
+              draw();
+              return;
+            }
+            elapsedSec = 0;
+          }
+          updateProgressUI();
+        }, 250);
       }
     }
 
@@ -1114,12 +1133,14 @@ window.THOMSPORT_STOREFRONT = (function () {
                 <span>${esc(cur.subtitle)}</span>
               </div>
             </div>
+            ${!cur.videoUrl ? `<div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,0.18);z-index:4;"><div id="cin-progress-fill" style="height:100%;width:0%;background:#ff6b00;transition:width 0.25s linear;"></div></div>` : ""}
           </div>
           <div class="cinema-controls">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="cin-prev" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">&#9664; Précédent</button>
               <button type="button" class="btn btn-primary btn-sm" id="cin-play">${isPlaying ? "&#10074;&#10074; Pause" : "&#9654; Lecture"}</button>
               <button type="button" class="btn btn-outline btn-sm" id="cin-next" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Suivant &#9654;</button>
+              ${!cur.videoUrl ? `<span id="cin-timecode" style="font-family:var(--font-mono);font-size:0.74rem;color:#ff9c54;">00:00 / 00:07</span>` : ""}
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-family:var(--font-mono);font-size:0.74rem;color:#94a3b8;">${activeIdx + 1} / ${playlist.length}</span>
@@ -1131,7 +1152,7 @@ window.THOMSPORT_STOREFRONT = (function () {
 
         <div class="cinema-playlist">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;">
-            <strong style="font-family:var(--font-display);font-size:0.9rem;color:var(--navy);">PROGRAMME ATELIER (${playlist.length} SÉQUENCES)</strong>
+            <strong style="font-family:var(--font-display);font-size:0.9rem;color:var(--navy);">PROGRAMME ATELIER (${playlist.length} VIDÉOS)</strong>
             <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--orange-hover);font-weight:700;">100 % INTÉGRÉ</span>
           </div>
           ${playlist.map((item, idx) => `
