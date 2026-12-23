@@ -481,6 +481,38 @@ window.THOMSPORT_DATA = (function () {
       colors: ["Bleu Nuit / Orange", "Noir / Orange", "Gris Anthracite / Blanc", "Vert / Or"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 38 }
+    },
+    {
+      id: "TS-BK-020",
+      name: "Ensemble Maillot de Basket (Débardeur + Short)",
+      category: "ensembles",
+      badge: "BASKET PRO",
+      isPro: false,
+      image: "assets/images/maillot-basket.jpg",
+      simplePrice: 12500,
+      complexExtra: 3500,
+      simpleDesc: "Ensemble débardeur + short basket en maille respirante coupe standard unie.",
+      complexDesc: "Tenue basket compétition avec col V contrasté, bandes latérales orange, flocage nom et numéro avant/arrière.",
+      fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant"],
+      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Rouge / Blanc", "Vert / Or"],
+      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+      stock: { XS: 5, S: 10, M: 16, L: 16, XL: 12, XXL: 6 }
+    },
+    {
+      id: "TS-HB-021",
+      name: "Ensemble Maillot de Handball Pro",
+      category: "ensembles",
+      badge: "HANDBALL PRO",
+      isPro: false,
+      image: "assets/images/maillot-handball.jpg",
+      simplePrice: 12000,
+      complexExtra: 3500,
+      simpleDesc: "Maillot manches courtes renforcé + short handball en tissu sport résistant aux tractions.",
+      complexDesc: "Tenue handball compétition à coutures renforcées, empiècements épaules contrastés et flocage club complet.",
+      fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "interlock"],
+      colors: ["Bleu Nuit / Orange", "Blanc / Marine", "Rouge / Noir", "Vert / Or"],
+      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+      stock: { XS: 5, S: 10, M: 16, L: 16, XL: 12, XXL: 6 }
     }
   ];
 
@@ -501,9 +533,9 @@ window.THOMSPORT_DATA = (function () {
     },
     {
       id: "pack-club",
-      title: "Pack Club Sportif Complet (-15%)",
-      desc: "Maillot match, ensemble jogging complet et sac pochon aux couleurs de votre club.",
-      productIds: ["TS-HT-001", "TS-EN-007", "TS-SC-006"],
+      title: "Pack Club Basket & Handball (-15%)",
+      desc: "Ensemble basket ou handball, ensemble jogging complet et sac pochon aux couleurs de votre club.",
+      productIds: ["TS-BK-020", "TS-EN-007", "TS-SC-006"],
       discount: 0.15
     }
   ];
@@ -512,8 +544,8 @@ window.THOMSPORT_DATA = (function () {
     {
       id: "CMD-2026-104",
       date: "2026-12-21",
-      customer: "SOCA BTP Douala",
-      phone: "+237 699 42 18 05",
+      customer: "Client Entreprise Douala",
+      phone: "+237 698 10 07 82",
       profile: "Entreprise",
       productId: "TS-TR-010",
       productName: "Tenue de Travail Haute Visibilité",
@@ -526,13 +558,13 @@ window.THOMSPORT_DATA = (function () {
       color: "Bleu Nuit / Fluo",
       total: 530000,
       status: "En couture",
-      notes: "Logo SOCA brodé poitrine + dos, bandes ISO 20471."
+      notes: "Broderie Thom'Sport poitrine + dos, bandes EN ISO 20471."
     },
     {
       id: "CMD-2026-105",
       date: "2026-12-22",
-      customer: "Clinique Espoir Yaoundé",
-      phone: "+237 677 15 90 33",
+      customer: "Client Santé Yaoundé",
+      phone: "+237 698 10 07 82",
       profile: "Entreprise",
       productId: "TS-TR-013",
       productName: "Blouse de Travail Professionnelle",
@@ -545,26 +577,26 @@ window.THOMSPORT_DATA = (function () {
       color: "Bleu Nuit / Orange",
       total: 187500,
       status: "Reçue",
-      notes: "Modèle simple + broderie nom clinique sur poche poitrine."
+      notes: "Modèle simple + broderie poche poitrine Thom'Sport."
     },
     {
       id: "CMD-2026-106",
       date: "2026-12-22",
-      customer: "FC Lionceaux Bafoussam",
-      phone: "+237 655 88 12 40",
+      customer: "Club Basket & Handball Bafoussam",
+      phone: "+237 698 10 07 82",
       profile: "Club Sportif",
-      productId: "TS-EN-008",
-      productName: "Ensemble Maillot + Short",
+      productId: "TS-BK-020",
+      productName: "Ensemble Maillot de Basket (Débardeur + Short)",
       complexity: "complex",
       fabricId: "maillot-pique",
       fabricName: "Maillot Piqué",
       marking: "flocage",
       qty: 25,
       sizeNotes: "Numéros 1 à 25, tailles S à XL",
-      color: "Vert / Or",
+      color: "Bleu Nuit / Orange",
       total: 400000,
       status: "Flocage / Broderie",
-      notes: "Tissu maillot piqué + flocage numéros dos."
+      notes: "Tissu maillot piqué + flocage numéros avant et dos."
     }
   ];
 

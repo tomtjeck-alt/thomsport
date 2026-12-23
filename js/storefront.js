@@ -550,9 +550,15 @@ window.THOMSPORT_STOREFRONT = (function () {
         const finalTotal = subtotal - promoAmount;
 
         footEl.innerHTML = `
-          <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
             <input type="text" id="promo-input" value="${esc(st.promoCode)}" placeholder="Code promo (THOM15)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;" />
             <button type="button" class="btn btn-outline btn-sm" id="apply-promo-btn">Appliquer</button>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="btn btn-outline btn-sm" style="width:100%;justify-content:center;cursor:pointer;border-style:dashed;">
+              <span id="cart-attach-label">+ Joindre une pièce jointe (logo, photo modèle, PDF)</span>
+              <input type="file" id="cart-attach-file" accept="image/*,.pdf,.dst,.pes" hidden />
+            </label>
           </div>
           <div class="summary-row" style="font-size:0.88rem;margin-bottom:4px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
           ${promoRate > 0 ? `<div class="summary-row" style="font-size:0.88rem;color:var(--green);margin-bottom:4px;"><dt>Promo ${esc(st.promoCode)} (-15%)</dt><dd>-${S.formatFCFA(promoAmount)}</dd></div>` : ""}
@@ -562,6 +568,19 @@ window.THOMSPORT_STOREFRONT = (function () {
             <button type="button" class="btn btn-whatsapp" id="checkout-wa-btn">Commander via WhatsApp</button>
           </div>
         `;
+
+        let cartAttachmentName = "";
+        const cartAttachInp = document.getElementById("cart-attach-file");
+        const cartAttachLbl = document.getElementById("cart-attach-label");
+        if (cartAttachInp && cartAttachLbl) {
+          cartAttachInp.addEventListener("change", () => {
+            const f = cartAttachInp.files && cartAttachInp.files[0];
+            if (!f) return;
+            cartAttachmentName = f.name;
+            cartAttachLbl.textContent = `Pièce jointe prête : ${f.name}`;
+            S.showToast(`Pièce jointe ajoutée au panier : ${f.name}`);
+          });
+        }
 
         cartEl.querySelectorAll("[data-cart-dec]").forEach((b) => {
           b.addEventListener("click", () => S.updateCartQty(b.getAttribute("data-cart-dec"), -1));
@@ -593,7 +612,9 @@ window.THOMSPORT_STOREFRONT = (function () {
             color: first.color,
             sizeNotes: summaryTxt,
             total: finalTotal,
-            notes: "Commande passée depuis le panier boutique."
+            notes: cartAttachmentName
+              ? `Commande boutique · Pièce jointe : ${cartAttachmentName}`
+              : "Commande passée depuis le panier boutique."
           });
           S.clearCart();
           document.getElementById("cart-drawer").hidden = true;
@@ -604,7 +625,8 @@ window.THOMSPORT_STOREFRONT = (function () {
           const lines = st.cart.map((i) =>
             `- ${i.qty}x ${i.name} | ${i.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | ${i.fabricName} | Taille ${i.size} = ${S.formatFCFA(i.unitPrice * i.qty)}`
           ).join("\n");
-          const msg = `Bonjour Thom'Sport COLLECTION ! Voici ma commande :\n${lines}\nTotal : ${S.formatFCFA(finalTotal)}`;
+          const attLine = cartAttachmentName ? `\nPièce jointe : ${cartAttachmentName}` : "";
+          const msg = `Bonjour Thom'Sport COLLECTION ! Voici ma commande :\n${lines}${attLine}\nTotal : ${S.formatFCFA(finalTotal)}`;
           window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
         });
       }
@@ -700,7 +722,7 @@ window.THOMSPORT_STOREFRONT = (function () {
           <div class="form-row-2">
             <div class="field">
               <label for="${prefix}-q-client">Client / Entreprise / Club</label>
-              <input type="text" id="${prefix}-q-client" placeholder="Ex : SOCA BTP Douala" required />
+              <input type="text" id="${prefix}-q-client" placeholder="Ex : Client Entreprise Douala" required />
             </div>
             <div class="field">
               <label for="${prefix}-q-phone">Téléphone / WhatsApp</label>
@@ -868,9 +890,11 @@ window.THOMSPORT_STOREFRONT = (function () {
       complexity: "simple",
       fabricId: st0.products[0].fabrics[0],
       markingId: "broderie",
-      text: "MON ENTREPRISE",
+      text: "THOM'SPORT",
       number: "10",
-      threadColor: MARKING_COLORS[0]
+      threadColor: MARKING_COLORS[0],
+      attachmentName: "",
+      attachmentThumb: ""
     };
 
     function draw() {
@@ -894,7 +918,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             <span class="atelier-tech-pill">${esc(techLabel)}</span>
             ${mark.id !== "standard" ? `
               <div class="atelier-live-stamp" style="color:${esc(cur.threadColor.hex)};">
-                <span class="stamp-name">${esc(cur.text || "VOTRE NOM")}</span>
+                <span class="stamp-name">${esc(cur.text || "THOM'SPORT")}</span>
                 ${cur.number ? `<span class="stamp-num">${esc(cur.number)}</span>` : ""}
               </div>
             ` : ""}
@@ -915,7 +939,7 @@ window.THOMSPORT_STOREFRONT = (function () {
           <h3 style="margin:0;font-family:var(--font-display);color:var(--navy);">Configurer votre pièce en direct</h3>
           <div class="form-row-2">
             <div class="field">
-              <label for="at-prod">Article (19 collections)</label>
+              <label for="at-prod">Article (${st.products.length} collections)</label>
               <select id="at-prod">
                 ${st.products.map((item) => `<option value="${item.id}" ${item.id === p.id ? "selected" : ""}>${esc(item.name)} (${S.formatFCFA(item.simplePrice)})</option>`).join("")}
               </select>
@@ -958,6 +982,21 @@ window.THOMSPORT_STOREFRONT = (function () {
               ${MARKING_COLORS.map((c, idx) => `<button type="button" class="color-dot ${c.hex === cur.threadColor.hex ? "active" : ""}" style="background:${c.hex};" title="${esc(c.name)}" data-at-color="${idx}"></button>`).join("")}
             </div>
           </div>
+          <div class="field">
+            <label>Pièce jointe (Logo, Photo modèle, Motif broderie / PDF)</label>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;border-style:dashed;">
+                + Joindre un fichier (PNG, JPG, PDF, DST)
+                <input type="file" id="at-attach-file" accept="image/*,.pdf,.svg,.dst,.pes" hidden />
+              </label>
+              ${cur.attachmentName ? `
+                <span class="upload-thumb-chip">
+                  ${cur.attachmentThumb ? `<img src="${cur.attachmentThumb}" alt="${esc(cur.attachmentName)}" />` : `<span>&#128206;</span>`}
+                  <span>${esc(cur.attachmentName)}</span>
+                </span>
+              ` : `<span style="font-size:0.78rem;color:var(--text-muted);">Optionnel</span>`}
+            </div>
+          </div>
           <div class="form-actions" style="padding-top:6px;">
             <button type="button" class="btn btn-primary btn-lg" id="at-add-cart">Ajouter au panier (${S.formatFCFA(unit)})</button>
             <button type="button" class="btn btn-whatsapp btn-lg" id="at-wa">Commander sur WhatsApp</button>
@@ -977,7 +1016,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       document.getElementById("at-text").addEventListener("input", (e) => {
         cur.text = e.target.value;
         const stampName = root.querySelector(".stamp-name");
-        if (stampName) stampName.textContent = cur.text || "VOTRE NOM";
+        if (stampName) stampName.textContent = cur.text || "THOM'SPORT";
       });
       document.getElementById("at-num").addEventListener("input", (e) => {
         cur.number = e.target.value;
@@ -996,6 +1035,17 @@ window.THOMSPORT_STOREFRONT = (function () {
           }
         }
       });
+      const atAttach = document.getElementById("at-attach-file");
+      if (atAttach) {
+        atAttach.addEventListener("change", () => {
+          const f = atAttach.files && atAttach.files[0];
+          if (!f) return;
+          cur.attachmentName = f.name;
+          cur.attachmentThumb = (f.type && f.type.startsWith("image/")) ? URL.createObjectURL(f) : "";
+          draw();
+          S.showToast(`Pièce jointe ajoutée : ${f.name}`);
+        });
+      }
       root.querySelectorAll("[data-at-color]").forEach((btn) => {
         btn.addEventListener("click", () => {
           cur.threadColor = MARKING_COLORS[Number(btn.getAttribute("data-at-color"))] || MARKING_COLORS[0];
@@ -1005,7 +1055,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       document.getElementById("at-add-cart").addEventListener("click", () => {
         S.addToCart({
           productId: p.id,
-          name: `${p.name} [${cur.text || "Perso"}${cur.number ? " #" + cur.number : ""}]`,
+          name: `${p.name} [${cur.text || "Perso"}${cur.number ? " #" + cur.number : ""}]${cur.attachmentName ? " · PJ: " + cur.attachmentName : ""}`,
           image: p.image,
           size: p.sizes[Math.min(1, p.sizes.length - 1)],
           color: `${p.colors[0]} / Fil ${cur.threadColor.name}`,
@@ -1020,7 +1070,8 @@ window.THOMSPORT_STOREFRONT = (function () {
         S.showToast("Création Atelier ajoutée au panier !");
       });
       document.getElementById("at-wa").addEventListener("click", () => {
-        const msg = `Bonjour Thom'Sport COLLECTION ! Personnalisation Atelier : ${p.name} | ${cur.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Marquage : ${mark.label} (${cur.threadColor.name}) | Texte : ${cur.text} ${cur.number ? "#" + cur.number : ""} | Prix : ${S.formatFCFA(unit)}`;
+        const pj = cur.attachmentName ? ` | Pièce jointe : ${cur.attachmentName}` : "";
+        const msg = `Bonjour Thom'Sport COLLECTION ! Personnalisation Atelier : ${p.name} | ${cur.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Marquage : ${mark.label} (${cur.threadColor.name}) | Texte : ${cur.text} ${cur.number ? "#" + cur.number : ""}${pj} | Prix : ${S.formatFCFA(unit)}`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
     }
@@ -1037,7 +1088,7 @@ window.THOMSPORT_STOREFRONT = (function () {
     draw();
   }
 
-  // CINEMA MACHINES SPLIT PLAYER (4 Real MP4/WebM Videos, 100% Integrated)
+  // CINEMA MACHINES SPLIT PLAYER (4 Real Live-Action MP4 Videos — Black Athletes & Real Machines)
   function initCinemaMachines() {
     const root = document.getElementById("cinema-machines-root");
     const uploadInp = document.getElementById("machine-video-upload");
@@ -1048,7 +1099,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         id: "vid-01",
         tag: "VIDÉO 01 · FILM OFFICIEL",
         title: "ATELIER BRODERIE & FLOCAGE SUR MESURE",
-        subtitle: "BRODEUSE MULTI-TÊTES · FIL HAUTE DENSITÉ · CAMEROUN",
+        subtitle: "BRODEUSE MULTI-TÊTES · FIL HAUTE DENSITÉ · THOM'SPORT CAMEROUN",
         badge: "MP4",
         image: "assets/images/machine-brodeuse.jpg",
         videoUrl: "assets/videos/film-atelier-thomsport.mp4"
@@ -1057,28 +1108,28 @@ window.THOMSPORT_STOREFRONT = (function () {
         id: "vid-02",
         tag: "VIDÉO 02 · MACHINE À COUDRE",
         title: "MACHINE À COUDRE & PIQUEUSE INDUSTRIELLE",
-        subtitle: "CONFECTION TISSU GRIM · SALOPETTES & TENUES DE TRAVAIL",
-        badge: "VIDÉO",
+        subtitle: "PIQÛRE INDUSTRIELLE TISSU GRIM · SALOPETTES & TENUES DE TRAVAIL",
+        badge: "MP4",
         image: "assets/images/machine-couture.jpg",
-        videoUrl: "assets/videos/video-couture.webm"
+        videoUrl: "https://assets.mixkit.co/videos/45527/45527-720.mp4"
       },
       {
         id: "vid-03",
-        tag: "VIDÉO 03 · LA SALLE (SPORT)",
-        title: "LA SALLE · TENUES DE SPORT EN ACTION",
-        subtitle: "MAILLOTS PIQUÉ, LISSE, MOULANT & ENSEMBLES CLUB",
+        tag: "VIDÉO 03 · LA SALLE (BASKET & SPORT)",
+        title: "LA SALLE · TENUES DE BASKET & SPORT EN ACTION",
+        subtitle: "MAILLOTS BASKET, HANDBALL & ENSEMBLES CLUB THOM'SPORT",
         badge: "MP4",
         image: "assets/images/la-salle-sport.jpg",
-        videoUrl: "https://assets.mixkit.co/videos/724/724-720.mp4"
+        videoUrl: "https://assets.mixkit.co/videos/2285/2285-720.mp4"
       },
       {
         id: "vid-04",
         tag: "VIDÉO 04 · TRAINING & ENDURANCE",
         title: "ENTRAÎNEMENT INTENSIF & PERFORMANCE",
-        subtitle: "TEXTILES RESPIRANTS & SURVÊTEMENTS COTON JOGGING",
+        subtitle: "TEXTILES RESPIRANTS & SURVÊTEMENTS COTON JOGGING THOM'SPORT",
         badge: "MP4",
         image: "assets/images/campaign-runner.jpg",
-        videoUrl: "https://assets.mixkit.co/videos/725/725-720.mp4"
+        videoUrl: "https://assets.mixkit.co/videos/32813/32813-720.mp4"
       }
     ];
 
@@ -1244,7 +1295,7 @@ window.THOMSPORT_STOREFRONT = (function () {
 
     const allProds = S.getState().products;
     const step1List = allProds.filter((p) => ["TS-TR-010", "TS-TR-013", "TS-TR-015", "TS-HT-001", "TS-HT-002", "TS-HT-009", "TS-HT-003"].includes(p.id));
-    const step2List = allProds.filter((p) => ["TS-TR-011", "TS-BS-004", "TS-BS-005", "TS-EN-007", "TS-EN-008"].includes(p.id));
+    const step2List = allProds.filter((p) => ["TS-TR-011", "TS-BK-020", "TS-HB-021", "TS-BS-004", "TS-BS-005", "TS-EN-007", "TS-EN-008"].includes(p.id));
     const step3List = allProds.filter((p) => ["TS-TR-012", "TS-TR-014", "TS-CH-016", "TS-CH-017", "TS-CH-018", "TS-CH-019", "TS-SC-006"].includes(p.id));
 
     const chosen = {
