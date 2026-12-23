@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2C4E"/>
+      <stop offset="100%" stop-color="#0D1930"/>
+    </linearGradient>
+    <linearGradient id="navyLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#243B64"/>
+      <stop offset="100%" stop-color="#13223F"/>
+    </linearGradient>
+    <linearGradient id="whiteGarment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0D1930" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+
+  <g filter="url(#shadow)">
+    <!-- Drawstrings -->
+    <path d="M170 155 C140 245 140 390 168 478" fill="none" stroke="#F97316" stroke-width="9" stroke-linecap="round"/>
+    <path d="M430 155 C460 245 460 390 432 478" fill="none" stroke="#F97316" stroke-width="9" stroke-linecap="round"/>
+    <!-- Bag body -->
+    <path d="M175 130 Q300 148 425 130 L446 490 Q446 512 422 512 L178 512 Q154 512 154 490 Z" fill="url(#navy)"/>
+    <!-- Cinch top -->
+    <path d="M172 130 Q300 152 428 130 L432 164 Q300 184 168 164 Z" fill="#0B1325"/>
+    <line x1="170" y1="156" x2="430" y2="156" stroke="#F97316" stroke-width="5"/>
+    <!-- Bottom corner reinforcements -->
+    <path d="M154 452 L212 512 L178 512 Q154 512 154 490 Z" fill="#F97316"/>
+    <path d="M446 452 L388 512 L422 512 Q446 512 446 490 Z" fill="#F97316"/>
+    <circle cx="176" cy="492" r="7" fill="#0B1325" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="424" cy="492" r="7" fill="#0B1325" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+    <g transform="translate(300,326)">
+    <circle r="48" fill="#0D1930" stroke="#F97316" stroke-width="6.7"/>
+    <text x="0" y="17.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="45.6" fill="#FFFFFF">TS</text>
+  </g>
+</svg>

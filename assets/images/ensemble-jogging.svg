@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2C4E"/>
+      <stop offset="100%" stop-color="#0D1930"/>
+    </linearGradient>
+    <linearGradient id="navyLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#243B64"/>
+      <stop offset="100%" stop-color="#13223F"/>
+    </linearGradient>
+    <linearGradient id="whiteGarment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0D1930" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+
+  <g filter="url(#shadow)">
+    <!-- Jacket left -->
+    <g transform="translate(-76,12) scale(0.76)">
+      <path d="M225 110 L132 155 L88 430 L142 438 L184 248 L184 490 Q300 502 416 490 L416 248 L458 438 L512 430 L468 155 L375 110 Z" fill="url(#navy)"/>
+      <rect x="242" y="92" width="116" height="44" rx="10" fill="#13223F" stroke="#F97316" stroke-width="3.5"/>
+      <line x1="300" y1="126" x2="300" y2="494" stroke="#F97316" stroke-width="6"/>
+      <path d="M132 155 L148 150 L104 432 L88 430 Z" fill="#F97316"/>
+      <path d="M468 155 L452 150 L496 432 L512 430 Z" fill="#F97316"/>
+    </g>
+    <!-- Pants right -->
+    <g transform="translate(214,96) scale(0.78)">
+      <path d="M196 95 L404 95 L428 505 L344 505 L300 250 L256 505 L172 505 Z" fill="url(#navyLight)"/>
+      <rect x="196" y="95" width="208" height="32" rx="6" fill="#0B1325"/>
+      <path d="M196 127 L211 127 L187 505 L172 505 Z" fill="#F97316"/>
+      <path d="M389 127 L404 127 L428 505 L413 505 Z" fill="#F97316"/>
+    </g>
+  </g>
+    <g transform="translate(194,174)">
+    <circle r="17" fill="#0D1930" stroke="#F97316" stroke-width="2.4"/>
+    <text x="0" y="6.1" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="16.1" fill="#FFFFFF">TS</text>
+  </g>
+    <g transform="translate(492,232)">
+    <circle r="16" fill="#0D1930" stroke="#F97316" stroke-width="2.2"/>
+    <text x="0" y="5.8" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="15.2" fill="#FFFFFF">TS</text>
+  </g>
+</svg>

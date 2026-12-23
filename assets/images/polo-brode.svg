@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2C4E"/>
+      <stop offset="100%" stop-color="#0D1930"/>
+    </linearGradient>
+    <linearGradient id="navyLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#243B64"/>
+      <stop offset="100%" stop-color="#13223F"/>
+    </linearGradient>
+    <linearGradient id="whiteGarment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0D1930" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+
+  <g filter="url(#shadow)">
+    <path d="M214 122 L114 180 L146 256 L194 234 L194 486 Q300 498 406 486 L406 234 L454 256 L486 180 L386 122 Z" fill="url(#navy)"/>
+    <path d="M236 116 L296 172 L252 176 L212 128 Z" fill="#1E355E" stroke="#F97316" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M364 116 L304 172 L348 176 L388 128 Z" fill="#1E355E" stroke="#F97316" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="288" y="164" width="24" height="82" rx="4" fill="#0B1426" stroke="#2D4774" stroke-width="2"/>
+    <circle cx="300" cy="186" r="4.5" fill="#F97316"/>
+    <circle cx="300" cy="212" r="4.5" fill="#F97316"/>
+    <circle cx="300" cy="236" r="4.5" fill="#F97316"/>
+    <path d="M138 242 L152 254 L194 234 L190 222 Z" fill="#F97316"/>
+    <path d="M462 242 L448 254 L406 234 L410 222 Z" fill="#F97316"/>
+  </g>
+    <g transform="translate(356,224)">
+    <circle r="21" fill="#0D1930" stroke="#F97316" stroke-width="2.9"/>
+    <text x="0" y="7.6" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="19.9" fill="#FFFFFF">TS</text>
+  </g>
+</svg>

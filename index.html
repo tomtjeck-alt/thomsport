@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thom'Sport COLLECTION Cameroun — Sport, Tenues de Travail, Flocage &amp; Broderie</title>
+  <meta name="description" content="Fabrication au Cameroun de tenues de travail (tissu Grim, salopettes, chasubles, blouses, tabliers, chemises d'entreprise, chapeaux) et vêtements de sport avec flocage et broderie professionnels." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%230c172b' stroke='%23f97316' stroke-width='5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ETS%3C/text%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="assets/images/chapeau-brousse.jpg" />
+  <link rel="preload" as="image" href="assets/images/casquette-filet.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Announcement bar -->
+  <div class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-text">
+        <strong>THOM'SPORT COLLECTION CAMEROUN</strong> &middot; Sport, Tenues de Travail (Tissu Grim), Flocage &amp; Broderie &middot; Livraison partout au Cameroun
+      </div>
+      <div class="topbar-badges">
+        <span class="promo-chip" id="copy-promo-btn" title="Cliquer pour copier le code">CODE : <strong>THOM15</strong> (-15%)</span>
+        <a href="#admin" class="topbar-link" id="nav-admin-top">Admin</a>
+        <a href="#production" class="topbar-link" id="nav-prod-top">Atelier de Tom</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#accueil" class="brand" id="brand-logo">
+        <span class="brand-mark" aria-hidden="true">TS</span>
+        <span class="brand-text">
+          <span class="brand-name">Thom'<span>Sport</span></span>
+          <span class="brand-sub">COLLECTION</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigation principale" id="main-nav">
+        <a href="#accueil" data-route="accueil">Accueil</a>
+        <a href="#boutique" data-route="boutique">Boutique</a>
+        <a href="#tissus" data-route="tissus">Tissus</a>
+        <a href="#votre-modele" data-route="votre-modele">Devis &amp; Modèle</a>
+        <a href="#packs" data-route="packs">Packs -15%</a>
+        <a href="#avis" data-route="avis">Avis</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="open-search-btn" aria-label="Rechercher un article" title="Rechercher">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="open-wishlist-btn" aria-label="Mes favoris" title="Favoris">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="badge-count" id="wishlist-count">0</span>
+        </button>
+        <button type="button" class="cart-btn" id="open-cart-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Panier</span>
+          <span class="cart-badge" id="cart-count">0</span>
+        </button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#accueil">Accueil</a>
+      <a href="#boutique">Boutique</a>
+      <a href="#tissus">Tissus</a>
+      <a href="#votre-modele">Devis &amp; Modèle</a>
+      <a href="#packs">Packs -15%</a>
+      <a href="#avis">Avis</a>
+      <div class="mobile-nav-divider"></div>
+      <a href="#admin">Espace Admin</a>
+      <a href="#production">Atelier de Tom</a>
+    </div>
+  </header>
+
+  <!-- Main App View Container -->
+  <main id="app-root">
+    <!-- PUBLIC STOREFRONT VIEW -->
+    <div id="view-storefront">
+      <!-- Hero Section -->
+      <section class="hero" id="accueil">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker">Fabrication au Cameroun &middot; Sport &amp; Vêtements Professionnels</p>
+            <h1>ESPRIT DE VICTOIRE.<br /><span>QUALITÉ D'ATELIER.</span></h1>
+            <p class="hero-lead">
+              Tenues de travail haute visibilité (<strong>tissu Grim</strong>), salopettes, chasubles, blouses, tabliers, chemises d'entreprise, chapeaux et équipements sportifs cousus sur mesure avec <strong>flocage</strong> et <strong>broderie</strong> haute densité.
+            </p>
+            <div class="hero-ctas">
+              <a href="#boutique" class="btn btn-primary btn-lg" id="hero-open-shop">Explorer la boutique (FCFA)</a>
+              <a href="#votre-modele" class="btn btn-outline-light btn-lg" id="hero-open-quote">Devis modèle simple / compliqué</a>
+            </div>
+            <div class="hero-metrics">
+              <div>
+                <strong>17</strong>
+                <span>Modèles Pro &amp; Sport</span>
+              </div>
+              <div>
+                <strong>11</strong>
+                <span>Tissus dont Grim &amp; Polo</span>
+              </div>
+              <div>
+                <strong>-25%</strong>
+                <span>Remise gros volumes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-showcase" aria-label="Aperçu de la nouvelle gamme professionnelle">
+            <div class="showcase-card showcase-main" data-quick-product="TS-TR-010">
+              <img src="assets/images/tenue-travail.jpg" alt="Tenue de travail haute visibilité Thom'Sport" />
+              <div class="showcase-caption">
+                <span class="tag">Nouvelle gamme Pro</span>
+                <strong>Tenue de Travail ISO</strong>
+                <span>Modèle simple dès 18 000 FCFA</span>
+              </div>
+            </div>
+            <div class="showcase-stack">
+              <div class="showcase-card" data-quick-product="TS-TR-011">
+                <img src="assets/images/salopette.jpg" alt="Salopette de travail Thom'Sport" />
+                <div class="showcase-caption-sm">
+                  <strong>Salopette Grim</strong>
+                  <span>15 000 FCFA</span>
+                </div>
+              </div>
+              <div class="showcase-card" data-quick-product="TS-TR-012">
+                <img src="assets/images/chasuble.jpg" alt="Chasuble haute visibilité Thom'Sport" />
+                <div class="showcase-caption-sm">
+                  <strong>Chasuble Pro</strong>
+                  <span>4 500 FCFA</span>
+                </div>
+              </div>
+              <div class="showcase-card" data-quick-product="TS-CH-017">
+                <img src="assets/images/casquette.jpg" alt="Casquette brodée Thom'Sport" />
+                <div class="showcase-caption-sm">
+                  <strong>Chapeaux &amp; Casquettes</strong>
+                  <span>4 000 FCFA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Value strip -->
+      <section class="value-strip">
+        <div class="container value-grid">
+          <div class="value-item">
+            <strong>Modèle simple vs compliqué</strong>
+            <span>Tarif clair de base + option complexité transparente</span>
+          </div>
+          <div class="value-item">
+            <strong>Stock suivi en atelier</strong>
+            <span>Disponibilité produits et métrage tissus suivis en inventaire</span>
+          </div>
+          <div class="value-item">
+            <strong>MTN MoMo &amp; Orange Money</strong>
+            <span>Paiement sécurisé + commande rapide par WhatsApp</span>
+          </div>
+          <div class="value-item">
+            <strong>Douala, Yaoundé &amp; Régions</strong>
+            <span>Coursier local et expédition agences partout au Cameroun</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog Section -->
+      <section class="section" id="boutique">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Catalogue complet FCFA</p>
+              <h2>Nos Articles Pro &amp; Sport</h2>
+            </div>
+            <div class="pricing-mode-bar" role="group" aria-label="Mode d'affichage tarifaire">
+              <span class="pricing-mode-label">Afficher le tarif :</span>
+              <button type="button" class="mode-pill active" data-price-mode="simple" id="mode-simple-btn">Modèle simple</button>
+              <button type="button" class="mode-pill" data-price-mode="complex" id="mode-complex-btn">Modèle compliqué</button>
+            </div>
+          </div>
+
+          <div class="pricing-explainer" id="pricing-explainer">
+            <strong>Tarification transparente :</strong> chaque article affiche son <strong>prix du modèle simple</strong> (coupe standard). Si votre modèle est <strong>compliqué</strong> (multipoches, bandes réfléchissantes ISO 20471, empiècements bicolores ou coupe technique), basculez sur <em>Modèle compliqué</em> ou choisissez l'option dans la fiche produit.
+          </div>
+
+          <!-- Category filter bar -->
+          <div class="filter-bar" id="category-filters" role="tablist" aria-label="Filtrer par catégorie"></div>
+
+          <!-- Product Grid -->
+          <div class="product-grid" id="product-grid"></div>
+        </div>
+      </section>
+
+      <!-- Fabrics Section -->
+      <section class="section section-alt" id="tissus">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Matières premières d'atelier</p>
+              <h2>Nos 11 Tissus Disponibles</h2>
+              <p class="section-sub">Sélectionnés pour la résistance sur chantier, le confort en entreprise et la performance sportive.</p>
+            </div>
+            <div class="fabric-filter-pills" id="fabric-filters">
+              <button type="button" class="filter-chip active" data-fabric-group="all">Tous (11)</button>
+              <button type="button" class="filter-chip" data-fabric-group="travail">Tenues de travail &amp; Pro</button>
+              <button type="button" class="filter-chip" data-fabric-group="sport">Maillots &amp; Sport</button>
+              <button type="button" class="filter-chip" data-fabric-group="coton">Cotons &amp; Polos</button>
+            </div>
+          </div>
+          <div class="fabric-grid" id="fabric-grid"></div>
+        </div>
+      </section>
+
+      <!-- Custom Model & Bulk Quote Section -->
+      <section class="section" id="votre-modele">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Fabrication sur mesure &amp; gros volumes</p>
+              <h2>Commander votre modèle (Simple ou Compliqué)</h2>
+              <p class="section-sub">Entreprises, chantiers, clubs, écoles ou particuliers : estimez instantanément votre devis en FCFA avec remises automatiques dès 50 pièces.</p>
+            </div>
+          </div>
+
+          <div class="quote-layout">
+            <form class="quote-form card" id="custom-quote-form">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="q-profile">Votre profil</label>
+                  <select id="q-profile" required>
+                    <option value="Entreprise">Entreprise / Chantier</option>
+                    <option value="Club Sportif">Club Sportif</option>
+                    <option value="Association / École">Association / École</option>
+                    <option value="Événement">Événement</option>
+                    <option value="Particulier">Particulier</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="q-product">Article souhaité</label>
+                  <select id="q-product" required></select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="q-complexity">Complexité du modèle</label>
+                  <select id="q-complexity" required>
+                    <option value="simple">Modèle simple (coupe standard)</option>
+                    <option value="complex">Modèle compliqué (multipoches, bandes fluo, coupe spéciale)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="q-fabric">Tissu choisi</label>
+                  <select id="q-fabric" required></select>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="q-marking">Personnalisation</label>
+                  <select id="q-marking" required>
+                    <option value="standard">Standard (Inclus)</option>
+                    <option value="flocage">Flocage Flex Pro (+1 500 FCFA)</option>
+                    <option value="broderie">Broderie Haute Densité (+2 500 FCFA)</option>
+                    <option value="both">Broderie + Flocage (+3 500 FCFA)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="q-qty">Quantité (pièces)</label>
+                  <input type="number" id="q-qty" min="1" max="5000" value="25" required />
+                </div>
+                <div class="field">
+                  <label for="q-color">Couleur dominante</label>
+                  <input type="text" id="q-color" placeholder="Ex : Bleu Nuit / Orange" value="Bleu Nuit / Orange" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="q-name">Nom complet / Entreprise</label>
+                  <input type="text" id="q-name" placeholder="Ex : BTP Cameroun SARL" required />
+                </div>
+                <div class="field">
+                  <label for="q-phone">Téléphone / WhatsApp</label>
+                  <input type="tel" id="q-phone" placeholder="Ex : +237 6XX XXX XXX" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="q-notes">Détails du modèle, répartition des tailles &amp; logo</label>
+                <textarea id="q-notes" rows="3" placeholder="Ex : 10x M, 10x L, 5x XL — Logo brodé poitrine + bandes réfléchissantes ISO 20471..."></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-quote-btn">Enregistrer le devis &amp; envoyer à l'atelier</button>
+                <button type="button" class="btn btn-whatsapp btn-lg" id="quote-whatsapp-btn">Envoyer sur WhatsApp</button>
+              </div>
+            </form>
+
+            <aside class="quote-summary card" id="quote-summary">
+              <h3>Estimation instantanée</h3>
+              <div class="quote-preview-img">
+                <img id="q-preview-img" src="assets/images/tenue-travail.jpg" alt="Aperçu de l'article" />
+              </div>
+              <dl class="summary-list" id="quote-breakdown"></dl>
+              <div class="bulk-tiers">
+                <p class="tiers-title">Remises automatiques gros volumes</p>
+                <ul>
+                  <li><span>50+ pièces</span><strong>-10%</strong></li>
+                  <li><span>100+ pièces</span><strong>-20%</strong></li>
+                  <li><span>1 000+ pièces</span><strong>-25%</strong></li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Packs Section -->
+      <section class="section section-alt" id="packs">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Offres combinées -15%</p>
+              <h2>Packs Entreprise &amp; Club</h2>
+              <p class="section-sub">Composez rapidement un pack complet prêt à équiper votre équipe avec 15 % de réduction automatique.</p>
+            </div>
+          </div>
+          <div class="packs-grid" id="packs-grid"></div>
+        </div>
+      </section>
+
+      <!-- Reviews Section -->
+      <section class="section" id="avis">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-eyebrow">Confiance clients Cameroun</p>
+              <h2>Ils équipent leurs équipes chez Thom'Sport</h2>
+            </div>
+          </div>
+          <div class="reviews-grid">
+            <article class="review-card card">
+              <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p>« Les tenues de travail et salopettes en tissu Grim tiennent parfaitement sur nos chantiers à Douala. Les bandes réfléchissantes et notre logo brodé sont impeccables. »</p>
+              <footer><strong>Jean-Paul N.</strong> &middot; Responsable Chantier, Douala</footer>
+            </article>
+            <article class="review-card card">
+              <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p>« Commande de 60 chemises d'entreprise en tissu polo et 40 chasubles livrées à Yaoundé dans les délais. Le tarif modèle simple vs compliqué est clair dès le départ. »</p>
+              <footer><strong>Aïssatou M.</strong> &middot; Directrice RH, Yaoundé</footer>
+            </article>
+            <article class="review-card card">
+              <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p>« Pour notre club, nous avons pris les maillots en tissu piqué et les joggings en coton jogging : finitions propres, flocage qui ne bouge pas au lavage. »</p>
+              <footer><strong>Coach Patrick K.</strong> &middot; Club Sportif, Bafoussam</footer>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN VIEW (#admin) -->
+    <section id="view-admin" class="private-shell" hidden></section>
+
+    <!-- PRODUCTION / ATELIER DE TOM VIEW (#production) -->
+    <section id="view-production" class="private-shell" hidden></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand brand-footer">
+          <span class="brand-mark" aria-hidden="true">TS</span>
+          <span class="brand-text">
+            <span class="brand-name">Thom'<span>Sport</span></span>
+            <span class="brand-sub">COLLECTION CAMEROUN</span>
+          </span>
+        </div>
+        <p class="footer-desc">
+          Atelier de confection sportive et professionnelle au Cameroun : tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises d'entreprise, chapeaux, maillots et joggings.
+        </p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#boutique">Boutique FCFA</a></li>
+          <li><a href="#tissus">Nos 11 Tissus</a></li>
+          <li><a href="#votre-modele">Devis Simple / Compliqué</a></li>
+          <li><a href="#packs">Packs -15%</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Espaces Privés</h4>
+        <ul>
+          <li><a href="#admin">Espace Admin &amp; Inventaire</a></li>
+          <li><a href="#production">Tableau de Tom (Atelier)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact &amp; Paiement</h4>
+        <ul>
+          <li>WhatsApp : <a href="https://wa.me/237698100782" target="_blank" rel="noopener">+237 698 100 782</a></li>
+          <li>Email : contact@thomsport-cm.com</li>
+          <li>Paiement : MTN MoMo &middot; Orange Money</li>
+          <li>Livraison : Douala, Yaoundé &amp; Régions</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Thom'Sport COLLECTION Cameroun. Tous droits réservés.</span>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop" id="product-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-product-modal" aria-label="Fermer">&times;</button>
+      <div class="modal-body" id="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-label="Rechercher un produit">
+    <div class="modal-card modal-sm">
+      <button type="button" class="modal-close" id="close-search-modal" aria-label="Fermer">&times;</button>
+      <div class="search-modal-content">
+        <h3>Rechercher un article ou un tissu</h3>
+        <input type="search" id="search-input" class="search-input" placeholder="Ex : salopette, blouse, chapeau, tissu Grim, coton jogging..." autocomplete="off" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cart-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Panier">
+      <div class="drawer-head">
+        <h3>Votre Panier</h3>
+        <button type="button" class="modal-close" id="close-cart-btn" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="drawer-body" id="cart-items"></div>
+      <div class="drawer-foot" id="cart-footer"></div>
+    </aside>
+  </div>
+
+  <!-- Wishlist Drawer -->
+  <div class="drawer-backdrop" id="wishlist-drawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Favoris">
+      <div class="drawer-head">
+        <h3>Mes Favoris</h3>
+        <button type="button" class="modal-close" id="close-wishlist-btn" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="drawer-body" id="wishlist-items"></div>
+    </aside>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/237698100782?text=Bonjour%20Thom'Sport%20COLLECTION%2C%20je%20souhaite%20un%20renseignement." class="whatsapp-fab" target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp">
+    <span>WhatsApp Direct</span>
+  </a>
+
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/storefront.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/production.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

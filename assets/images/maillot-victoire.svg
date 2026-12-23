@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF1F6"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2C4E"/>
+      <stop offset="100%" stop-color="#0D1930"/>
+    </linearGradient>
+    <linearGradient id="navyLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#243B64"/>
+      <stop offset="100%" stop-color="#13223F"/>
+    </linearGradient>
+    <linearGradient id="whiteGarment" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F0"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0D1930" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+
+  <g filter="url(#shadow)">
+    <path d="M210 115 L110 175 L145 255 L192 232 L192 485 Q300 500 408 485 L408 232 L455 255 L490 175 L390 115 Q348 150 300 150 Q252 150 210 115 Z" fill="url(#navy)"/>
+    <path d="M210 115 L110 175 L145 255 L192 232 L212 155 Z" fill="#F97316" opacity="0.95"/>
+    <path d="M390 115 L490 175 L455 255 L408 232 L388 155 Z" fill="#F97316" opacity="0.95"/>
+    <path d="M192 232 L208 232 L208 486 L192 485 Z" fill="#F97316" opacity="0.85"/>
+    <path d="M392 232 L408 232 L408 485 L392 486 Z" fill="#F97316" opacity="0.85"/>
+    <path d="M242 118 Q300 165 358 118 Q300 144 242 118 Z" fill="#0B1325" stroke="#F97316" stroke-width="5"/>
+    <path d="M225 320 L375 275 L375 292 L225 337 Z" fill="#F97316" opacity="0.22"/>
+  </g>
+    <g transform="translate(350,212)">
+    <circle r="22" fill="#0D1930" stroke="#F97316" stroke-width="3.1"/>
+    <text x="0" y="7.9" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="20.9" fill="#FFFFFF">TS</text>
+  </g>
+</svg>
