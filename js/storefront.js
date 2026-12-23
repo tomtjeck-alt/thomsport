@@ -4,7 +4,6 @@ window.THOMSPORT_STOREFRONT = (function () {
 
   let activeCategory = "all";
   let activeFabricGroup = "all";
-  const cardStyleSelection = {}; // productId -> style index
 
   function esc(str) {
     return String(str || "")
@@ -55,8 +54,6 @@ window.THOMSPORT_STOREFRONT = (function () {
       const totalStock = S.getProductTotalStock(p);
       const stockInfo = S.getStockStatus(totalStock);
       const isWish = st.wishlist.includes(p.id);
-      const styleIdx = cardStyleSelection[p.id] || 0;
-      const activeImg = (p.styles && p.styles[styleIdx]) ? p.styles[styleIdx].image : p.image;
       const displayPrice = st.priceMode === "complex"
         ? p.simplePrice + p.complexExtra
         : p.simplePrice;
@@ -71,23 +68,15 @@ window.THOMSPORT_STOREFRONT = (function () {
         .slice(0, 3)
         .join(" · ");
 
-      const styleButtons = p.styles ? `
-        <div class="style-switcher" role="group" aria-label="Style visuel">
-          ${p.styles.map((stl, idx) => `
-            <button type="button" class="style-pill ${idx === styleIdx ? "active" : ""}" data-style-product="${p.id}" data-style-idx="${idx}">${esc(stl.label)}</button>
-          `).join("")}
-        </div>` : "";
-
       return `
         <article class="card product-card" data-product-id="${p.id}">
           <div class="product-media" data-open-modal="${p.id}">
-            <img src="${esc(activeImg)}" alt="${esc(p.name)}" />
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
             <span class="product-badge ${p.isPro ? "pro" : ""}">${esc(p.badge)}</span>
             <button type="button" class="wish-toggle ${isWish ? "active" : ""}" data-wish="${p.id}" aria-label="Ajouter aux favoris">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="${isWish ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
             </button>
           </div>
-          ${styleButtons}
           <div class="product-body">
             <div class="product-meta">
               <span class="product-sku">${esc(p.id)}</span>
@@ -101,7 +90,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
             <div class="product-actions">
               <button type="button" class="btn btn-navy btn-sm" data-open-modal="${p.id}">Choisir &amp; Commander</button>
-              <button type="button" class="btn btn-outline btn-sm" data-quick-add="${p.id}" title="Ajout rapide au panier">+ Panier</button>
+              <button type="button" class="btn btn-outline btn-sm" data-quick-add="${p.id}">+ Panier</button>
             </div>
           </div>
         </article>
@@ -123,23 +112,12 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
     });
 
-    grid.querySelectorAll("[data-style-product]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const pid = btn.getAttribute("data-style-product");
-        const idx = Number(btn.getAttribute("data-style-idx")) || 0;
-        cardStyleSelection[pid] = idx;
-        renderProducts();
-      });
-    });
-
     grid.querySelectorAll("[data-quick-add]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = S.getProductById(btn.getAttribute("data-quick-add"));
         if (!p) return;
         const st = S.getState();
         const fab = S.getFabricById(p.fabrics[0]);
-        const styleIdx = cardStyleSelection[p.id] || 0;
-        const styleObj = p.styles && p.styles[styleIdx];
         const complexity = st.priceMode;
         const unitPrice = S.computeUnitPrice(p, {
           complexity,
@@ -149,7 +127,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         S.addToCart({
           productId: p.id,
           name: p.name,
-          image: styleObj ? styleObj.image : p.image,
+          image: p.image,
           size: p.sizes[Math.min(1, p.sizes.length - 1)],
           color: p.colors[0],
           fabricId: fab.id,
@@ -157,7 +135,6 @@ window.THOMSPORT_STOREFRONT = (function () {
           complexity,
           markingId: "standard",
           markingLabel: "Standard",
-          styleLabel: styleObj ? styleObj.label : "",
           unitPrice,
           qty: 1
         });
@@ -179,7 +156,6 @@ window.THOMSPORT_STOREFRONT = (function () {
       color: p.colors[0],
       size: p.sizes.find((sz) => (p.stock[sz] || 0) > 0) || p.sizes[0],
       markingId: "standard",
-      styleIdx: cardStyleSelection[p.id] || 0,
       qty: 1
     };
 
@@ -188,30 +164,19 @@ window.THOMSPORT_STOREFRONT = (function () {
       const mark = S.getMarkingById(sel.markingId);
       const unitPrice = S.computeUnitPrice(p, sel);
       const total = unitPrice * sel.qty;
-      const activeImg = (p.styles && p.styles[sel.styleIdx]) ? p.styles[sel.styleIdx].image : p.image;
       const sizeStock = p.stock ? (p.stock[sel.size] || 0) : 0;
 
       body.innerHTML = `
         <div class="modal-product-grid">
-          <div>
-            <div class="modal-img-wrap">
-              <img src="${esc(activeImg)}" alt="${esc(p.name)}" />
-            </div>
-            ${p.styles ? `
-              <div class="modal-thumbs">
-                ${p.styles.map((stl, idx) => `
-                  <button type="button" class="modal-thumb-btn ${idx === sel.styleIdx ? "active" : ""}" data-m-style="${idx}" title="${esc(stl.label)}">
-                    <img src="${esc(stl.image)}" alt="${esc(stl.label)}" />
-                  </button>
-                `).join("")}
-              </div>` : ""}
+          <div class="modal-img-wrap">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
           </div>
 
           <div>
             <div class="product-meta">
               <span class="product-sku">${esc(p.id)}</span>
               <span class="stock-pill ${sizeStock > 0 ? "stock-ok" : "stock-out"}">
-                ${sizeStock > 0 ? `Taille ${esc(sel.size)} : ${sizeStock} en stock` : `Taille ${esc(sel.size)} : sur commande atelier`}
+                ${sizeStock > 0 ? `Taille ${esc(sel.size)} : ${sizeStock} en stock` : `Taille ${esc(sel.size)} : sur commande`}
               </span>
             </div>
             <h2 id="modal-title" style="margin:6px 0 4px;font-family:var(--font-display);color:var(--navy);">${esc(p.name)}</h2>
@@ -220,7 +185,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             </p>
 
             <div class="option-group">
-              <span class="option-label">1. Type de modèle (Tarification)</span>
+              <span class="option-label">1. Type de modèle</span>
               <div class="complexity-cards">
                 <button type="button" class="complexity-card ${sel.complexity === "simple" ? "active" : ""}" data-m-complex="simple">
                   <strong>Modèle simple</strong>
@@ -233,18 +198,8 @@ window.THOMSPORT_STOREFRONT = (function () {
               </div>
             </div>
 
-            ${p.styles ? `
-              <div class="option-group">
-                <span class="option-label">Style du chapeau / casquette</span>
-                <div class="pill-choices">
-                  ${p.styles.map((stl, idx) => `
-                    <button type="button" class="choice-pill ${idx === sel.styleIdx ? "active" : ""}" data-m-style="${idx}">${esc(stl.label)}</button>
-                  `).join("")}
-                </div>
-              </div>` : ""}
-
             <div class="option-group">
-              <span class="option-label">2. Tissu choisi</span>
+              <span class="option-label">2. Tissu</span>
               <div class="pill-choices">
                 ${p.fabrics.map((fid) => {
                   const f = S.getFabricById(fid);
@@ -308,9 +263,6 @@ window.THOMSPORT_STOREFRONT = (function () {
       body.querySelectorAll("[data-m-complex]").forEach((b) => {
         b.addEventListener("click", () => { sel.complexity = b.getAttribute("data-m-complex"); draw(); });
       });
-      body.querySelectorAll("[data-m-style]").forEach((b) => {
-        b.addEventListener("click", () => { sel.styleIdx = Number(b.getAttribute("data-m-style")) || 0; draw(); });
-      });
       body.querySelectorAll("[data-m-fabric]").forEach((b) => {
         b.addEventListener("click", () => { sel.fabricId = b.getAttribute("data-m-fabric"); draw(); });
       });
@@ -329,11 +281,10 @@ window.THOMSPORT_STOREFRONT = (function () {
       if (plus) plus.addEventListener("click", () => { sel.qty = Math.min(500, sel.qty + 1); draw(); });
 
       document.getElementById("m-add-cart").addEventListener("click", () => {
-        const styleObj = p.styles && p.styles[sel.styleIdx];
         S.addToCart({
           productId: p.id,
           name: p.name,
-          image: activeImg,
+          image: p.image,
           size: sel.size,
           color: sel.color,
           fabricId: fab.id,
@@ -341,7 +292,6 @@ window.THOMSPORT_STOREFRONT = (function () {
           complexity: sel.complexity,
           markingId: mark.id,
           markingLabel: mark.label,
-          styleLabel: styleObj ? styleObj.label : "",
           unitPrice,
           qty: sel.qty
         });
@@ -350,8 +300,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
 
       document.getElementById("m-order-wa").addEventListener("click", () => {
-        const styleTxt = (p.styles && p.styles[sel.styleIdx]) ? ` (${p.styles[sel.styleIdx].label})` : "";
-        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name}${styleTxt} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total estimé : ${S.formatFCFA(total)}`;
+        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total estimé : ${S.formatFCFA(total)}`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
     }
@@ -383,7 +332,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             <span class="fabric-price-tag">${f.extra > 0 ? `+${S.formatFCFA(f.extra)}` : "Inclus"}</span>
           </div>
           <p>${esc(f.description)}</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;">
+          <div style="font-size:0.78rem;">
             <span class="stock-pill ${isLow ? "stock-low" : "stock-ok"}">
               Atelier : ${f.metersAvailable} m (${f.rolls} rouleaux)
             </span>
@@ -414,22 +363,28 @@ window.THOMSPORT_STOREFRONT = (function () {
     const form = document.getElementById("custom-quote-form");
     if (!prodSelect || !fabSelect || !form) return;
 
+    function getAllQuoteItems() {
+      return [...S.getState().products, ...D.QUOTE_EXTRA_ITEMS];
+    }
+
     function populateSelects() {
       const st = S.getState();
       const prevP = prodSelect.value;
       const prevF = fabSelect.value;
-      prodSelect.innerHTML = st.products.map((p) =>
+      const items = getAllQuoteItems();
+      prodSelect.innerHTML = items.map((p) =>
         `<option value="${p.id}">${esc(p.name)} (Simple : ${S.formatFCFA(p.simplePrice)})</option>`
       ).join("");
       fabSelect.innerHTML = st.fabrics.map((f) =>
         `<option value="${f.id}">${esc(f.name)}${f.extra ? ` (+${S.formatFCFA(f.extra)})` : " (Inclus)"}</option>`
       ).join("");
-      if (prevP && st.products.some((p) => p.id === prevP)) prodSelect.value = prevP;
+      if (prevP && items.some((p) => p.id === prevP)) prodSelect.value = prevP;
       if (prevF && st.fabrics.some((f) => f.id === prevF)) fabSelect.value = prevF;
     }
 
     function calculateQuote() {
-      const p = S.getProductById(prodSelect.value) || S.getState().products[0];
+      const items = getAllQuoteItems();
+      const p = items.find((x) => x.id === prodSelect.value) || items[0];
       const complexity = document.getElementById("q-complexity").value;
       const fabricId = fabSelect.value;
       const markingId = document.getElementById("q-marking").value;
@@ -443,7 +398,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       const total = subtotal - discount;
 
       const img = document.getElementById("q-preview-img");
-      if (img) img.src = p.image;
+      if (img && p.image) img.src = p.image;
 
       const breakdown = document.getElementById("quote-breakdown");
       if (breakdown) {
@@ -486,7 +441,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         marking: q.mark.id,
         qty: q.qty,
         color: document.getElementById("q-color").value.trim(),
-        sizeNotes: document.getElementById("q-notes").value.trim() || "À préciser avec l'atelier",
+        sizeNotes: document.getElementById("q-notes").value.trim() || "À préciser",
         total: q.total,
         notes: document.getElementById("q-notes").value.trim()
       });
@@ -576,13 +531,12 @@ window.THOMSPORT_STOREFRONT = (function () {
     if (cartBadge) cartBadge.textContent = String(totalQty);
     if (wishBadge) wishBadge.textContent = String(st.wishlist.length);
 
-    // Cart Drawer Body
     const cartEl = document.getElementById("cart-items");
     const footEl = document.getElementById("cart-footer");
     if (cartEl && footEl) {
       if (!st.cart.length) {
-        cartEl.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:40px;">Votre panier est vide. Parcourez nos tenues de travail et articles de sport !</p>`;
-        footEl.innerHTML = `<button type="button" class="btn btn-navy" style="width:100%;" id="cart-browse-btn">Voir la boutique</button>`;
+        cartEl.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:40px;">Votre panier est vide.</p>`;
+        footEl.innerHTML = `<a href="#boutique" class="btn btn-navy" style="width:100%;" id="cart-browse-btn">Ouvrir la boutique</a>`;
         const b = document.getElementById("cart-browse-btn");
         if (b) b.addEventListener("click", () => { document.getElementById("cart-drawer").hidden = true; });
       } else {
@@ -592,7 +546,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             <div>
               <strong style="font-size:0.9rem;color:var(--navy);">${esc(item.name)}</strong>
               <div style="font-size:0.76rem;color:var(--text-muted);">
-                ${item.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · ${esc(item.fabricName)} · Taille ${esc(item.size)}${item.styleLabel ? " · " + esc(item.styleLabel) : ""}
+                ${item.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · ${esc(item.fabricName)} · Taille ${esc(item.size)}
               </div>
               <div style="font-size:0.76rem;color:var(--text-muted);">${esc(item.color)} · ${esc(item.markingLabel)}</div>
               <div class="cart-qty-row">
@@ -614,7 +568,7 @@ window.THOMSPORT_STOREFRONT = (function () {
 
         footEl.innerHTML = `
           <div style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="text" id="promo-input" value="${esc(st.promoCode)}" placeholder="Code promo (ex : THOM15)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;" />
+            <input type="text" id="promo-input" value="${esc(st.promoCode)}" placeholder="Code promo (THOM15)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;" />
             <button type="button" class="btn btn-outline btn-sm" id="apply-promo-btn">Appliquer</button>
           </div>
           <div class="summary-row" style="font-size:0.88rem;margin-bottom:4px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
@@ -636,7 +590,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         document.getElementById("apply-promo-btn").addEventListener("click", () => {
           const val = document.getElementById("promo-input").value.trim().toUpperCase();
           S.setPromoCode(val);
-          S.showToast(D.PROMO_CODES[val] ? `Code ${val} appliqué (-15%) !` : "Code promo non reconnu (essayez THOM15)");
+          S.showToast(D.PROMO_CODES[val] ? `Code ${val} appliqué (-15%) !` : "Code non reconnu (essayez THOM15)");
         });
 
         document.getElementById("checkout-order-btn").addEventListener("click", () => {
@@ -660,12 +614,12 @@ window.THOMSPORT_STOREFRONT = (function () {
           });
           S.clearCart();
           document.getElementById("cart-drawer").hidden = true;
-          S.showToast(`Commande ${order.id} enregistrée ! Suivie dans Admin & Atelier.`);
+          S.showToast(`Commande ${order.id} enregistrée !`);
         });
 
         document.getElementById("checkout-wa-btn").addEventListener("click", () => {
           const lines = st.cart.map((i) =>
-            `- ${i.qty}x ${i.name} | ${i.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | ${i.fabricName} | Taille ${i.size} | ${i.color} = ${S.formatFCFA(i.unitPrice * i.qty)}`
+            `- ${i.qty}x ${i.name} | ${i.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | ${i.fabricName} | Taille ${i.size} = ${S.formatFCFA(i.unitPrice * i.qty)}`
           ).join("\n");
           const msg = `Bonjour Thom'Sport COLLECTION ! Voici ma commande :\n${lines}\nTotal : ${S.formatFCFA(finalTotal)}`;
           window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
@@ -673,11 +627,10 @@ window.THOMSPORT_STOREFRONT = (function () {
       }
     }
 
-    // Wishlist Drawer
     const wishEl = document.getElementById("wishlist-items");
     if (wishEl) {
       if (!st.wishlist.length) {
-        wishEl.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:40px;">Aucun article en favori pour le moment.</p>`;
+        wishEl.innerHTML = `<p style="color:var(--text-muted);text-align:center;margin-top:40px;">Aucun favori pour le moment.</p>`;
       } else {
         wishEl.innerHTML = st.wishlist.map((pid) => {
           const p = S.getProductById(pid);
@@ -732,7 +685,7 @@ window.THOMSPORT_STOREFRONT = (function () {
               <img src="${esc(p.image)}" alt="${esc(p.name)}" />
               <div style="flex:1;">
                 <strong style="display:block;color:var(--navy);font-size:0.9rem;">${esc(p.name)}</strong>
-                <span style="font-size:0.78rem;color:var(--text-muted);">Modèle simple : ${S.formatFCFA(p.simplePrice)} · Compliqué : +${S.formatFCFA(p.complexExtra)}</span>
+                <span style="font-size:0.78rem;color:var(--text-muted);">Simple : ${S.formatFCFA(p.simplePrice)} · Compliqué : +${S.formatFCFA(p.complexExtra)}</span>
               </div>
             </div>
           `).join("")
@@ -759,10 +712,6 @@ window.THOMSPORT_STOREFRONT = (function () {
     const complexBtn = document.getElementById("mode-complex-btn");
     if (simpleBtn) simpleBtn.addEventListener("click", () => S.setPriceMode("simple"));
     if (complexBtn) complexBtn.addEventListener("click", () => S.setPriceMode("complex"));
-
-    document.querySelectorAll("[data-quick-product]").forEach((card) => {
-      card.addEventListener("click", () => openProductModal(card.getAttribute("data-quick-product")));
-    });
 
     initFabricFilters();
     initQuoteStudio();

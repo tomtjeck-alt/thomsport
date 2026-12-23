@@ -4,41 +4,38 @@
   const Admin = window.THOMSPORT_ADMIN;
   const Production = window.THOMSPORT_PRODUCTION;
 
+  const PAGE_MAP = {
+    "#accueil": "page-accueil",
+    "#boutique": "page-boutique",
+    "#tissus": "page-tissus",
+    "#votre-modele": "page-votre-modele",
+    "#packs": "page-packs",
+    "#avis": "page-avis",
+    "#admin": "view-admin",
+    "#production": "view-production"
+  };
+
   function handleRoute() {
-    const hash = (window.location.hash || "#accueil").toLowerCase();
-    const sf = document.getElementById("view-storefront");
-    const ad = document.getElementById("view-admin");
-    const pr = document.getElementById("view-production");
+    const raw = (window.location.hash || "#accueil").toLowerCase();
+    const route = PAGE_MAP[raw] ? raw : "#accueil";
+    const targetId = PAGE_MAP[route];
+
     const mobileNav = document.getElementById("mobile-nav");
     if (mobileNav) mobileNav.hidden = true;
 
-    if (hash === "#admin") {
-      sf.hidden = true;
-      pr.hidden = true;
-      ad.hidden = false;
-      Admin.render();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    } else if (hash === "#production") {
-      sf.hidden = true;
-      ad.hidden = true;
-      pr.hidden = false;
-      Production.render();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    } else {
-      ad.hidden = true;
-      pr.hidden = true;
-      sf.hidden = false;
-      const targetId = hash.replace(/^#/, "");
-      if (targetId && targetId !== "accueil") {
-        const el = document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }
-    }
+    document.querySelectorAll(".page-view").forEach((section) => {
+      section.hidden = section.id !== targetId;
+    });
+
+    if (route === "#admin") Admin.render();
+    if (route === "#production") Production.render();
 
     document.querySelectorAll("#main-nav a").forEach((a) => {
-      const route = "#" + a.getAttribute("data-route");
-      a.classList.toggle("active", route === hash || (hash === "" && route === "#accueil"));
+      const linkRoute = "#" + a.getAttribute("data-route");
+      a.classList.toggle("active", linkRoute === route);
     });
+
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function bindGlobalModals() {
@@ -64,7 +61,7 @@
       promoChip.addEventListener("click", () => {
         S.setPromoCode("THOM15");
         if (navigator.clipboard) navigator.clipboard.writeText("THOM15").catch(() => {});
-        S.showToast("Code promo THOM15 (-15%) copié et activé dans votre panier !");
+        S.showToast("Code promo THOM15 (-15%) activé dans votre panier !");
       });
     }
 

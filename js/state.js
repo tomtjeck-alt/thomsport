@@ -1,5 +1,5 @@
 window.THOMSPORT_STATE = (function () {
-  const STORAGE_KEY = "thomsport_collection_v2";
+  const STORAGE_KEY = "thomsport_collection_v3";
   const D = window.THOMSPORT_DATA;
 
   function clone(obj) {

@@ -1,8 +1,6 @@
 window.THOMSPORT_DATA = (function () {
   const WHATSAPP_NUMBER = "237698100782";
-  const PROMO_CODES = {
-    THOM15: 0.15
-  };
+  const PROMO_CODES = { THOM15: 0.15 };
 
   const MARKING_OPTIONS = [
     { id: "standard", label: "Standard (Sans marquage)", extra: 0 },
@@ -13,11 +11,9 @@ window.THOMSPORT_DATA = (function () {
 
   const CATEGORIES = [
     { id: "all", label: "Tous les articles" },
-    { id: "travail", label: "Tenues de travail & Pro" },
-    { id: "chapeaux", label: "Chapeaux & Casquettes" },
-    { id: "hauts", label: "Hauts, T-Shirts & Polos" },
-    { id: "bas", label: "Pantalons & Shorts" },
-    { id: "ensembles", label: "Ensembles & Sacs" }
+    { id: "travail", label: "Tenues de travail (Tissu Grim)" },
+    { id: "entreprise", label: "Entreprise & Atelier" },
+    { id: "chapeaux", label: "Chapeaux & Casquettes" }
   ];
 
   const INITIAL_FABRICS = [
@@ -41,7 +37,7 @@ window.THOMSPORT_DATA = (function () {
       group: "coton",
       extra: 2000,
       color: "#1e293b",
-      description: "Coton molletonné épais et confortable à l'intérieur, idéal pour les pantalons jogging, vestes et ensembles complets.",
+      description: "Coton molletonné épais et confortable, idéal pour les pantalons jogging, vestes et ensembles complets.",
       uses: ["Pantalon Jogging", "Veste Survêtement", "Ensemble Jogging"],
       metersAvailable: 92,
       minAlertMeters: 25,
@@ -54,7 +50,7 @@ window.THOMSPORT_DATA = (function () {
       group: "coton",
       extra: 0,
       color: "#e2e8f0",
-      description: "Coton très doux, fin et respirant adapté aux peaux sensibles, t-shirts légers, sous-maillots et climats chauds.",
+      description: "Coton très doux, fin et respirant adapté aux t-shirts légers, sous-maillots et climats chauds.",
       uses: ["T-Shirt léger", "Sous-maillot", "Doublures"],
       metersAvailable: 110,
       minAlertMeters: 25,
@@ -158,7 +154,7 @@ window.THOMSPORT_DATA = (function () {
       group: "travail",
       extra: 0,
       color: "#3f3f46",
-      description: "Toile très solide et résistante à l'eau pour les sacs pochons de sport et tabliers d'atelier lourds.",
+      description: "Toile très solide et résistante à l'eau pour les sacs pochons, chapeaux chantier et tabliers renforcés.",
       uses: ["Sac Pochon", "Tablier renforcé", "Chapeau chantier"],
       metersAvailable: 75,
       minAlertMeters: 20,
@@ -166,12 +162,13 @@ window.THOMSPORT_DATA = (function () {
     }
   ];
 
+  // 100% REAL STUDIO PHOTOS ONLY (zero cartoon / zero SVG drawings)
   const INITIAL_PRODUCTS = [
     {
       id: "TS-TR-010",
       name: "Tenue de Travail Haute Visibilité",
       category: "travail",
-      badge: "NOUVEAU PRO",
+      badge: "TISSU GRIM · ISO",
       isPro: true,
       image: "assets/images/tenue-travail.jpg",
       simplePrice: 18000,
@@ -234,14 +231,14 @@ window.THOMSPORT_DATA = (function () {
     {
       id: "TS-TR-014",
       name: "Tablier de Travail & Atelier",
-      category: "travail",
+      category: "entreprise",
       badge: "ATELIER & PRO",
       isPro: true,
       image: "assets/images/tablier.jpg",
       simplePrice: 5500,
       complexExtra: 2500,
       simpleDesc: "Tablier bavette coupe classique avec attache cou et taille, 1 poche centrale.",
-      complexDesc: "Tablier renforcé tissu Grim ou Toile 600D, double poche outils avec rivets, boucles métalliques et liseré orange.",
+      complexDesc: "Tablier renforcé tissu Grim ou Toile 600D, double poche outils avec rivets, boucles métal et liseré orange.",
       fabrics: ["grim", "toile-sac", "coton-simple"],
       colors: ["Bleu Nuit / Orange", "Noir / Orange", "Bordeaux / Noir", "Blanc / Marine"],
       sizes: ["UNIQUE"],
@@ -250,14 +247,14 @@ window.THOMSPORT_DATA = (function () {
     {
       id: "TS-TR-015",
       name: "Chemise pour Entreprise",
-      category: "travail",
-      badge: "CORPORATE",
+      category: "entreprise",
+      badge: "TISSU POLO & PRO",
       isPro: true,
       image: "assets/images/chemise-entreprise.jpg",
       simplePrice: 11000,
       complexExtra: 3500,
       simpleDesc: "Chemise corporate unie manches longues ou courtes, col classique, poche poitrine.",
-      complexDesc: "Chemise cintrée finition premium : liserés aux couleurs de l'entreprise, intérieur col contrasté et broderie.",
+      complexDesc: "Chemise cintrée finition premium : liserés aux couleurs de l'entreprise, col contrasté et broderie.",
       fabrics: ["tissu-polo", "coton-simple", "coton-sous-vetement"],
       colors: ["Bleu Nuit / Orange", "Blanc / Marine", "Bleu Ciel / Marine", "Noir / Or"],
       sizes: ["S", "M", "L", "XL", "XXL"],
@@ -265,210 +262,100 @@ window.THOMSPORT_DATA = (function () {
     },
     {
       id: "TS-CH-016",
-      name: "Chapeau de Travail & Chantier",
+      name: "Chapeau Bob de Travail",
       category: "chapeaux",
-      badge: "2 STYLES",
-      isPro: true,
+      badge: "CHAPEAU",
+      isPro: false,
       image: "assets/images/chapeau-bob.jpg",
-      styles: [
-        { label: "Chapeau Bob", image: "assets/images/chapeau-bob.jpg" },
-        { label: "Chapeau Chantier", image: "assets/images/chapeau-brousse.jpg" }
-      ],
       simplePrice: 4000,
       complexExtra: 2000,
-      simpleDesc: "Chapeau bob ou chantier uni avec surpiqûre simple.",
-      complexDesc: "Large bord renforcé, œillets d'aération métalliques, cordon réglable bicolore et broderie frontale.",
-      fabrics: ["grim", "toile-sac", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Kaki / Noir", "Noir / Orange", "Bleu Royal / Blanc"],
+      simpleDesc: "Chapeau bob coton ou tissu Grim uni avec surpiqûre simple.",
+      complexDesc: "Chapeau doublé avec œillets brodés, surpiqûre orange contrastée et logo brodé relief.",
+      fabrics: ["grim", "coton-simple", "toile-sac"],
+      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Kaki / Noir", "Bleu Royal / Blanc"],
       sizes: ["UNIQUE"],
-      stock: { UNIQUE: 40 }
+      stock: { UNIQUE: 28 }
     },
     {
       id: "TS-CH-017",
-      name: "Casquette Pro & Sport",
+      name: "Chapeau de Chantier / Brousse",
       category: "chapeaux",
-      badge: "2 STYLES",
-      isPro: true,
+      badge: "LARGE BORD",
+      isPro: false,
+      image: "assets/images/chapeau-brousse.jpg",
+      simplePrice: 4500,
+      complexExtra: 2000,
+      simpleDesc: "Chapeau à large bord anti-soleil en tissu Grim ou coton épais.",
+      complexDesc: "Large bord avec passepoil orange, œillets d'aération métal, cordon réglable et broderie frontale.",
+      fabrics: ["grim", "toile-sac", "coton-simple"],
+      colors: ["Bleu Nuit / Orange", "Kaki / Orange", "Noir / Orange", "Gris / Marine"],
+      sizes: ["UNIQUE"],
+      stock: { UNIQUE: 24 }
+    },
+    {
+      id: "TS-CH-018",
+      name: "Casquette Classique Brodée",
+      category: "chapeaux",
+      badge: "CASQUETTE PRO",
+      isPro: false,
       image: "assets/images/casquette.jpg",
-      styles: [
-        { label: "Classique", image: "assets/images/casquette.jpg" },
-        { label: "Filet Sport", image: "assets/images/casquette-filet.jpg" }
-      ],
       simplePrice: 4000,
       complexExtra: 2000,
-      simpleDesc: "Casquette 6 panneaux coton uni avec réglage arrière.",
-      complexDesc: "Casquette structurée sandwich bicolore, œillets brodés ou dos filet respirant + broderie relief.",
+      simpleDesc: "Casquette structurée 6 panneaux unie avec réglage arrière.",
+      complexDesc: "Visière sandwich bicolore orange, œillets brodés contrastés et broderie haute densité.",
       fabrics: ["grim", "coton-simple", "tissu-polo"],
       colors: ["Bleu Nuit / Orange", "Noir / Or", "Blanc / Marine", "Rouge / Noir"],
       sizes: ["UNIQUE"],
-      stock: { UNIQUE: 46 }
+      stock: { UNIQUE: 34 }
     },
     {
-      id: "TS-HT-001",
-      name: "Maillot T-Shirt Victoire",
-      category: "hauts",
-      badge: "BEST-SELLER",
+      id: "TS-CH-019",
+      name: "Casquette Sport Filet (Trucker)",
+      category: "chapeaux",
+      badge: "RESPIRANTE",
       isPro: false,
-      image: "assets/images/maillot-victoire.svg",
-      simplePrice: 7500,
-      complexExtra: 2500,
-      simpleDesc: "Maillot sport coupe standard uni ou bicolore simple.",
-      complexDesc: "Découpes raglan, empiècements latéraux contrastés, col V renforcé et finitions match.",
-      fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert / Or", "Rouge / Blanc"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 6, S: 12, M: 18, L: 20, XL: 14, XXL: 8 }
-    },
-    {
-      id: "TS-HT-002",
-      name: "T-Shirt Sport Atelier",
-      category: "hauts",
-      badge: "SPÉCIAL FLOCAGE",
-      isPro: false,
-      image: "assets/images/tshirt-atelier.svg",
+      image: "assets/images/casquette-filet.jpg",
       simplePrice: 4500,
       complexExtra: 2000,
-      simpleDesc: "T-shirt col rond uni idéal pour événements, écoles et flocage rapide.",
-      complexDesc: "T-shirt bicolore avec bandes manches/ourlet et coupe sport ajustée.",
-      fabrics: ["coton-sous-vetement", "coton-simple", "maillot-lisse", "maillot-pique"],
-      colors: ["Blanc / Bleu Nuit", "Bleu Nuit / Orange", "Noir / Orange", "Vert Sport / Or"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 10, S: 18, M: 26, L: 24, XL: 15, XXL: 10 }
-    },
-    {
-      id: "TS-HT-009",
-      name: "Polo Sport Brodé (Tissu Polo)",
-      category: "hauts",
-      badge: "TISSU POLO",
-      isPro: false,
-      image: "assets/images/polo-brode.svg",
-      simplePrice: 8500,
-      complexExtra: 2500,
-      simpleDesc: "Polo classique en tissu polo maille piquée avec patte 3 boutons.",
-      complexDesc: "Polo bicolore avec col et bas de manches contrastés, poche stylo et finition entreprise.",
-      fabrics: ["tissu-polo", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Marine", "Noir / Orange", "Vert Sport / Blanc"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 5, S: 11, M: 16, L: 16, XL: 12, XXL: 6 }
-    },
-    {
-      id: "TS-HT-003",
-      name: "Veste Survêtement (Haut Seul)",
-      category: "hauts",
-      badge: "COTON JOGGING",
-      isPro: false,
-      image: "assets/images/veste-survetement.svg",
-      simplePrice: 14000,
-      complexExtra: 4000,
-      simpleDesc: "Veste zippée coupe droite avec 2 poches simples.",
-      complexDesc: "Veste de représentation avec bandes contrastées manches, poches zippées et col montant doublé.",
-      fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Gris Anthracite / Blanc", "Vert / Or"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 3, S: 8, M: 10, L: 12, XL: 8, XXL: 4 }
-    },
-    {
-      id: "TS-BS-004",
-      name: "Pantalon Jogging (Bas Seul)",
-      category: "bas",
-      badge: "COTON JOGGING",
-      isPro: false,
-      image: "assets/images/pantalon-jogging.svg",
-      simplePrice: 11000,
-      complexExtra: 3000,
-      simpleDesc: "Pantalon jogging coupe standard taille élastique et cordon.",
-      complexDesc: "Coupe fuselée avec bandes latérales contrastées, poches zippées et chevilles resserrées.",
-      fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Gris Anthracite / Blanc", "Vert / Or"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 4, S: 9, M: 12, L: 14, XL: 9, XXL: 5 }
-    },
-    {
-      id: "TS-BS-005",
-      name: "Short de Sport (Bas Seul)",
-      category: "bas",
-      badge: "MULTI-SPORTS",
-      isPro: false,
-      image: "assets/images/short-sport.svg",
-      simplePrice: 5000,
-      complexExtra: 1500,
-      simpleDesc: "Short léger coupe standard taille élastique.",
-      complexDesc: "Short match avec bandes latérales, poches zippées et fentes d'aisance renforcées.",
-      fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "interlock"],
-      colors: ["Bleu Nuit / Orange", "Noir Sport", "Rouge Sport", "Vert Cameroun"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 6, S: 14, M: 18, L: 18, XL: 12, XXL: 6 }
-    },
-    {
-      id: "TS-EN-007",
-      name: "Ensemble Jogging Complet",
-      category: "ensembles",
-      badge: "ENSEMBLE 2 PCS",
-      isPro: false,
-      image: "assets/images/ensemble-jogging.svg",
-      simplePrice: 22000,
-      complexExtra: 5000,
-      simpleDesc: "Ensemble veste + pantalon coupe standard unie.",
-      complexDesc: "Ensemble club complet avec bandes contrastées, poches zippées et finitions bicolores.",
-      fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Vert / Or", "Rouge / Blanc"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 3, S: 7, M: 11, L: 12, XL: 8, XXL: 4 }
-    },
-    {
-      id: "TS-EN-008",
-      name: "Ensemble Maillot + Short",
-      category: "ensembles",
-      badge: "ENSEMBLE MATCH",
-      isPro: false,
-      image: "assets/images/ensemble-match.svg",
-      simplePrice: 11500,
-      complexExtra: 3000,
-      simpleDesc: "Ensemble maillot + short coupe standard en tissu piqué ou lisse.",
-      complexDesc: "Tenue match complète bicolore avec découpes techniques et tissu moulant ou alvéolé.",
-      fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Vert / Or", "Rouge / Noir"],
-      sizes: ["XS", "S", "M", "L", "XL", "XXL"],
-      stock: { XS: 6, S: 12, M: 16, L: 18, XL: 12, XXL: 6 }
-    },
-    {
-      id: "TS-SC-006",
-      name: "Sac Pochon Sport Simple",
-      category: "ensembles",
-      badge: "PRATIQUE",
-      isPro: false,
-      image: "assets/images/sac-pochon.svg",
-      simplePrice: 3500,
-      complexExtra: 1500,
-      simpleDesc: "Sac pochon 14L léger à cordons coulissants.",
-      complexDesc: "Sac renforcé coins œillets métal, poche zippée extérieure et tissu imperméable 600D.",
-      fabrics: ["toile-sac", "grim"],
-      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Gris Anthracite / Blanc", "Vert / Or"],
+      simpleDesc: "Casquette avant coton et arrière filet respirant unie.",
+      complexDesc: "Passepoils contrastés orange sur la calotte et visière sandwich + broderie frontale.",
+      fabrics: ["coton-simple", "grim", "tissu-polo"],
+      colors: ["Bleu Nuit / Orange", "Noir / Orange", "Bleu Royal / Blanc"],
       sizes: ["UNIQUE"],
-      stock: { UNIQUE: 38 }
+      stock: { UNIQUE: 26 }
     }
+  ];
+
+  // Custom-order sportswear options available in the Quote calculator (no cartoon SVGs)
+  const QUOTE_EXTRA_ITEMS = [
+    { id: "SP-MAILLOT", name: "Maillot Sport sur mesure (Piqué / Lisse / Moulant)", simplePrice: 7500, complexExtra: 2500, image: "assets/images/casquette-filet.jpg" },
+    { id: "SP-TSHIRT", name: "T-Shirt Coton Sous-Vêtements / Atelier", simplePrice: 4500, complexExtra: 2000, image: "assets/images/chemise-entreprise.jpg" },
+    { id: "SP-POLO", name: "Polo Brodé (Tissu Polo)", simplePrice: 8500, complexExtra: 2500, image: "assets/images/chemise-entreprise.jpg" },
+    { id: "SP-JOGGING", name: "Ensemble Jogging Complet (Coton Jogging)", simplePrice: 22000, complexExtra: 5000, image: "assets/images/tenue-travail.jpg" },
+    { id: "SP-PANTALON", name: "Pantalon Jogging Seul (Coton Jogging)", simplePrice: 11000, complexExtra: 3000, image: "assets/images/salopette.jpg" },
+    { id: "SP-SHORT", name: "Short de Sport (Maillot Piqué / Lisse / Moulant)", simplePrice: 5000, complexExtra: 1500, image: "assets/images/casquette.jpg" }
   ];
 
   const PACKS = [
     {
       id: "pack-chantier",
       title: "Pack Chantier & Sécurité (-15%)",
-      desc: "L'équipement complet pour équiper un technicien ou un chef d'équipe sur site.",
-      productIds: ["TS-TR-010", "TS-TR-012", "TS-CH-016"],
+      desc: "L'équipement complet haute visibilité pour vos techniciens et chefs d'équipe sur site.",
+      productIds: ["TS-TR-010", "TS-TR-012", "TS-CH-017"],
       discount: 0.15
     },
     {
       id: "pack-entreprise",
-      title: "Pack Entreprise & Atelier (-15%)",
-      desc: "Tenue soignée pour l'accueil, le bureau et l'atelier technique.",
-      productIds: ["TS-TR-015", "TS-TR-013", "TS-CH-017"],
+      title: "Pack Entreprise & Bureau (-15%)",
+      desc: "Tenue soignée pour l'accueil, le bureau et l'encadrement technique.",
+      productIds: ["TS-TR-015", "TS-TR-013", "TS-CH-018"],
       discount: 0.15
     },
     {
-      id: "pack-club",
-      title: "Pack Club Sportif Complet (-15%)",
-      desc: "Maillot match, ensemble jogging et sac pochon aux couleurs de votre équipe.",
-      productIds: ["TS-HT-001", "TS-EN-007", "TS-SC-006"],
+      id: "pack-atelier",
+      title: "Pack Atelier & Artisan (-15%)",
+      desc: "Salopette en tissu Grim, tablier renforcé et chapeau bob assortis.",
+      productIds: ["TS-TR-011", "TS-TR-014", "TS-CH-016"],
       discount: 0.15
     }
   ];
@@ -518,8 +405,8 @@ window.THOMSPORT_DATA = (function () {
       customer: "FC Lionceaux Bafoussam",
       phone: "+237 655 88 12 40",
       profile: "Club Sportif",
-      productId: "TS-EN-008",
-      productName: "Ensemble Maillot + Short",
+      productId: "SP-MAILLOT",
+      productName: "Maillot Sport sur mesure (Maillot Piqué)",
       complexity: "complex",
       fabricId: "maillot-pique",
       fabricName: "Maillot Piqué",
@@ -527,13 +414,12 @@ window.THOMSPORT_DATA = (function () {
       qty: 25,
       sizeNotes: "Numéros 1 à 25, tailles S à XL",
       color: "Vert / Or",
-      total: 400000,
+      total: 287500,
       status: "Flocage / Broderie",
-      notes: "Tissu maillot piqué + flocage numéros dos et short."
+      notes: "Tissu maillot piqué + flocage numéros dos."
     }
   ];
 
-  // SHA-256 digests of the two private access codes (no plaintext secret in code)
   const AUTH_HASHES = {
     admin: "d9a9e4e938780b5e6a89f1c315ba4bd3959e49c3da1ca32dce3d90061781f45f",
     production: "df72bf00d9cb6d842d3b105b31142f7e2d73a4ceb9c12610d8b1ddda4f7700af"
@@ -554,6 +440,7 @@ window.THOMSPORT_DATA = (function () {
     CATEGORIES,
     INITIAL_FABRICS,
     INITIAL_PRODUCTS,
+    QUOTE_EXTRA_ITEMS,
     PACKS,
     INITIAL_ORDERS,
     AUTH_HASHES,
