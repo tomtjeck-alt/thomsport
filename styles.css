@@ -1323,3 +1323,41 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 @media (max-width: 640px) {
   .bento-grid, .trust-grid { grid-template-columns: 1fr; }
 }
+
+/* Exact above-the-fold Hero proportions matching thomsport.vercel.app (440px, left-aligned) */
+.hero-full {
+  min-height: 436px;
+  padding: 36px 0;
+  background-position: 72% center;
+}
+
+.hero-full-container {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-copy-col {
+  max-width: 560px;
+}
+
+.hero-full h1 {
+  font-size: clamp(2.4rem, 4.3vw, 3.85rem);
+  margin-bottom: 14px;
+}
+
+.hero-lead {
+  font-size: 0.98rem;
+  margin-bottom: 22px;
+}
+
+.hero-ctas {
+  margin-bottom: 0;
+}
+
+.home-spaces {
+  padding: 40px 0 56px;
+}
+
+.bento-tag {
+  white-space: nowrap;
+}
