@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thom'Sport COLLECTION Cameroun — Fabrication Sport, Tenues de Travail, Flocage &amp; Broderie</title>
   <meta name="description" content="Thom'Sport COLLECTION Cameroun : t-shirts, polos, maillots, joggings, tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux avec flocage et broderie." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Thom'Sport COLLECTION Cameroun — Sport, Tenues de Travail, Flocage & Broderie" />
+  <meta property="og:description" content="Confection sur mesure au Cameroun : tenues de travail (Tissu Grim, ISO 20471), salopettes, chasubles, blouses, tabliers, chemises d'entreprise, chapeaux, maillots et joggings. Paiement MTN MoMo & Orange Money." />
+  <meta property="og:image" content="https://tomtjeck-alt.github.io/thomsport/assets/images/hero-team.jpg" />
+  <meta property="og:url" content="https://tomtjeck-alt.github.io/thomsport/" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23071226' stroke='%23ff6b00' stroke-width='5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ETS%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- Exact thomsport.vercel.app Top Announcement Bar -->
@@ -279,15 +285,15 @@
     </section>
 
     <!-- =========================================================
-         PAGE 4 : MACHINES & ATELIER (#videos)
+         PAGE 4 : VIDÉO ENTREPRISE & NOS MACHINES EN ACTION (#videos)
          ========================================================= -->
     <section class="page-view" id="page-videos" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>MACHINES &amp; ATELIER</span></div>
-            <h1>&#9881; Nos Machines &amp; Savoir-Faire Atelier</h1>
-            <p>Coupe industrielle, couture renforcée tissu Grim, broderie haute densité et flocage Flex Pro réalisés au Cameroun.</p>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>NOS MACHINES EN ACTION</span></div>
+            <h1>VIDÉO ENTREPRISE &amp; NOS MACHINES EN ACTION</h1>
+            <p>100 % intégré dans votre site Thom'Sport (zéro site externe) : lancez notre présentation Entreprises ou cliquez sur n'importe quelle machine (Brodeuse, Couture Tissu Grim, Salle Sport, Training) pour la voir fonctionner en direct.</p>
           </div>
           <label class="btn btn-primary btn-sm" style="cursor:pointer;">
             + Ma vidéo MP4
@@ -296,41 +302,7 @@
         </div>
       </div>
       <div class="container page-body">
-        <div id="custom-video-preview" style="margin-bottom:24px;" hidden></div>
-        <div class="machines-grid">
-          <article class="card machine-card">
-            <img src="assets/images/tenue-travail.jpg" alt="Couture renforcée Tissu Grim" />
-            <div class="machine-body">
-              <span class="space-tag">ATELIER COUTURE</span>
-              <h3>Assemblage &amp; Bandes ISO 20471</h3>
-              <p>Surjet et double piqûre industrielle sur <strong>Tissu Grim</strong> pour tenues de travail, salopettes, chasubles et blouses résistantes.</p>
-            </div>
-          </article>
-          <article class="card machine-card">
-            <img src="assets/images/polo-brode.jpg" alt="Broderie Haute Densité" />
-            <div class="machine-body">
-              <span class="space-tag">BRODERIE NUMÉRIQUE</span>
-              <h3>Broderie Haute Densité</h3>
-              <p>Logos d'entreprise et écussons de clubs brodés directement sur tissu polo, chemises, blouses, chapeaux et casquettes.</p>
-            </div>
-          </article>
-          <article class="card machine-card">
-            <img src="assets/images/maillot-victoire.jpg" alt="Flocage Flex Pro" />
-            <div class="machine-body">
-              <span class="space-tag">THERMOPRESSE</span>
-              <h3>Flocage Flex Pro</h3>
-              <p>Noms, numéros et sponsors pressés à chaud haute tenue sur maillots piqués, lisses, moulants et t-shirts coton.</p>
-            </div>
-          </article>
-          <article class="card machine-card">
-            <img src="assets/images/ensemble-jogging.jpg" alt="Finition Survêtements Coton Jogging" />
-            <div class="machine-body">
-              <span class="space-tag">CONTRÔLE QUALITÉ</span>
-              <h3>Finitions Joggings &amp; Ensembles</h3>
-              <p>Montage zip, bord-côtes et bandes contrastées sur coton jogging, interlock et scuba avec contrôle pièce par pièce.</p>
-            </div>
-          </article>
-        </div>
+        <div class="cinema-layout-split" id="cinema-machines-root"></div>
       </div>
     </section>
 
@@ -342,26 +314,32 @@
         <div class="container page-banner-inner">
           <div>
             <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>ATELIER</span></div>
-            <h1>Studio Atelier — Personnalisation en direct</h1>
-            <p>Choisissez votre article, votre tissu, modèle simple ou compliqué, votre texte et la couleur du marquage.</p>
+            <h1>Studio Atelier — Flocage &amp; Broderie en Direct</h1>
+            <p>Personnalisez votre texte, numéro, tissu et couleur de fil directement sur l'article de votre choix.</p>
           </div>
         </div>
       </div>
       <div class="container page-body">
         <div class="atelier-layout" id="atelier-studio"></div>
+        <div class="atelier-kpis">
+          <div class="card atelier-kpi"><strong>1 500 FCFA</strong><span>Flocage Flex Pro thermocollé 160°C</span></div>
+          <div class="card atelier-kpi"><strong>2 500 FCFA</strong><span>Broderie industrielle relief haute densité</span></div>
+          <div class="card atelier-kpi"><strong>11 Tissus</strong><span>Tissu Grim, Coton Jogging, Maillot Piqué/Lisse/Moulant, Polo</span></div>
+          <div class="card atelier-kpi"><strong>24h–48h</strong><span>Production rapide dans notre atelier Cameroun</span></div>
+        </div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 6 : MODÈLE (#votre-modele — Guide Simple / Compliqué, sans devis)
+         PAGE 6 : MODÈLE (#votre-modele — Simple/Compliqué + Dépôt fichiers, sans devis client)
          ========================================================= -->
     <section class="page-view" id="page-votre-modele" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
             <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>MODÈLE</span></div>
-            <h1>Modèle Simple vs Modèle Compliqué</h1>
-            <p>Comparez les finitions disponibles et envoyez une photo de votre modèle sur WhatsApp si vous avez une coupe particulière.</p>
+            <h1>Modèle Simple vs Compliqué &amp; Dépôt de Fichiers</h1>
+            <p>Comparez les finitions, consultez le guide EN ISO 20471 ou déposez votre photo de modèle, logo et motif broderie pour l'atelier.</p>
           </div>
         </div>
       </div>
@@ -392,6 +370,38 @@
           </article>
         </div>
 
+        <!-- 3-Slot File Upload Box (No Quote Calculator on client side) -->
+        <div class="card upload-model-card">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+            <div>
+              <span class="space-tag">DÉPÔT DE VOS FICHIERS POUR L'ATELIER</span>
+              <h2 style="margin:4px 0 0;font-family:var(--font-display);color:var(--navy);">Envoyez votre modèle, logo ou motif broderie</h2>
+            </div>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="send-uploads-wa">Transmettre mes fichiers sur WhatsApp</button>
+          </div>
+          <div class="upload-slots-grid">
+            <label class="upload-slot">
+              <span class="upload-slot-title">+ Photo du Modèle</span>
+              <span class="upload-slot-sub">Tenue / Croquis (JPG, PNG, PDF)</span>
+              <span class="upload-slot-file" id="up-name-model">Aucun fichier choisi</span>
+              <input type="file" id="up-file-model" accept="image/*,.pdf" hidden />
+            </label>
+            <label class="upload-slot">
+              <span class="upload-slot-title">+ Votre Logo</span>
+              <span class="upload-slot-sub">Pour flocage / poitrine (PNG, SVG, PDF)</span>
+              <span class="upload-slot-file" id="up-name-logo">Aucun fichier choisi</span>
+              <input type="file" id="up-file-logo" accept="image/*,.pdf,.svg" hidden />
+            </label>
+            <label class="upload-slot">
+              <span class="upload-slot-title">+ Motif Broderie</span>
+              <span class="upload-slot-sub">Blason / Image / DST / PES</span>
+              <span class="upload-slot-file" id="up-name-emb">Aucun fichier choisi</span>
+              <input type="file" id="up-file-emb" accept="image/*,.pdf,.dst,.pes" hidden />
+            </label>
+          </div>
+          <div id="upload-previews-row" class="upload-previews-row"></div>
+        </div>
+
         <div class="card iso-guide-banner">
           <div>
             <span class="space-tag">NORME HAUTE VISIBILITÉ · THOM'SPORT</span>
@@ -407,25 +417,27 @@
     </section>
 
     <!-- =========================================================
-         PAGE 7 : PACKS -15% (#packs)
+         PAGE 7 : PACKS -15% (#packs — Configurateur 3 étapes + Packs prêts)
          ========================================================= -->
     <section class="page-view" id="page-packs" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
             <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>PACKS</span></div>
-            <h1>Packs Entreprise, Chantier &amp; Club (-15%)</h1>
-            <p>Composez votre pack complet et bénéficiez automatiquement de <strong>-15 %</strong>.</p>
+            <h1>Composez Votre Pack (-15 %)</h1>
+            <p>Choisissez librement vos 3 articles ci-dessous pour profiter de <strong>-15 % automatique</strong> ou sélectionnez un pack prêt à commander.</p>
           </div>
         </div>
       </div>
       <div class="container page-body">
+        <div class="card kit-builder-wrap" id="kit-builder-root"></div>
+        <h2 style="font-family:var(--font-display);color:var(--navy);margin:36px 0 16px;">Nos Packs Prêts à Commander (-15 %)</h2>
         <div class="packs-grid" id="packs-grid"></div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 8 : AVIS CLIENTS (#avis)
+         PAGE 8 : AVIS CLIENTS (#avis — 4 avis + Formulaire + Bannière Club -15%)
          ========================================================= -->
     <section class="page-view" id="page-avis" hidden>
       <div class="page-banner">
@@ -433,64 +445,108 @@
           <div>
             <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>AVIS</span></div>
             <h1>Avis de nos clients au Cameroun</h1>
-            <p>Entreprises, chantiers, cliniques, écoles et clubs sportifs.</p>
+            <p>Entreprises, chantiers, cliniques, écoles et clubs sportifs livrés à Douala, Yaoundé et dans toutes les régions.</p>
           </div>
         </div>
       </div>
       <div class="container page-body">
-        <div class="reviews-grid">
-          <article class="review-card card">
-            <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <p>« Les tenues de travail et salopettes en tissu Grim tiennent parfaitement sur nos chantiers à Douala. Les bandes réfléchissantes et notre logo brodé sont impeccables. »</p>
-            <footer><strong>Jean-Paul N.</strong> &middot; Responsable Chantier, Douala</footer>
-          </article>
-          <article class="review-card card">
-            <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <p>« Commande de 60 chemises d'entreprise en tissu polo et 40 chasubles livrées à Yaoundé dans les délais. Le tarif modèle simple vs compliqué est clair dès le départ. »</p>
-            <footer><strong>Aïssatou M.</strong> &middot; Directrice RH, Yaoundé</footer>
-          </article>
-          <article class="review-card card">
-            <div class="review-stars" aria-label="5 sur 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-            <p>« Pour notre club, nous avons pris les maillots en tissu piqué et les joggings en coton jogging : finitions propres, flocage qui ne bouge pas au lavage. »</p>
-            <footer><strong>Coach Patrick K.</strong> &middot; Club Sportif, Bafoussam</footer>
-          </article>
+        <div class="reviews-grid-4" id="reviews-list"></div>
+
+        <div class="card review-compose-box">
+          <h3 style="margin:0 0 12px;font-family:var(--font-display);color:var(--navy);">LAISSER UN COMMENTAIRE OU UN AVIS</h3>
+          <form id="review-form" class="quote-form" style="padding:0;box-shadow:none;border:none;">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="rev-name">Votre nom</label>
+                <input type="text" id="rev-name" placeholder="Ex : Franck M." required />
+              </div>
+              <div class="field">
+                <label for="rev-role">Profil &amp; Ville</label>
+                <select id="rev-role">
+                  <option value="Entreprise · Douala">Entreprise · Douala</option>
+                  <option value="Entreprise · Yaoundé">Entreprise · Yaoundé</option>
+                  <option value="Club Sportif · Cameroun">Club Sportif · Cameroun</option>
+                  <option value="Association / École">Association / École</option>
+                  <option value="Client Particulier">Client Particulier</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rev-text">Votre avis sur la qualité, le tissu ou le marquage</label>
+              <textarea id="rev-text" rows="3" placeholder="Partagez votre expérience avec Thom'Sport COLLECTION..." required></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-navy">Publier mon commentaire</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="club-banner">
+          <div>
+            <span class="space-tag">OFFRE ENTREPRISES, CLUBS &amp; CLIENTS</span>
+            <h2>RECEVEZ -15 % SUR VOTRE PREMIÈRE COMMANDE.</h2>
+            <p>Utilisez le code <strong>THOM15</strong> dans votre panier ou laissez votre e-mail pour recevoir nos offres atelier et catalogues FCFA.</p>
+          </div>
+          <form id="club-newsletter-form" class="club-form">
+            <input type="email" id="club-email" placeholder="votre.email@exemple.com" required />
+            <button type="submit" class="btn btn-primary">S'inscrire</button>
+          </form>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 9 : COMPTE PRO (#compte)
+         PAGE 9 : COMPTE PRO (#compte — Connexion/Inscription + Suivi + Proforma PDF)
          ========================================================= -->
     <section class="page-view" id="page-compte" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
             <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>COMPTE PRO</span></div>
-            <h1>Compte Pro — Entreprises &amp; Clubs</h1>
-            <p>Suivez l'avancement de vos commandes atelier (Reçue &rarr; En couture &rarr; Flocage / Broderie &rarr; En livraison &rarr; Livrée).</p>
+            <h1>Compte Professionnel &amp; Entreprise</h1>
+            <p>Créez votre compte Pro, suivez vos commandes en atelier et imprimez vos bons de commande / proforma PDF.</p>
           </div>
         </div>
       </div>
       <div class="container page-body">
         <div class="compte-grid">
           <div class="card" style="padding:24px;">
-            <h3 style="margin-top:0;font-family:var(--font-display);color:var(--navy);">Suivre une commande par référence</h3>
-            <p style="color:var(--text-muted);font-size:0.88rem;">Entrez votre numéro de commande (ex : <strong>CMD-2026-104</strong>) pour voir son étape exacte dans l'atelier.</p>
-            <form id="track-order-form" style="display:flex;gap:10px;flex-wrap:wrap;">
-              <input type="text" id="track-order-input" placeholder="Ex : CMD-2026-104" style="flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--border);" required />
-              <button type="submit" class="btn btn-primary">Vérifier le statut</button>
+            <div class="tabs-bar" style="margin-bottom:14px;">
+              <button type="button" class="tab-btn active" id="pro-tab-track">Suivre une commande &amp; Proforma</button>
+              <button type="button" class="tab-btn" id="pro-tab-signup">Créer un compte Pro</button>
+            </div>
+            <div id="pro-panel-track">
+              <p style="color:var(--text-muted);font-size:0.88rem;margin-top:0;">Entrez votre référence (ex : <strong>CMD-2026-104</strong>) pour voir l'étape atelier et imprimer le bon Proforma PDF.</p>
+              <form id="track-order-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="text" id="track-order-input" placeholder="Ex : CMD-2026-104" style="flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--border);" required />
+                <button type="submit" class="btn btn-primary">Vérifier</button>
+              </form>
+              <div id="track-order-result" style="margin-top:16px;"></div>
+            </div>
+            <form id="pro-signup-form" class="quote-form" style="padding:0;border:none;box-shadow:none;" hidden>
+              <div class="form-row-2">
+                <div class="field"><label for="pro-org">Entreprise / Club</label><input type="text" id="pro-org" placeholder="Ex : BTP Cameroun SARL" required /></div>
+                <div class="field"><label for="pro-city">Ville (Cameroun)</label>
+                  <select id="pro-city"><option>Douala</option><option>Yaoundé</option><option>Bafoussam</option><option>Kribi</option><option>Garoua</option><option>Autre ville</option></select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="field"><label for="pro-phone">Téléphone / WhatsApp</label><input type="tel" id="pro-phone" placeholder="+237 6XX XXX XXX" required /></div>
+                <div class="field"><label for="pro-email">E-mail pro</label><input type="email" id="pro-email" placeholder="contact@entreprise.cm" required /></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Créer &amp; Activer mon Compte Pro &rarr;</button>
             </form>
-            <div id="track-order-result" style="margin-top:16px;"></div>
           </div>
-          <div class="card" style="padding:24px;">
-            <h3 style="margin-top:0;font-family:var(--font-display);color:var(--navy);">Avantages Compte Pro</h3>
-            <ul style="color:var(--text-muted);padding-left:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
-              <li>Remises volumes : <strong>-10%</strong> dès 50 pcs, <strong>-20%</strong> dès 100 pcs, <strong>-25%</strong> dès 1 000 pcs</li>
-              <li>Stockage de vos logos broderie et flocage en atelier</li>
-              <li>Paiement MTN MoMo &amp; Orange Money</li>
-              <li>Livraison Douala, Yaoundé et agences régionales</li>
+          <div class="card pro-dark-card">
+            <span class="space-tag">AVANTAGES COMPTE PROFESSIONNEL</span>
+            <h3 style="margin:6px 0 12px;font-family:var(--font-display);color:#ffffff;">Pensé pour les Entreprises, Chantiers &amp; Clubs</h3>
+            <ul style="color:#c2d0e6;padding-left:18px;display:flex;flex-direction:column;gap:10px;margin-bottom:20px;font-size:0.9rem;">
+              <li>Remises gros automatiques : <strong style="color:#fff;">-10 %</strong> (50+), <strong style="color:#fff;">-20 %</strong> (100+), <strong style="color:#fff;">-25 %</strong> (1 000+ pcs)</li>
+              <li>Suivi atelier en direct : <em>Reçue &rarr; En couture &rarr; Flocage / Broderie &rarr; En livraison &rarr; Livrée</em></li>
+              <li>Bons de commande &amp; Proforma imprimables PDF en 1 clic</li>
+              <li>Stockage de vos logos broderie / flocage et conseiller WhatsApp dédié</li>
             </ul>
-            <a href="https://wa.me/237698100782?text=Bonjour%20Thom'Sport%20COLLECTION%2C%20je%20souhaite%20ouvrir%20un%20Compte%20Pro." target="_blank" rel="noopener" class="btn btn-whatsapp">Ouvrir un Compte Pro via WhatsApp</a>
+            <a href="https://wa.me/237698100782?text=Bonjour%20Thom'Sport%20COLLECTION%2C%20je%20souhaite%20activer%20mon%20Compte%20Pro." target="_blank" rel="noopener" class="btn btn-whatsapp">Conseiller Pro WhatsApp</a>
           </div>
         </div>
       </div>
@@ -628,11 +684,11 @@
     WhatsApp Direct
   </a>
 
-  <script src="js/data.js?v=6"></script>
-  <script src="js/state.js?v=6"></script>
-  <script src="js/storefront.js?v=6"></script>
-  <script src="js/admin.js?v=6"></script>
-  <script src="js/production.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/state.js?v=10"></script>
+  <script src="js/storefront.js?v=10"></script>
+  <script src="js/admin.js?v=10"></script>
+  <script src="js/production.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

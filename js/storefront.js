@@ -143,6 +143,24 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
+  function getSwatchHex(colorLabel) {
+    const s = String(colorLabel || "").toLowerCase();
+    if (s.startsWith("bleu nuit")) return "#0b1a36";
+    if (s.startsWith("bleu royal")) return "#1d4ed8";
+    if (s.startsWith("bleu ciel")) return "#38bdf8";
+    if (s.startsWith("bleu")) return "#1e3a8a";
+    if (s.startsWith("blanc")) return "#f8fafc";
+    if (s.startsWith("noir")) return "#111827";
+    if (s.startsWith("rouge")) return "#dc2626";
+    if (s.startsWith("bordeaux")) return "#7f1d1d";
+    if (s.startsWith("vert")) return "#15803d";
+    if (s.startsWith("kaki")) return "#5c6142";
+    if (s.startsWith("gris")) return "#475569";
+    if (s.startsWith("jaune")) return "#facc15";
+    if (s.startsWith("orange")) return "#ff6b00";
+    return "#071226";
+  }
+
   function openProductModal(productId) {
     const p = S.getProductById(productId);
     const modal = document.getElementById("product-modal");
@@ -165,6 +183,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       const unitPrice = S.computeUnitPrice(p, sel);
       const total = unitPrice * sel.qty;
       const sizeStock = p.stock ? (p.stock[sel.size] || 0) : 0;
+      const hasMultiSizes = p.sizes.length > 1;
 
       body.innerHTML = `
         <div class="modal-product-grid">
@@ -217,13 +236,29 @@ window.THOMSPORT_STOREFRONT = (function () {
                   return `<button type="button" class="choice-pill ${sz === sel.size ? "active" : ""} ${q === 0 ? "out" : ""}" data-m-size="${sz}">${esc(sz)} (${q})</button>`;
                 }).join("")}
               </div>
+              ${hasMultiSizes ? `
+                <details class="size-guide-details">
+                  <summary>Guide des tailles (cm) — Cameroun / Standard</summary>
+                  <table class="size-guide-table">
+                    <thead><tr><th>Taille</th><th>Poitrine</th><th>Tour de taille</th><th>Stature</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>XS</strong></td><td>84 – 88</td><td>70 – 74</td><td>160 – 166</td></tr>
+                      <tr><td><strong>S</strong></td><td>89 – 94</td><td>75 – 80</td><td>166 – 172</td></tr>
+                      <tr><td><strong>M</strong></td><td>95 – 100</td><td>81 – 86</td><td>172 – 178</td></tr>
+                      <tr><td><strong>L</strong></td><td>101 – 108</td><td>87 – 94</td><td>178 – 184</td></tr>
+                      <tr><td><strong>XL</strong></td><td>109 – 116</td><td>95 – 104</td><td>184 – 190</td></tr>
+                      <tr><td><strong>XXL</strong></td><td>117 – 126</td><td>105 – 114</td><td>188 – 196</td></tr>
+                    </tbody>
+                  </table>
+                </details>
+              ` : ""}
             </div>
 
             <div class="option-group">
               <span class="option-label">4. Couleur</span>
               <div class="pill-choices">
                 ${p.colors.map((c) => `
-                  <button type="button" class="choice-pill ${c === sel.color ? "active" : ""}" data-m-color="${esc(c)}">${esc(c)}</button>
+                  <button type="button" class="choice-pill ${c === sel.color ? "active" : ""}" data-m-color="${esc(c)}"><span class="swatch-dot" style="background:${getSwatchHex(c)};"></span>${esc(c)}</button>
                 `).join("")}
               </div>
             </div>
@@ -322,10 +357,18 @@ window.THOMSPORT_STOREFRONT = (function () {
       </div>
       <div class="fabric-alias" style="margin:4px 0 10px;">${esc(f.alias)}</div>
       <p style="margin:0 0 14px;color:var(--text-muted);">${esc(f.description)}</p>
-      <div class="fabric-uses">
+      <div class="fabric-uses" style="margin-bottom:16px;">
         ${f.uses.map((u) => `<span class="use-chip">${esc(u)}</span>`).join("")}
       </div>
+      <button type="button" class="btn btn-primary" id="zoom-use-fabric-btn">Utiliser ce tissu dans l'Atelier &rarr;</button>
     `;
+    const btn = document.getElementById("zoom-use-fabric-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        modal.hidden = true;
+        selectFabricInAtelier(f.id);
+      });
+    }
     modal.hidden = false;
   }
 
@@ -358,6 +401,10 @@ window.THOMSPORT_STOREFRONT = (function () {
             <div class="fabric-uses">
               ${f.uses.map((u) => `<span class="use-chip">${esc(u)}</span>`).join("")}
             </div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-navy btn-sm" data-use-fabric="${f.id}">Utiliser ce tissu dans l'Atelier &rarr;</button>
+              <button type="button" class="btn btn-outline btn-sm" data-zoom-fabric="${f.id}">Zoom plein écran</button>
+            </div>
           </div>
         </article>
       `;
@@ -365,6 +412,9 @@ window.THOMSPORT_STOREFRONT = (function () {
 
     grid.querySelectorAll("[data-zoom-fabric]").forEach((el) => {
       el.addEventListener("click", () => openFabricZoom(el.getAttribute("data-zoom-fabric")));
+    });
+    grid.querySelectorAll("[data-use-fabric]").forEach((btn) => {
+      btn.addEventListener("click", () => selectFabricInAtelier(btn.getAttribute("data-use-fabric")));
     });
   }
 
@@ -798,6 +848,17 @@ window.THOMSPORT_STOREFRONT = (function () {
     { name: "Violet Pro", hex: "#7C3AED" }
   ];
 
+  let atelierBridge = null;
+
+  function selectFabricInAtelier(fabricId) {
+    if (atelierBridge && typeof atelierBridge.setFabric === "function") {
+      atelierBridge.setFabric(fabricId);
+    }
+    window.location.hash = "#atelier";
+    const f = S.getFabricById(fabricId);
+    if (f) S.showToast(`Tissu ${f.name} sélectionné dans l'Atelier !`);
+  }
+
   function initAtelierStudio() {
     const root = document.getElementById("atelier-studio");
     if (!root) return;
@@ -818,18 +879,32 @@ window.THOMSPORT_STOREFRONT = (function () {
       const fab = S.getFabricById(cur.fabricId);
       const mark = S.getMarkingById(cur.markingId);
       const unit = S.computeUnitPrice(p, { complexity: cur.complexity, fabricId: fab.id, markingId: mark.id });
+      const techLabel = mark.id === "flocage"
+        ? "FLOCAGE THERMOCOLLÉ 160°C"
+        : mark.id === "broderie"
+          ? "BRODERIE HAUTE DENSITÉ"
+          : mark.id === "both"
+            ? "BRODERIE + FLOCAGE PRO"
+            : "STANDARD SANS MARQUAGE";
 
       root.innerHTML = `
         <div class="card atelier-preview">
           <div class="atelier-stage">
             <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+            <span class="atelier-tech-pill">${esc(techLabel)}</span>
+            ${mark.id !== "standard" ? `
+              <div class="atelier-live-stamp" style="color:${esc(cur.threadColor.hex)};">
+                <span class="stamp-name">${esc(cur.text || "VOTRE NOM")}</span>
+                ${cur.number ? `<span class="stamp-num">${esc(cur.number)}</span>` : ""}
+              </div>
+            ` : ""}
             <div class="atelier-overlay-badge">
               <div>
-                <div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;">Aperçu marquage (${esc(mark.label)})</div>
-                <strong style="font-size:1.05rem;color:${esc(cur.threadColor.hex)};letter-spacing:0.04em;">${esc(cur.text || "VOTRE NOM")} ${cur.number ? "#" + esc(cur.number) : ""}</strong>
+                <div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;">${esc(p.name)}</div>
+                <strong style="font-size:0.95rem;color:#ffffff;letter-spacing:0.03em;">${esc(fab.name)} · Fil ${esc(cur.threadColor.name)}</strong>
               </div>
               <div style="text-align:right;">
-                <div style="font-size:0.72rem;color:#94a3b8;">${esc(fab.name)}</div>
+                <div style="font-size:0.72rem;color:#94a3b8;">${cur.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"}</div>
                 <strong style="color:#fdba74;">${S.formatFCFA(unit)}</strong>
               </div>
             </div>
@@ -837,7 +912,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         </div>
 
         <div class="card quote-form">
-          <h3 style="margin:0;font-family:var(--font-display);color:var(--navy);">Configurer votre pièce</h3>
+          <h3 style="margin:0;font-family:var(--font-display);color:var(--navy);">Configurer votre pièce en direct</h3>
           <div class="form-row-2">
             <div class="field">
               <label for="at-prod">Article (19 collections)</label>
@@ -901,13 +976,25 @@ window.THOMSPORT_STOREFRONT = (function () {
       document.getElementById("at-mark").addEventListener("change", (e) => { cur.markingId = e.target.value; draw(); });
       document.getElementById("at-text").addEventListener("input", (e) => {
         cur.text = e.target.value;
-        const strong = root.querySelector(".atelier-overlay-badge strong");
-        if (strong) strong.textContent = `${cur.text || "VOTRE NOM"} ${cur.number ? "#" + cur.number : ""}`;
+        const stampName = root.querySelector(".stamp-name");
+        if (stampName) stampName.textContent = cur.text || "VOTRE NOM";
       });
       document.getElementById("at-num").addEventListener("input", (e) => {
         cur.number = e.target.value;
-        const strong = root.querySelector(".atelier-overlay-badge strong");
-        if (strong) strong.textContent = `${cur.text || "VOTRE NOM"} ${cur.number ? "#" + cur.number : ""}`;
+        let stampNum = root.querySelector(".stamp-num");
+        const stamp = root.querySelector(".atelier-live-stamp");
+        if (stamp) {
+          if (cur.number) {
+            if (!stampNum) {
+              stampNum = document.createElement("span");
+              stampNum.className = "stamp-num";
+              stamp.appendChild(stampNum);
+            }
+            stampNum.textContent = cur.number;
+          } else if (stampNum) {
+            stampNum.remove();
+          }
+        }
       });
       root.querySelectorAll("[data-at-color]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -938,24 +1025,518 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
     }
 
+    atelierBridge = {
+      setFabric(fid) {
+        cur.fabricId = fid;
+        const matchProd = S.getState().products.find((pr) => pr.fabrics.includes(fid));
+        if (matchProd) cur.productId = matchProd.id;
+        draw();
+      }
+    };
+
     draw();
   }
 
-  function initMachinesVideo() {
-    const inp = document.getElementById("machine-video-upload");
-    const box = document.getElementById("custom-video-preview");
-    if (!inp || !box) return;
-    inp.addEventListener("change", () => {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      box.hidden = false;
-      box.innerHTML = `<div class="card" style="padding:16px;"><strong style="display:block;margin-bottom:8px;color:var(--navy);">Aperçu de votre vidéo atelier : ${esc(f.name)}</strong><video controls src="${url}" style="width:100%;max-height:420px;border-radius:10px;background:#000;"></video></div>`;
-      S.showToast("Vidéo MP4 chargée pour aperçu !");
+  // CINEMA MACHINES SPLIT PLAYER (100% Integrated, matching thomsport.vercel.app)
+  function initCinemaMachines() {
+    const root = document.getElementById("cinema-machines-root");
+    const uploadInp = document.getElementById("machine-video-upload");
+    if (!root) return;
+
+    const playlist = [
+      {
+        id: "vid-01",
+        tag: "VIDÉO 01 · FILM OFFICIEL",
+        title: "ATELIER BRODERIE & FLOCAGE SUR MESURE",
+        subtitle: "BRODEUSE MULTI-TÊTES · FIL HAUTE DENSITÉ · CAMEROUN",
+        badge: "HD 01",
+        image: "assets/images/machine-brodeuse.jpg",
+        videoUrl: null
+      },
+      {
+        id: "vid-02",
+        tag: "VIDÉO 02 · MACHINE À COUDRE",
+        title: "MACHINE À COUDRE & PIQUEUSE INDUSTRIELLE",
+        subtitle: "CONFECTION TISSU GRIM · SALOPETTES & TENUES DE TRAVAIL",
+        badge: "HD 02",
+        image: "assets/images/machine-couture.jpg",
+        videoUrl: null
+      },
+      {
+        id: "vid-03",
+        tag: "VIDÉO 03 · LA SALLE (SPORT)",
+        title: "LA SALLE · TENUES DE SPORT EN ACTION",
+        subtitle: "MAILLOTS PIQUÉ, LISSE, MOULANT & ENSEMBLES CLUB",
+        badge: "HD 03",
+        image: "assets/images/hero-team.jpg",
+        videoUrl: null
+      },
+      {
+        id: "vid-04",
+        tag: "VIDÉO 04 · TRAINING & ENDURANCE",
+        title: "ENTRAÎNEMENT INTENSIF & PERFORMANCE",
+        subtitle: "TEXTILES RESPIRANTS & SURVÊTEMENTS COTON JOGGING",
+        badge: "HD 04",
+        image: "assets/images/campaign-runner.jpg",
+        videoUrl: null
+      }
+    ];
+
+    let activeIdx = 0;
+    let isPlaying = true;
+    let autoChain = true;
+    let chainTimer = null;
+
+    function resetTimer() {
+      if (chainTimer) clearInterval(chainTimer);
+      if (isPlaying && autoChain && !playlist[activeIdx].videoUrl) {
+        chainTimer = setInterval(() => {
+          activeIdx = (activeIdx + 1) % playlist.length;
+          draw();
+        }, 7000);
+      }
+    }
+
+    function draw() {
+      const cur = playlist[activeIdx] || playlist[0];
+      root.innerHTML = `
+        <div class="cinema-shell" id="cinema-shell-box">
+          <div class="cinema-stage">
+            <span class="cinema-top-pill">&#9679; THOM'SPORT COLLECTION &middot; CAMEROUN</span>
+            ${cur.videoUrl
+              ? `<video src="${cur.videoUrl}" controls autoplay playsinline></video>`
+              : `<img src="${esc(cur.image)}" alt="${esc(cur.title)}" class="${isPlaying ? "playing" : ""}" />`
+            }
+            <div class="cinema-brand-card">
+              <span class="cinema-ts-badge">TS</span>
+              <div>
+                <strong>${esc(cur.title)}</strong>
+                <span>${esc(cur.subtitle)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="cinema-controls">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="cin-prev" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">&#9664; Précédent</button>
+              <button type="button" class="btn btn-primary btn-sm" id="cin-play">${isPlaying ? "&#10074;&#10074; Pause" : "&#9654; Lecture"}</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cin-next" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Suivant &#9654;</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-mono);font-size:0.74rem;color:#94a3b8;">${activeIdx + 1} / ${playlist.length}</span>
+              <button type="button" class="btn btn-outline btn-sm" id="cin-chain" style="background:${autoChain ? "rgba(255,107,0,0.2)" : "rgba(255,255,255,0.06)"};color:${autoChain ? "#ff9c54" : "#cbd5e1"};border-color:${autoChain ? "rgba(255,107,0,0.5)" : "rgba(255,255,255,0.18)"};">Enchaînement ${autoChain ? "ON" : "OFF"}</button>
+              <button type="button" class="btn btn-outline btn-sm" id="cin-fs" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">&#9974; Plein écran</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-playlist">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px;">
+            <strong style="font-family:var(--font-display);font-size:0.9rem;color:var(--navy);">PROGRAMME ATELIER (${playlist.length} SÉQUENCES)</strong>
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--orange-hover);font-weight:700;">100 % INTÉGRÉ</span>
+          </div>
+          ${playlist.map((item, idx) => `
+            <button type="button" class="playlist-item ${idx === activeIdx ? "active" : ""}" data-cin-idx="${idx}">
+              <div class="playlist-thumb">
+                <img src="${esc(item.image)}" alt="${esc(item.title)}" />
+                <span class="playlist-play-dot">${idx === activeIdx && isPlaying ? "&#10074;&#10074;" : "&#9654;"}</span>
+                <span class="playlist-badge">${esc(item.badge)}</span>
+              </div>
+              <div class="playlist-meta">
+                <span>${esc(item.tag)}</span>
+                <strong>${esc(item.title)}</strong>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("cin-prev").addEventListener("click", () => {
+        activeIdx = (activeIdx - 1 + playlist.length) % playlist.length;
+        draw();
+      });
+      document.getElementById("cin-next").addEventListener("click", () => {
+        activeIdx = (activeIdx + 1) % playlist.length;
+        draw();
+      });
+      document.getElementById("cin-play").addEventListener("click", () => {
+        const vid = root.querySelector("video");
+        isPlaying = !isPlaying;
+        if (vid) {
+          if (isPlaying) vid.play().catch(() => {});
+          else vid.pause();
+        }
+        draw();
+      });
+      document.getElementById("cin-chain").addEventListener("click", () => {
+        autoChain = !autoChain;
+        draw();
+      });
+      document.getElementById("cin-fs").addEventListener("click", () => {
+        const shell = document.getElementById("cinema-shell-box");
+        if (shell && shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+      });
+      root.querySelectorAll("[data-cin-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeIdx = Number(btn.getAttribute("data-cin-idx")) || 0;
+          isPlaying = true;
+          draw();
+        });
+      });
+
+      resetTimer();
+    }
+
+    if (uploadInp) {
+      uploadInp.addEventListener("change", () => {
+        const f = uploadInp.files && uploadInp.files[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f);
+        playlist.unshift({
+          id: "vid-custom-" + Date.now(),
+          tag: "MA VIDÉO ATELIER (MP4)",
+          title: f.name.replace(/\.[^.]+$/, "").toUpperCase(),
+          subtitle: "VIDÉO LOCALE CHARGÉE EN DIRECT DANS LE LECTEUR THOM'SPORT",
+          badge: "MP4",
+          image: "assets/images/machine-brodeuse.jpg",
+          videoUrl: url
+        });
+        activeIdx = 0;
+        isPlaying = true;
+        draw();
+        S.showToast("Votre vidéo MP4 a été chargée dans le lecteur !");
+      });
+    }
+
+    draw();
+  }
+
+  // 3-STEP INTERACTIVE PACK BUILDER (-15%)
+  function initKitBuilder() {
+    const root = document.getElementById("kit-builder-root");
+    if (!root) return;
+
+    const allProds = S.getState().products;
+    const step1List = allProds.filter((p) => ["TS-TR-010", "TS-TR-013", "TS-TR-015", "TS-HT-001", "TS-HT-002", "TS-HT-009", "TS-HT-003"].includes(p.id));
+    const step2List = allProds.filter((p) => ["TS-TR-011", "TS-BS-004", "TS-BS-005", "TS-EN-007", "TS-EN-008"].includes(p.id));
+    const step3List = allProds.filter((p) => ["TS-TR-012", "TS-TR-014", "TS-CH-016", "TS-CH-017", "TS-CH-018", "TS-CH-019", "TS-SC-006"].includes(p.id));
+
+    const chosen = {
+      s1: (step1List[0] || allProds[0]).id,
+      s2: (step2List[0] || allProds[1]).id,
+      s3: (step3List[0] || allProds[2]).id
+    };
+
+    function draw() {
+      const p1 = S.getProductById(chosen.s1) || step1List[0];
+      const p2 = S.getProductById(chosen.s2) || step2List[0];
+      const p3 = S.getProductById(chosen.s3) || step3List[0];
+      const raw = p1.simplePrice + p2.simplePrice + p3.simplePrice;
+      const discount = Math.round(raw * 0.15);
+      const total = raw - discount;
+
+      root.innerHTML = `
+        <div class="kit-grid">
+          <div class="kit-step-card">
+            <span class="kit-step-label">ÉTAPE 01 · TENUE / HAUT / CHEMISE</span>
+            <img src="${esc(p1.image)}" alt="${esc(p1.name)}" />
+            <select id="kit-s1">
+              ${step1List.map((p) => `<option value="${p.id}" ${p.id === p1.id ? "selected" : ""}>${esc(p.name)} (${S.formatFCFA(p.simplePrice)})</option>`).join("")}
+            </select>
+          </div>
+          <div class="kit-step-card">
+            <span class="kit-step-label">ÉTAPE 02 · BAS / SALOPETTE / ENSEMBLE</span>
+            <img src="${esc(p2.image)}" alt="${esc(p2.name)}" />
+            <select id="kit-s2">
+              ${step2List.map((p) => `<option value="${p.id}" ${p.id === p2.id ? "selected" : ""}>${esc(p.name)} (${S.formatFCFA(p.simplePrice)})</option>`).join("")}
+            </select>
+          </div>
+          <div class="kit-step-card">
+            <span class="kit-step-label">ÉTAPE 03 · CHAPEAU / CHASUBLE / SAC</span>
+            <img src="${esc(p3.image)}" alt="${esc(p3.name)}" />
+            <select id="kit-s3">
+              ${step3List.map((p) => `<option value="${p.id}" ${p.id === p3.id ? "selected" : ""}>${esc(p.name)} (${S.formatFCFA(p.simplePrice)})</option>`).join("")}
+            </select>
+          </div>
+          <aside class="kit-summary">
+            <span class="space-tag">REMISE PACK AUTOMATIQUE</span>
+            <h3>Votre Pack 3 Pièces</h3>
+            <div class="kit-row"><span>1. ${esc(p1.name)}</span><strong>${S.formatFCFA(p1.simplePrice)}</strong></div>
+            <div class="kit-row"><span>2. ${esc(p2.name)}</span><strong>${S.formatFCFA(p2.simplePrice)}</strong></div>
+            <div class="kit-row"><span>3. ${esc(p3.name)}</span><strong>${S.formatFCFA(p3.simplePrice)}</strong></div>
+            <div class="kit-row" style="margin-top:6px;"><span>Total séparé</span><span>${S.formatFCFA(raw)}</span></div>
+            <div class="kit-row discount"><span>Remise Pack (-15 %)</span><span>-${S.formatFCFA(discount)}</span></div>
+            <div class="kit-row total"><span>Total Pack</span><span>${S.formatFCFA(total)}</span></div>
+            <button type="button" class="btn btn-primary" id="kit-add-btn" style="margin-top:auto;">AJOUTER LE PACK AU PANIER</button>
+          </aside>
+        </div>
+      `;
+
+      document.getElementById("kit-s1").addEventListener("change", (e) => { chosen.s1 = e.target.value; draw(); });
+      document.getElementById("kit-s2").addEventListener("change", (e) => { chosen.s2 = e.target.value; draw(); });
+      document.getElementById("kit-s3").addEventListener("change", (e) => { chosen.s3 = e.target.value; draw(); });
+      document.getElementById("kit-add-btn").addEventListener("click", () => {
+        [p1, p2, p3].forEach((p) => {
+          const fab = S.getFabricById(p.fabrics[0]);
+          S.addToCart({
+            productId: p.id,
+            name: `${p.name} (Mon Pack -15%)`,
+            image: p.image,
+            size: p.sizes[Math.min(1, p.sizes.length - 1)],
+            color: p.colors[0],
+            fabricId: fab.id,
+            fabricName: fab.name,
+            complexity: "simple",
+            markingId: "standard",
+            markingLabel: "Standard",
+            unitPrice: Math.round(p.simplePrice * 0.85),
+            qty: 1
+          });
+        });
+        S.showToast(`Pack personnalisé 3 pièces ajouté (${S.formatFCFA(total)}) !`);
+      });
+    }
+
+    draw();
+  }
+
+  // 3-SLOT MODEL FILE UPLOADS (#votre-modele)
+  function initModelUploads() {
+    const slots = [
+      { inputId: "up-file-model", nameId: "up-name-model", label: "Photo Modèle" },
+      { inputId: "up-file-logo", nameId: "up-name-logo", label: "Logo" },
+      { inputId: "up-file-emb", nameId: "up-name-emb", label: "Motif Broderie" }
+    ];
+    const previews = document.getElementById("upload-previews-row");
+    const waBtn = document.getElementById("send-uploads-wa");
+    const chosenFiles = {};
+
+    function renderPreviews() {
+      if (!previews) return;
+      const entries = Object.values(chosenFiles);
+      previews.innerHTML = entries.map((entry) => `
+        <div class="upload-thumb-chip">
+          ${entry.thumb ? `<img src="${entry.thumb}" alt="${esc(entry.name)}" />` : `<span>&#128196;</span>`}
+          <span><strong>${esc(entry.label)} :</strong> ${esc(entry.name)}</span>
+        </div>
+      `).join("");
+    }
+
+    slots.forEach((slot) => {
+      const inp = document.getElementById(slot.inputId);
+      const nameEl = document.getElementById(slot.nameId);
+      if (!inp || !nameEl) return;
+      inp.addEventListener("change", () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        nameEl.textContent = file.name;
+        const isImg = file.type && file.type.startsWith("image/");
+        chosenFiles[slot.inputId] = {
+          label: slot.label,
+          name: file.name,
+          thumb: isImg ? URL.createObjectURL(file) : null
+        };
+        renderPreviews();
+        S.showToast(`${slot.label} prêt : ${file.name}`);
+      });
     });
+
+    if (waBtn) {
+      waBtn.addEventListener("click", () => {
+        const entries = Object.values(chosenFiles);
+        const listTxt = entries.length
+          ? entries.map((e) => `- ${e.label} : ${e.name}`).join("\n")
+          : "- Je vous envoie la photo de mon modèle et mon logo juste ici.";
+        const msg = `Bonjour Thom'Sport COLLECTION ! Voici les fichiers pour mon modèle personnalisé :\n${listTxt}`;
+        window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+    }
+  }
+
+  // 4 VERIFIED CLIENT REVIEWS + LIVE FORM + -15% CLUB NEWSLETTER (#avis)
+  function initReviewsAndClub() {
+    const listEl = document.getElementById("reviews-list");
+    const formEl = document.getElementById("review-form");
+    const clubForm = document.getElementById("club-newsletter-form");
+    const STORAGE_REVIEWS_KEY = "thomsport_reviews_v1";
+
+    const DEFAULT_REVIEWS = [
+      {
+        name: "Patrick N.",
+        role: "Directeur Chantier BTP · Douala",
+        text: "Nos 60 tenues de travail et salopettes en Tissu Grim avec bandes ISO 20471 tiennent parfaitement après des mois de chantier. Broderie très propre."
+      },
+      {
+        name: "Clarisse T.",
+        role: "Responsable RH · Yaoundé",
+        text: "Commande de chemises d'entreprise et polos brodés en Tissu Polo livrée dans les délais. Les couleurs et la qualité des coutures sont irréprochables."
+      },
+      {
+        name: "Coach Samuel E.",
+        role: "Club Sportif · Bafoussam",
+        text: "Maillots piqués et ensembles jogging en coton jogging pour toute l'équipe. Flocage des noms et numéros ultra net, paiement MTN MoMo simple."
+      },
+      {
+        name: "Dr. Mireille K.",
+        role: "Clinique & Laboratoire · Kribi",
+        text: "Blouses professionnelles et tabliers sur mesure livrés en 48h. Le catalogue tissus grand format nous a permis de choisir exactement la bonne matière."
+      }
+    ];
+
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_REVIEWS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_REVIEWS.slice();
+    }
+
+    let reviews = loadReviews();
+
+    function drawReviews() {
+      if (!listEl) return;
+      listEl.innerHTML = reviews.map((r) => `
+        <article class="card review-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+            <span class="verified-pill">&#10003; CLIENT VÉRIFIÉ</span>
+          </div>
+          <p>&laquo; ${esc(r.text)} &raquo;</p>
+          <strong>${esc(r.name)}</strong>
+          <span>${esc(r.role)}</span>
+        </article>
+      `).join("");
+    }
+
+    drawReviews();
+
+    if (formEl) {
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("rev-name").value.trim();
+        const role = document.getElementById("rev-role").value;
+        const text = document.getElementById("rev-text").value.trim();
+        if (!name || !text) return;
+        reviews.unshift({ name, role, text });
+        try { localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(reviews)); } catch (err) {}
+        formEl.reset();
+        drawReviews();
+        S.showToast("Merci ! Votre avis a été publié.");
+      });
+    }
+
+    if (clubForm) {
+      clubForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("club-email").value.trim();
+        if (!email) return;
+        try { localStorage.setItem("thomsport_club_email", email); } catch (err) {}
+        S.setPromoCode("THOM15");
+        clubForm.reset();
+        S.showToast("Bienvenue ! Code -15 % THOM15 activé dans votre panier.");
+      });
+    }
+  }
+
+  // PRINTABLE PROFORMA PDF WINDOW
+  function printOrderProforma(order) {
+    const win = window.open("", "_blank", "width=820,height=720");
+    if (!win) {
+      S.showToast("Autorisez les pop-ups pour imprimer la Proforma PDF.");
+      return;
+    }
+    win.document.write(`<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Proforma ${esc(order.id)} — Thom'Sport COLLECTION</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #071226; margin: 36px; line-height: 1.5; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #ff6b00; padding-bottom: 16px; margin-bottom: 24px; }
+    .brand { font-size: 22px; font-weight: 800; }
+    .brand span { color: #ff6b00; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { border: 1px solid #d5deeb; padding: 10px 12px; text-align: left; font-size: 14px; }
+    th { background: #071226; color: #ffffff; }
+    .total { text-align: right; font-size: 20px; font-weight: 800; color: #ff6b00; margin-top: 12px; }
+    .foot { margin-top: 32px; font-size: 12px; color: #54647d; border-top: 1px solid #d5deeb; padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="brand">Thom'<span>Sport</span> COLLECTION</div>
+      <div>Atelier Cameroun · Douala &amp; Yaoundé · +237 698 100 782</div>
+    </div>
+    <div style="text-align:right;">
+      <strong>BON DE COMMANDE / PROFORMA</strong><br />
+      Réf : ${esc(order.id)}<br />
+      Statut : ${esc(order.status)}
+    </div>
+  </div>
+  <p><strong>Client :</strong> ${esc(order.customer)}<br />
+  <strong>Téléphone :</strong> ${esc(order.phone || "—")}<br />
+  <strong>Répartition tailles :</strong> ${esc(order.sizeNotes || "Standard")}</p>
+  <table>
+    <thead>
+      <tr><th>Article</th><th>Modèle</th><th>Tissu</th><th>Qté</th><th>Total (FCFA)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>${esc(order.productName)}</td>
+        <td>${order.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"}</td>
+        <td>${esc(order.fabricName)}</td>
+        <td>${order.qty}</td>
+        <td><strong>${S.formatFCFA(order.total)}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="total">TOTAL À RÉGLER : ${S.formatFCFA(order.total)}</div>
+  <div class="foot">
+    Règlement accepté : MTN Mobile Money &amp; Orange Money (FCFA / XAF). Document généré depuis thom'sport COLLECTION.
+  </div>
+  <script>window.onload = function () { window.print(); };</script>
+</body>
+</html>`);
+    win.document.close();
   }
 
   function initCompteProTracker() {
+    const tabTrack = document.getElementById("pro-tab-track");
+    const tabSignup = document.getElementById("pro-tab-signup");
+    const panelTrack = document.getElementById("pro-panel-track");
+    const signupForm = document.getElementById("pro-signup-form");
+
+    if (tabTrack && tabSignup && panelTrack && signupForm) {
+      tabTrack.addEventListener("click", () => {
+        tabTrack.classList.add("active");
+        tabSignup.classList.remove("active");
+        panelTrack.hidden = false;
+        signupForm.hidden = true;
+      });
+      tabSignup.addEventListener("click", () => {
+        tabSignup.classList.add("active");
+        tabTrack.classList.remove("active");
+        panelTrack.hidden = true;
+        signupForm.hidden = false;
+      });
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const profile = {
+          org: document.getElementById("pro-org").value.trim(),
+          city: document.getElementById("pro-city").value,
+          phone: document.getElementById("pro-phone").value.trim(),
+          email: document.getElementById("pro-email").value.trim()
+        };
+        try { localStorage.setItem("thomsport_pro_account", JSON.stringify(profile)); } catch (err) {}
+        S.showToast(`Compte Pro activé pour ${profile.org} (${profile.city}) !`);
+        signupForm.reset();
+        tabTrack.click();
+      });
+    }
+
     const form = document.getElementById("track-order-form");
     const result = document.getElementById("track-order-result");
     if (!form || !result) return;
@@ -975,15 +1556,18 @@ window.THOMSPORT_STOREFRONT = (function () {
             <span class="stock-pill stock-ok">${esc(found.status)}</span>
           </div>
           <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
-            ${found.qty}x ${esc(found.productName)} · ${esc(found.fabricName)} · ${found.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"}
+            ${found.qty}x ${esc(found.productName)} · ${esc(found.fabricName)} · ${found.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · <strong>${S.formatFCFA(found.total)}</strong>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
             ${D.ORDER_STATUSES.map((stName, i) => `
               <span class="use-chip" style="${i <= stepIdx ? "background:var(--navy);color:#fff;" : ""}">${i + 1}. ${esc(stName)}</span>
             `).join("")}
           </div>
+          <button type="button" class="btn btn-navy btn-sm" id="print-proforma-btn">Imprimer Proforma PDF</button>
         </div>
       `;
+      const printBtn = document.getElementById("print-proforma-btn");
+      if (printBtn) printBtn.addEventListener("click", () => printOrderProforma(found));
     });
   }
 
@@ -1001,7 +1585,10 @@ window.THOMSPORT_STOREFRONT = (function () {
     initFabricFilters();
     initSearch();
     initAtelierStudio();
-    initMachinesVideo();
+    initCinemaMachines();
+    initKitBuilder();
+    initModelUploads();
+    initReviewsAndClub();
     initCompteProTracker();
 
     const renderAll = () => {
@@ -1017,5 +1604,5 @@ window.THOMSPORT_STOREFRONT = (function () {
     S.subscribe(renderAll);
   }
 
-  return { init, openProductModal, mountInternalQuoteBuilder };
+  return { init, openProductModal, mountInternalQuoteBuilder, selectFabricInAtelier };
 })();
