@@ -280,19 +280,16 @@ button, input, select, textarea { font: inherit; }
   align-items: center;
   color: #ffffff;
   background-color: #081121;
-  background-image:
-    radial-gradient(circle at 82% 28%, rgba(249, 115, 22, 0.24), transparent 46%),
-    radial-gradient(circle at 14% 78%, rgba(30, 64, 138, 0.35), transparent 52%),
-    url("assets/images/fabrics/grim.jpg");
+  background-image: url("assets/images/hero-team.jpg");
   background-size: cover;
-  background-position: center;
+  background-position: right center;
   padding: 64px 0;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, rgba(6, 13, 26, 0.94) 0%, rgba(10, 20, 38, 0.84) 55%, rgba(10, 20, 38, 0.65) 100%);
+  background: linear-gradient(95deg, rgba(6, 13, 26, 0.94) 0%, rgba(8, 17, 33, 0.82) 42%, rgba(8, 17, 33, 0.22) 72%, rgba(8, 17, 33, 0.1) 100%);
 }
 
 .hero-full-content {
