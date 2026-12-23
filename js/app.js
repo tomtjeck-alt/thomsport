@@ -8,7 +8,7 @@
     "#accueil": "page-accueil",
     "#boutique": "page-boutique",
     "#tissus": "page-tissus",
-    "#votre-modele": "page-votre-modele",
+    "#modeles": "page-modeles",
     "#packs": "page-packs",
     "#avis": "page-avis",
     "#admin": "view-admin",
@@ -43,6 +43,7 @@
     const wishDrawer = document.getElementById("wishlist-drawer");
     const prodModal = document.getElementById("product-modal");
     const searchModal = document.getElementById("search-modal");
+    const fabricZoom = document.getElementById("fabric-zoom-modal");
     const mobileNav = document.getElementById("mobile-nav");
 
     document.getElementById("open-cart-btn").addEventListener("click", () => { cartDrawer.hidden = false; });
@@ -51,6 +52,7 @@
     document.getElementById("close-wishlist-btn").addEventListener("click", () => { wishDrawer.hidden = true; });
     document.getElementById("close-product-modal").addEventListener("click", () => { prodModal.hidden = true; });
     document.getElementById("close-search-modal").addEventListener("click", () => { searchModal.hidden = true; });
+    document.getElementById("close-fabric-zoom").addEventListener("click", () => { fabricZoom.hidden = true; });
 
     document.getElementById("mobile-menu-btn").addEventListener("click", () => {
       mobileNav.hidden = !mobileNav.hidden;
@@ -65,7 +67,7 @@
       });
     }
 
-    [cartDrawer, wishDrawer, prodModal, searchModal].forEach((backdrop) => {
+    [cartDrawer, wishDrawer, prodModal, searchModal, fabricZoom].forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) backdrop.hidden = true;
       });
@@ -77,6 +79,7 @@
         wishDrawer.hidden = true;
         prodModal.hidden = true;
         searchModal.hidden = true;
+        fabricZoom.hidden = true;
       }
     });
   }

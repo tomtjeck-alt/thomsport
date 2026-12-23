@@ -3,7 +3,7 @@ window.THOMSPORT_PRODUCTION = (function () {
   const S = window.THOMSPORT_STATE;
 
   let unlocked = sessionStorage.getItem("thomsport_prod_ok") === "1";
-  let activeTab = "board"; // board | fabrics
+  let activeTab = "board"; // board | devis | fabrics
 
   function esc(str) {
     return String(str || "")
@@ -17,13 +17,13 @@ window.THOMSPORT_PRODUCTION = (function () {
     container.innerHTML = `
       <div class="container">
         <div class="card lock-card">
-          <div class="admin-kicker" style="color:var(--orange);">Atelier de confection &middot; Accès privé</div>
+          <div class="admin-kicker" style="color:var(--orange);">Rayon Thomas (Atelier) &middot; Accès privé</div>
           <h2>Tableau de Tom (Atelier)</h2>
-          <p>Suivi des commandes en couture, flocage/broderie et disponibilité des rouleaux de tissus.</p>
+          <p>Suivi des commandes en couture, création de devis atelier (modèle simple / compliqué) et stock des rouleaux de tissus.</p>
           <form class="lock-form" id="prod-lock-form">
             <input type="password" id="prod-code-input" class="search-input" style="margin:0;text-align:center;letter-spacing:0.12em;" placeholder="Code atelier de Tom" autocomplete="off" required />
             <div class="lock-error" id="prod-lock-error"></div>
-            <button type="submit" class="btn btn-primary btn-lg" id="prod-unlock-btn">Ouvrir le tableau de Tom</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="prod-unlock-btn">Ouvrir le rayon de Thomas</button>
             <a href="#boutique" class="btn btn-outline btn-sm">Retour à la boutique</a>
           </form>
         </div>
@@ -38,7 +38,7 @@ window.THOMSPORT_PRODUCTION = (function () {
         unlocked = true;
         sessionStorage.setItem("thomsport_prod_ok", "1");
         render();
-        S.showToast("Tableau de Tom ouvert");
+        S.showToast("Rayon Thomas ouvert");
       } else {
         document.getElementById("prod-lock-error").textContent = "Code atelier incorrect.";
       }
@@ -58,8 +58,8 @@ window.THOMSPORT_PRODUCTION = (function () {
       <div class="container">
         <div class="admin-header-bar">
           <div>
-            <div class="admin-kicker">Thom'Sport Atelier &middot; Production</div>
-            <h1>Tableau de Tom — Suivi Couture &amp; Tissus</h1>
+            <div class="admin-kicker">Thom'Sport Atelier &middot; Rayon Thomas</div>
+            <h1>Rayon Thomas — Couture, Devis Atelier &amp; Tissus</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#boutique" class="btn btn-outline-light btn-sm">Boutique</a>
@@ -69,6 +69,7 @@ window.THOMSPORT_PRODUCTION = (function () {
 
         <div class="tabs-bar">
           <button type="button" class="tab-btn ${activeTab === "board" ? "active" : ""}" data-ptab="board">File de Production (${st.orders.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-ptab="devis">Devis Atelier (Simple / Compliqué)</button>
           <button type="button" class="tab-btn ${activeTab === "fabrics" ? "active" : ""}" data-ptab="fabrics">Inventaire Tissus Atelier</button>
         </div>
 
@@ -90,7 +91,9 @@ window.THOMSPORT_PRODUCTION = (function () {
     });
 
     const body = document.getElementById("prod-tab-body");
-    if (activeTab === "board") {
+    if (activeTab === "devis") {
+      window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "tom", "Devis Atelier Thomas");
+    } else if (activeTab === "board") {
       body.innerHTML = `
         <div class="kanban-grid">
           ${cols.map((col) => {
@@ -116,7 +119,7 @@ window.THOMSPORT_PRODUCTION = (function () {
                       <div style="color:var(--text-muted);font-size:0.78rem;">Tissu : <strong>${esc(o.fabricName)}</strong> · ${esc(o.color || "")}</div>
                       <div style="color:var(--text-muted);font-size:0.78rem;">Tailles : ${esc(o.sizeNotes || "—")}</div>
                       ${o.notes ? `<div style="background:var(--surface-alt);padding:6px 8px;border-radius:6px;font-size:0.76rem;">${esc(o.notes)}</div>` : ""}
-                      ${nextStatus ? `<button type="button" class="btn btn-navy btn-sm" data-next-order="${o.id}" data-next-st="${nextStatus}">Passer à : ${nextStatus} &rarr;</button>` : `<span class="status-badge st-livree" style="text-align:center;">Terminée / Livrée</span>`}
+                      ${nextStatus ? `<button type="button" class="btn btn-navy btn-sm" data-next-order="${o.id}" data-next-st="${nextStatus}">Passer à : ${nextStatus} &rarr;</button>` : `<span class="status-badge" style="text-align:center;">Terminée / Livrée</span>`}
                     </article>
                   `;
                 }).join("") : `<p style="font-size:0.8rem;color:var(--text-muted);margin:6px 0;">Aucune fiche dans cette étape.</p>`}
@@ -136,7 +139,7 @@ window.THOMSPORT_PRODUCTION = (function () {
       body.innerHTML = `
         <div class="card table-card">
           <div class="table-toolbar">
-            <strong style="color:var(--navy);">Métrage des tissus en atelier (mise à jour rapide)</strong>
+            <strong style="color:var(--navy);">Métrage des 11 tissus en atelier (mise à jour rapide)</strong>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -154,7 +157,12 @@ window.THOMSPORT_PRODUCTION = (function () {
                   const isLow = f.metersAvailable <= f.minAlertMeters;
                   return `
                     <tr>
-                      <td><strong>${esc(f.name)}</strong></td>
+                      <td>
+                        <div class="td-product">
+                          <img src="${esc(f.image)}" alt="${esc(f.name)}" />
+                          <strong>${esc(f.name)}</strong>
+                        </div>
+                      </td>
                       <td>${esc(f.uses.join(", "))}</td>
                       <td><strong>${f.metersAvailable} m</strong> (${f.rolls} rouleaux)</td>
                       <td>
@@ -193,9 +201,7 @@ window.THOMSPORT_PRODUCTION = (function () {
     else renderWorkshop(container);
   }
 
-  function init() {
-    S.subscribe(render);
-  }
+  function init() { S.subscribe(render); }
 
   return { init, render };
 })();

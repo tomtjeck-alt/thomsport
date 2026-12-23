@@ -171,7 +171,6 @@ window.THOMSPORT_STOREFRONT = (function () {
           <div class="modal-img-wrap">
             <img src="${esc(p.image)}" alt="${esc(p.name)}" />
           </div>
-
           <div>
             <div class="product-meta">
               <span class="product-sku">${esc(p.id)}</span>
@@ -185,7 +184,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             </p>
 
             <div class="option-group">
-              <span class="option-label">1. Type de modèle</span>
+              <span class="option-label">1. Modèle</span>
               <div class="complexity-cards">
                 <button type="button" class="complexity-card ${sel.complexity === "simple" ? "active" : ""}" data-m-complex="simple">
                   <strong>Modèle simple</strong>
@@ -211,7 +210,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
 
             <div class="option-group">
-              <span class="option-label">3. Taille (stock réel)</span>
+              <span class="option-label">3. Taille</span>
               <div class="pill-choices">
                 ${p.sizes.map((sz) => {
                   const q = (p.stock && p.stock[sz]) || 0;
@@ -230,7 +229,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
 
             <div class="option-group">
-              <span class="option-label">5. Marquage atelier</span>
+              <span class="option-label">5. Marquage</span>
               <div class="pill-choices">
                 ${D.MARKING_OPTIONS.map((m) => `
                   <button type="button" class="choice-pill ${m.id === sel.markingId ? "active" : ""}" data-m-mark="${m.id}">
@@ -300,12 +299,33 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
 
       document.getElementById("m-order-wa").addEventListener("click", () => {
-        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total estimé : ${S.formatFCFA(total)}`;
+        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total : ${S.formatFCFA(total)}`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
     }
 
     draw();
+    modal.hidden = false;
+  }
+
+  // LARGE ZOOMABLE FABRIC CARDS
+  function openFabricZoom(fabricId) {
+    const f = S.getFabricById(fabricId);
+    const modal = document.getElementById("fabric-zoom-modal");
+    const body = document.getElementById("fabric-zoom-body");
+    if (!f || !modal || !body) return;
+    body.innerHTML = `
+      <img src="${esc(f.image)}" alt="Gros plan ${esc(f.name)}" class="fabric-zoom-img" />
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-family:var(--font-display);color:var(--navy);">${esc(f.name)}</h2>
+        <span style="font-weight:800;color:var(--orange-hover);">${f.extra > 0 ? `+${S.formatFCFA(f.extra)}` : "Inclus dans le tarif"}</span>
+      </div>
+      <div class="fabric-alias" style="margin:4px 0 10px;">${esc(f.alias)}</div>
+      <p style="margin:0 0 14px;color:var(--text-muted);">${esc(f.description)}</p>
+      <div class="fabric-uses">
+        ${f.uses.map((u) => `<span class="use-chip">${esc(u)}</span>`).join("")}
+      </div>
+    `;
     modal.hidden = false;
   }
 
@@ -320,29 +340,32 @@ window.THOMSPORT_STOREFRONT = (function () {
     grid.innerHTML = list.map((f) => {
       const isLow = f.metersAvailable <= f.minAlertMeters;
       return `
-        <article class="card fabric-card">
-          <div class="fabric-card-top">
-            <div class="fabric-title-wrap">
-              <span class="fabric-swatch" style="background:${esc(f.color)};"></span>
-              <div>
-                <h3>${esc(f.name)}</h3>
-                <span class="fabric-alias">${esc(f.alias)}</span>
-              </div>
+        <article class="card fabric-large-card">
+          <div class="fabric-large-media" data-zoom-fabric="${f.id}" title="Cliquer pour agrandir le tissu">
+            <img src="${esc(f.image)}" alt="Texture gros plan ${esc(f.name)}" />
+            <span class="fabric-price-overlay">${f.extra > 0 ? `+${S.formatFCFA(f.extra)}` : "Inclus"}</span>
+            <span class="fabric-zoom-hint">Agrandir le tissu</span>
+          </div>
+          <div class="fabric-large-body">
+            <div class="fabric-large-head">
+              <h3>${esc(f.name)}</h3>
+              <span class="stock-pill ${isLow ? "stock-low" : "stock-ok"}">
+                Atelier : ${f.metersAvailable} m (${f.rolls} rouleaux)
+              </span>
             </div>
-            <span class="fabric-price-tag">${f.extra > 0 ? `+${S.formatFCFA(f.extra)}` : "Inclus"}</span>
-          </div>
-          <p>${esc(f.description)}</p>
-          <div style="font-size:0.78rem;">
-            <span class="stock-pill ${isLow ? "stock-low" : "stock-ok"}">
-              Atelier : ${f.metersAvailable} m (${f.rolls} rouleaux)
-            </span>
-          </div>
-          <div class="fabric-uses">
-            ${f.uses.map((u) => `<span class="use-chip">${esc(u)}</span>`).join("")}
+            <div class="fabric-alias">${esc(f.alias)}</div>
+            <p>${esc(f.description)}</p>
+            <div class="fabric-uses">
+              ${f.uses.map((u) => `<span class="use-chip">${esc(u)}</span>`).join("")}
+            </div>
           </div>
         </article>
       `;
     }).join("");
+
+    grid.querySelectorAll("[data-zoom-fabric]").forEach((el) => {
+      el.addEventListener("click", () => openFabricZoom(el.getAttribute("data-zoom-fabric")));
+    });
   }
 
   function initFabricFilters() {
@@ -357,115 +380,25 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
-  function initQuoteStudio() {
-    const prodSelect = document.getElementById("q-product");
-    const fabSelect = document.getElementById("q-fabric");
-    const form = document.getElementById("custom-quote-form");
-    if (!prodSelect || !fabSelect || !form) return;
+  // DEDICATED MODELS PAGE (Simple vs Complex, NO Quote form)
+  function renderModelsGallery() {
+    const el = document.getElementById("models-gallery");
+    if (!el) return;
+    const featured = S.getState().products.slice(0, 10);
+    el.innerHTML = featured.map((p) => `
+      <article class="card model-cut-card">
+        <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+        <div class="model-cut-body">
+          <h3>${esc(p.name)}</h3>
+          <div class="model-cut-row"><strong>Modèle simple (${S.formatFCFA(p.simplePrice)}) :</strong> ${esc(p.simpleDesc)}</div>
+          <div class="model-cut-row"><strong>Modèle compliqué (+${S.formatFCFA(p.complexExtra)}) :</strong> ${esc(p.complexDesc)}</div>
+          <button type="button" class="btn btn-navy btn-sm" style="margin-top:auto;" data-model-open="${p.id}">Voir cet article</button>
+        </div>
+      </article>
+    `).join("");
 
-    function getAllQuoteItems() {
-      return [...S.getState().products, ...D.QUOTE_EXTRA_ITEMS];
-    }
-
-    function populateSelects() {
-      const st = S.getState();
-      const prevP = prodSelect.value;
-      const prevF = fabSelect.value;
-      const items = getAllQuoteItems();
-      prodSelect.innerHTML = items.map((p) =>
-        `<option value="${p.id}">${esc(p.name)} (Simple : ${S.formatFCFA(p.simplePrice)})</option>`
-      ).join("");
-      fabSelect.innerHTML = st.fabrics.map((f) =>
-        `<option value="${f.id}">${esc(f.name)}${f.extra ? ` (+${S.formatFCFA(f.extra)})` : " (Inclus)"}</option>`
-      ).join("");
-      if (prevP && items.some((p) => p.id === prevP)) prodSelect.value = prevP;
-      if (prevF && st.fabrics.some((f) => f.id === prevF)) fabSelect.value = prevF;
-    }
-
-    function calculateQuote() {
-      const items = getAllQuoteItems();
-      const p = items.find((x) => x.id === prodSelect.value) || items[0];
-      const complexity = document.getElementById("q-complexity").value;
-      const fabricId = fabSelect.value;
-      const markingId = document.getElementById("q-marking").value;
-      const qty = Math.max(1, Number(document.getElementById("q-qty").value) || 1);
-      const fab = S.getFabricById(fabricId);
-      const mark = S.getMarkingById(markingId);
-      const unit = S.computeUnitPrice(p, { complexity, fabricId, markingId });
-      const subtotal = unit * qty;
-      const discRate = S.getBulkDiscount(qty);
-      const discount = subtotal * discRate;
-      const total = subtotal - discount;
-
-      const img = document.getElementById("q-preview-img");
-      if (img && p.image) img.src = p.image;
-
-      const breakdown = document.getElementById("quote-breakdown");
-      if (breakdown) {
-        breakdown.innerHTML = `
-          <div class="summary-row"><dt>Article</dt><dd>${esc(p.name)}</dd></div>
-          <div class="summary-row"><dt>Prix modèle simple</dt><dd>${S.formatFCFA(p.simplePrice)}</dd></div>
-          <div class="summary-row"><dt>Complexité</dt><dd>${complexity === "complex" ? `Compliqué (+${S.formatFCFA(p.complexExtra)})` : "Simple (0 FCFA)"}</dd></div>
-          <div class="summary-row"><dt>Tissu (${esc(fab.name)})</dt><dd>${fab.extra ? `+${S.formatFCFA(fab.extra)}` : "Inclus"}</dd></div>
-          <div class="summary-row"><dt>Marquage</dt><dd>${mark.extra ? `+${S.formatFCFA(mark.extra)}` : "Inclus"}</dd></div>
-          <div class="summary-row"><dt>Prix unitaire</dt><dd>${S.formatFCFA(unit)}</dd></div>
-          <div class="summary-row"><dt>Quantité</dt><dd>${qty} pièces</dd></div>
-          ${discRate > 0 ? `<div class="summary-row"><dt>Remise volume (-${Math.round(discRate * 100)}%)</dt><dd>-${S.formatFCFA(discount)}</dd></div>` : ""}
-          <div class="summary-row summary-total"><dt>Total estimé</dt><dd>${S.formatFCFA(total)}</dd></div>
-        `;
-      }
-      return { p, complexity, fab, mark, qty, unit, total };
-    }
-
-    populateSelects();
-    calculateQuote();
-
-    ["q-product", "q-complexity", "q-fabric", "q-marking", "q-qty"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("input", calculateQuote);
-      if (el) el.addEventListener("change", calculateQuote);
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = calculateQuote();
-      const order = S.createOrder({
-        customer: document.getElementById("q-name").value.trim(),
-        phone: document.getElementById("q-phone").value.trim(),
-        profile: document.getElementById("q-profile").value,
-        productId: q.p.id,
-        productName: q.p.name,
-        complexity: q.complexity,
-        fabricId: q.fab.id,
-        fabricName: q.fab.name,
-        marking: q.mark.id,
-        qty: q.qty,
-        color: document.getElementById("q-color").value.trim(),
-        sizeNotes: document.getElementById("q-notes").value.trim() || "À préciser",
-        total: q.total,
-        notes: document.getElementById("q-notes").value.trim()
-      });
-      S.showToast(`Devis ${order.id} enregistré et transmis à l'atelier !`);
-      form.reset();
-      document.getElementById("q-qty").value = 25;
-      document.getElementById("q-color").value = "Bleu Nuit / Orange";
-      calculateQuote();
-    });
-
-    const waBtn = document.getElementById("quote-whatsapp-btn");
-    if (waBtn) {
-      waBtn.addEventListener("click", () => {
-        const q = calculateQuote();
-        const name = document.getElementById("q-name").value.trim() || "Client";
-        const notes = document.getElementById("q-notes").value.trim();
-        const msg = `Bonjour Thom'Sport COLLECTION ! Devis (${name}) : ${q.qty}x ${q.p.name} | ${q.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${q.fab.name} | Marquage : ${q.mark.label} | Total estimé : ${S.formatFCFA(q.total)}${notes ? " | Notes : " + notes : ""}`;
-        window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      });
-    }
-
-    S.subscribe(() => {
-      populateSelects();
-      calculateQuote();
+    el.querySelectorAll("[data-model-open]").forEach((btn) => {
+      btn.addEventListener("click", () => openProductModal(btn.getAttribute("data-model-open")));
     });
   }
 
@@ -707,14 +640,159 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
+  // Reusable Internal Quote Tool (MOUNTED ONLY inside Admin & Thomas views — NEVER in customer UI)
+  function mountInternalQuoteBuilder(container, prefix, sourceLabel) {
+    const st = S.getState();
+    container.innerHTML = `
+      <div class="quote-layout">
+        <form class="quote-form card" id="${prefix}-quote-form">
+          <h3 style="margin:0;font-family:var(--font-display);color:var(--navy);">Créer un devis interne (${esc(sourceLabel)})</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="${prefix}-q-client">Client / Entreprise / Club</label>
+              <input type="text" id="${prefix}-q-client" placeholder="Ex : SOCA BTP Douala" required />
+            </div>
+            <div class="field">
+              <label for="${prefix}-q-phone">Téléphone / WhatsApp</label>
+              <input type="tel" id="${prefix}-q-phone" placeholder="+237 6XX XXX XXX" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="${prefix}-q-product">Article</label>
+              <select id="${prefix}-q-product">
+                ${st.products.map((p) => `<option value="${p.id}">${esc(p.name)} (Simple : ${S.formatFCFA(p.simplePrice)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="${prefix}-q-complexity">Complexité du modèle</label>
+              <select id="${prefix}-q-complexity">
+                <option value="simple">Modèle simple (prix de base)</option>
+                <option value="complex">Modèle compliqué (supplément technique)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="${prefix}-q-fabric">Tissu</label>
+              <select id="${prefix}-q-fabric">
+                ${st.fabrics.map((f) => `<option value="${f.id}">${esc(f.name)}${f.extra ? ` (+${S.formatFCFA(f.extra)})` : " (Inclus)"}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="${prefix}-q-marking">Marquage</label>
+              <select id="${prefix}-q-marking">
+                ${D.MARKING_OPTIONS.map((m) => `<option value="${m.id}">${esc(m.label)}${m.extra ? ` (+${S.formatFCFA(m.extra)})` : ""}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="${prefix}-q-qty">Quantité (pièces)</label>
+              <input type="number" id="${prefix}-q-qty" min="1" max="5000" value="25" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="${prefix}-q-color">Couleur</label>
+              <input type="text" id="${prefix}-q-color" value="Bleu Nuit / Orange" required />
+            </div>
+            <div class="field">
+              <label for="${prefix}-q-sizes">Répartition des tailles</label>
+              <input type="text" id="${prefix}-q-sizes" placeholder="Ex : 10x M, 10x L, 5x XL" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="${prefix}-q-notes">Notes internes (atelier / livraison)</label>
+            <textarea id="${prefix}-q-notes" rows="2" placeholder="Détails bandes ISO, broderie poitrine/dos, délai souhaité..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Enregistrer ce devis</button>
+            <button type="button" class="btn btn-whatsapp" id="${prefix}-q-wa">Envoyer le devis par WhatsApp</button>
+          </div>
+        </form>
+
+        <aside class="quote-summary card">
+          <h3>Calcul du devis (FCFA)</h3>
+          <dl class="summary-list" id="${prefix}-q-breakdown"></dl>
+        </aside>
+      </div>
+    `;
+
+    function calc() {
+      const p = S.getProductById(document.getElementById(`${prefix}-q-product`).value) || S.getState().products[0];
+      const complexity = document.getElementById(`${prefix}-q-complexity`).value;
+      const fabricId = document.getElementById(`${prefix}-q-fabric`).value;
+      const markingId = document.getElementById(`${prefix}-q-marking`).value;
+      const qty = Math.max(1, Number(document.getElementById(`${prefix}-q-qty`).value) || 1);
+      const fab = S.getFabricById(fabricId);
+      const mark = S.getMarkingById(markingId);
+      const unit = S.computeUnitPrice(p, { complexity, fabricId, markingId });
+      const subtotal = unit * qty;
+      const discRate = S.getBulkDiscount(qty);
+      const discount = subtotal * discRate;
+      const total = subtotal - discount;
+
+      document.getElementById(`${prefix}-q-breakdown`).innerHTML = `
+        <div class="summary-row"><dt>Article</dt><dd>${esc(p.name)}</dd></div>
+        <div class="summary-row"><dt>Modèle simple</dt><dd>${S.formatFCFA(p.simplePrice)}</dd></div>
+        <div class="summary-row"><dt>Complexité</dt><dd>${complexity === "complex" ? `+${S.formatFCFA(p.complexExtra)}` : "Simple (0)"}</dd></div>
+        <div class="summary-row"><dt>Tissu (${esc(fab.name)})</dt><dd>${fab.extra ? `+${S.formatFCFA(fab.extra)}` : "Inclus"}</dd></div>
+        <div class="summary-row"><dt>Marquage</dt><dd>${mark.extra ? `+${S.formatFCFA(mark.extra)}` : "Inclus"}</dd></div>
+        <div class="summary-row"><dt>Prix unitaire</dt><dd>${S.formatFCFA(unit)}</dd></div>
+        <div class="summary-row"><dt>Quantité</dt><dd>${qty} pcs</dd></div>
+        ${discRate > 0 ? `<div class="summary-row"><dt>Remise (-${Math.round(discRate * 100)}%)</dt><dd>-${S.formatFCFA(discount)}</dd></div>` : ""}
+        <div class="summary-row summary-total"><dt>Total Devis</dt><dd>${S.formatFCFA(total)}</dd></div>
+      `;
+      return { p, complexity, fab, mark, qty, total };
+    }
+
+    calc();
+    [`${prefix}-q-product`, `${prefix}-q-complexity`, `${prefix}-q-fabric`, `${prefix}-q-marking`, `${prefix}-q-qty`].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("input", calc); el.addEventListener("change", calc); }
+    });
+
+    document.getElementById(`${prefix}-quote-form`).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = calc();
+      const order = S.createOrder({
+        customer: document.getElementById(`${prefix}-q-client`).value.trim(),
+        phone: document.getElementById(`${prefix}-q-phone`).value.trim(),
+        profile: sourceLabel,
+        productId: q.p.id,
+        productName: q.p.name,
+        complexity: q.complexity,
+        fabricId: q.fab.id,
+        fabricName: q.fab.name,
+        marking: q.mark.id,
+        qty: q.qty,
+        color: document.getElementById(`${prefix}-q-color`).value.trim(),
+        sizeNotes: document.getElementById(`${prefix}-q-sizes`).value.trim() || "À préciser",
+        total: q.total,
+        notes: document.getElementById(`${prefix}-q-notes`).value.trim()
+      });
+      S.showToast(`Devis ${order.id} enregistré (${S.formatFCFA(q.total)})`);
+    });
+
+    document.getElementById(`${prefix}-q-wa`).addEventListener("click", () => {
+      const q = calc();
+      const client = document.getElementById(`${prefix}-q-client`).value.trim() || "Client";
+      const msg = `Devis Thom'Sport COLLECTION (${client}) : ${q.qty}x ${q.p.name} | ${q.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${q.fab.name} | Marquage : ${q.mark.label} | Total : ${S.formatFCFA(q.total)}`;
+      window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    });
+  }
+
   function init() {
     const simpleBtn = document.getElementById("mode-simple-btn");
     const complexBtn = document.getElementById("mode-complex-btn");
     if (simpleBtn) simpleBtn.addEventListener("click", () => S.setPriceMode("simple"));
     if (complexBtn) complexBtn.addEventListener("click", () => S.setPriceMode("complex"));
 
+    const goSimple = document.getElementById("models-go-simple");
+    const goComplex = document.getElementById("models-go-complex");
+    if (goSimple) goSimple.addEventListener("click", () => S.setPriceMode("simple"));
+    if (goComplex) goComplex.addEventListener("click", () => S.setPriceMode("complex"));
+
     initFabricFilters();
-    initQuoteStudio();
     initSearch();
 
     const renderAll = () => {
@@ -722,6 +800,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       renderCategoryFilters();
       renderProducts();
       renderFabrics();
+      renderModelsGallery();
       renderPacks();
       renderCartAndWishlist();
     };
@@ -729,5 +808,5 @@ window.THOMSPORT_STOREFRONT = (function () {
     S.subscribe(renderAll);
   }
 
-  return { init, openProductModal };
+  return { init, openProductModal, mountInternalQuoteBuilder };
 })();

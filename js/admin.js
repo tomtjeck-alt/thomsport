@@ -3,7 +3,7 @@ window.THOMSPORT_ADMIN = (function () {
   const S = window.THOMSPORT_STATE;
 
   let unlocked = sessionStorage.getItem("thomsport_admin_ok") === "1";
-  let activeTab = "inv-products"; // inv-products | inv-fabrics | prices | orders
+  let activeTab = "inv-products"; // inv-products | inv-fabrics | prices | devis | orders
 
   function esc(str) {
     return String(str || "")
@@ -17,21 +17,20 @@ window.THOMSPORT_ADMIN = (function () {
     container.innerHTML = `
       <div class="container">
         <div class="card lock-card">
-          <div class="admin-kicker" style="color:var(--orange);">Administrateur unique &middot; Accès privé</div>
+          <div class="admin-kicker" style="color:var(--orange);">Rayon Administrateur &middot; Accès privé</div>
           <h2>Espace Administrateur &middot; Letricia</h2>
-          <p>Accès réservé à la gestion des tarifs (modèle simple / compliqué), de la Place Inventaire (produits &amp; tissus) et des commandes.</p>
+          <p>Accès réservé à la Place Inventaire (produits &amp; tissus), aux prix (modèle simple / compliqué), aux photos et aux devis internes.</p>
           <form class="lock-form" id="admin-lock-form">
             <input type="password" id="admin-code-input" class="search-input" style="margin:0;text-align:center;letter-spacing:0.12em;" placeholder="Code secret personnel" autocomplete="off" required />
             <div class="lock-error" id="admin-lock-error"></div>
-            <button type="submit" class="btn btn-primary btn-lg" id="admin-unlock-btn">Déverrouiller l'espace Admin</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="admin-unlock-btn">Déverrouiller le rayon Administrateur</button>
             <a href="#boutique" class="btn btn-outline btn-sm">Retour à la boutique</a>
           </form>
         </div>
       </div>
     `;
 
-    const form = document.getElementById("admin-lock-form");
-    form.addEventListener("submit", async (e) => {
+    document.getElementById("admin-lock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("admin-code-input").value;
       const ok = await S.verifyAccessCode("admin", input);
@@ -39,7 +38,7 @@ window.THOMSPORT_ADMIN = (function () {
         unlocked = true;
         sessionStorage.setItem("thomsport_admin_ok", "1");
         render();
-        S.showToast("Espace Admin déverrouillé");
+        S.showToast("Rayon Administrateur déverrouillé");
       } else {
         document.getElementById("admin-lock-error").textContent = "Code incorrect. Vérifiez votre code personnel.";
       }
@@ -59,12 +58,12 @@ window.THOMSPORT_ADMIN = (function () {
       <div class="container">
         <div class="admin-header-bar">
           <div>
-            <div class="admin-kicker">Thom'Sport COLLECTION &middot; Gestion complète</div>
-            <h1>Espace Administrateur &amp; Place Inventaire</h1>
+            <div class="admin-kicker">Thom'Sport COLLECTION &middot; Rayon Administrateur</div>
+            <h1>Administrateur, Place Inventaire &amp; Devis</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="#production" class="btn btn-outline-light btn-sm">Tableau de Tom</a>
-            <a href="#boutique" class="btn btn-outline-light btn-sm">Voir la boutique</a>
+            <a href="#production" class="btn btn-outline-light btn-sm">Rayon Thomas</a>
+            <a href="#boutique" class="btn btn-outline-light btn-sm">Boutique</a>
             <button type="button" class="btn btn-primary btn-sm" id="admin-export-btn">Exporter JSON</button>
             <button type="button" class="btn btn-outline-light btn-sm" id="admin-lock-btn">Verrouiller</button>
           </div>
@@ -82,14 +81,14 @@ window.THOMSPORT_ADMIN = (function () {
             <div class="kpi-sub">${st.fabrics.length} tissus · ${lowFabrics} alerte(s)</div>
           </div>
           <div class="card kpi-card">
-            <div class="kpi-label">Commandes en cours</div>
+            <div class="kpi-label">Devis &amp; Commandes actifs</div>
             <div class="kpi-value">${activeOrders}</div>
-            <div class="kpi-sub">${st.orders.length} commandes / devis au total</div>
+            <div class="kpi-sub">${st.orders.length} au total</div>
           </div>
           <div class="card kpi-card">
-            <div class="kpi-label">Volume Commandes</div>
+            <div class="kpi-label">Volume FCFA</div>
             <div class="kpi-value">${S.formatFCFA(revenue)}</div>
-            <div class="kpi-sub">Estimations FCFA enregistrées</div>
+            <div class="kpi-sub">Commandes &amp; devis suivis</div>
           </div>
         </div>
 
@@ -97,7 +96,8 @@ window.THOMSPORT_ADMIN = (function () {
           <button type="button" class="tab-btn ${activeTab === "inv-products" ? "active" : ""}" data-atab="inv-products">Place Inventaire — Produits</button>
           <button type="button" class="tab-btn ${activeTab === "inv-fabrics" ? "active" : ""}" data-atab="inv-fabrics">Place Inventaire — Tissus</button>
           <button type="button" class="tab-btn ${activeTab === "prices" ? "active" : ""}" data-atab="prices">Prix (Simple / Compliqué) &amp; Photos</button>
-          <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Commandes &amp; Devis (${st.orders.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-atab="devis">Nouveau Devis (Interne)</button>
+          <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Suivi Commandes &amp; Devis (${st.orders.length})</button>
         </div>
 
         <div id="admin-tab-body"></div>
@@ -122,7 +122,7 @@ window.THOMSPORT_ADMIN = (function () {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `thomsport-inventaire-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `thomsport-admin-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       S.showToast("Sauvegarde JSON téléchargée");
@@ -132,6 +132,7 @@ window.THOMSPORT_ADMIN = (function () {
     if (activeTab === "inv-products") renderInventoryProducts(body);
     else if (activeTab === "inv-fabrics") renderInventoryFabrics(body);
     else if (activeTab === "prices") renderPricesAndPhotos(body);
+    else if (activeTab === "devis") window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "admin", "Devis Administrateur");
     else renderOrders(body);
   }
 
@@ -141,17 +142,17 @@ window.THOMSPORT_ADMIN = (function () {
       <div class="card table-card">
         <div class="table-toolbar">
           <div>
-            <strong style="color:var(--navy);">Inventaire par article et par taille</strong>
-            <div style="font-size:0.8rem;color:var(--text-muted);">Modifiez un chiffre pour mettre à jour instantanément la disponibilité dans la boutique.</div>
+            <strong style="color:var(--navy);">Place Inventaire — Tous les produits par taille</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Chaque modification met à jour immédiatement le stock affiché en boutique.</div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" id="reset-demo-btn">Réinitialiser les valeurs par défaut</button>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-demo-btn">Réinitialiser par défaut</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Article</th>
-                <th>Catégorie</th>
+                <th>Collection</th>
                 <th>Quantités par taille</th>
                 <th>Total</th>
                 <th>Statut</th>
@@ -197,7 +198,7 @@ window.THOMSPORT_ADMIN = (function () {
     el.querySelectorAll("[data-stock-pid]").forEach((inp) => {
       inp.addEventListener("change", () => {
         S.updateProductStock(inp.getAttribute("data-stock-pid"), inp.getAttribute("data-stock-sz"), inp.value);
-        S.showToast("Inventaire produit mis à jour");
+        S.showToast("Inventaire mis à jour");
       });
     });
 
@@ -215,8 +216,8 @@ window.THOMSPORT_ADMIN = (function () {
       <div class="card table-card">
         <div class="table-toolbar">
           <div>
-            <strong style="color:var(--navy);">Inventaire des 11 Tissus d'Atelier</strong>
-            <div style="font-size:0.8rem;color:var(--text-muted);">Suivi des mètres et rouleaux disponibles (Tissu Grim, Coton Jogging, Maillot Piqué/Lisse/Moulant, Tissu Polo...).</div>
+            <strong style="color:var(--navy);">Place Inventaire — 11 Tissus d'Atelier</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Métrages et rouleaux disponibles (Tissu Grim, Coton Jogging, Coton Sous-Vêtements, Maillot Piqué/Lisse/Moulant, Tissu Polo...).</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -224,7 +225,7 @@ window.THOMSPORT_ADMIN = (function () {
             <thead>
               <tr>
                 <th>Tissu</th>
-                <th>Usages principaux</th>
+                <th>Usages</th>
                 <th>Mètres disponibles</th>
                 <th>Rouleaux</th>
                 <th>Seuil alerte</th>
@@ -237,8 +238,8 @@ window.THOMSPORT_ADMIN = (function () {
                 return `
                   <tr>
                     <td>
-                      <div style="display:flex;align-items:center;gap:10px;">
-                        <span class="fabric-swatch" style="width:28px;height:28px;border-radius:7px;background:${esc(f.color)};"></span>
+                      <div class="td-product">
+                        <img src="${esc(f.image)}" alt="${esc(f.name)}" />
                         <div>
                           <strong style="color:var(--navy);">${esc(f.name)}</strong>
                           <div style="font-size:0.75rem;color:var(--text-muted);">${esc(f.alias)}</div>
@@ -246,18 +247,10 @@ window.THOMSPORT_ADMIN = (function () {
                       </div>
                     </td>
                     <td>${esc(f.uses.join(", "))}</td>
-                    <td>
-                      <input type="number" min="0" class="inline-input" value="${f.metersAvailable}" data-fab-meters="${f.id}" /> m
-                    </td>
-                    <td>
-                      <input type="number" min="0" class="inline-input inline-input-sm" value="${f.rolls}" data-fab-rolls="${f.id}" />
-                    </td>
+                    <td><input type="number" min="0" class="inline-input" value="${f.metersAvailable}" data-fab-meters="${f.id}" /> m</td>
+                    <td><input type="number" min="0" class="inline-input inline-input-sm" value="${f.rolls}" data-fab-rolls="${f.id}" /></td>
                     <td>${f.minAlertMeters} m</td>
-                    <td>
-                      <span class="stock-pill ${isLow ? "stock-low" : "stock-ok"}">
-                        ${isLow ? "À réapprovisionner" : "Disponible"}
-                      </span>
-                    </td>
+                    <td><span class="stock-pill ${isLow ? "stock-low" : "stock-ok"}">${isLow ? "À réapprovisionner" : "Disponible"}</span></td>
                   </tr>
                 `;
               }).join("")}
@@ -292,8 +285,8 @@ window.THOMSPORT_ADMIN = (function () {
       <div class="card table-card">
         <div class="table-toolbar">
           <div>
-            <strong style="color:var(--navy);">Gestion des prix (Modèle simple / Modèle compliqué) &amp; Photos</strong>
-            <div style="font-size:0.8rem;color:var(--text-muted);">Ajustez librement vos prix en FCFA ou chargez vos propres photos d'atelier.</div>
+            <strong style="color:var(--navy);">Gestion des prix (Modèle simple / Modèle compliqué) &amp; Photos réelles</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Ajustez vos prix en FCFA ou chargez directement vos vraies photos d'articles.</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -319,12 +312,8 @@ window.THOMSPORT_ADMIN = (function () {
                       </div>
                     </div>
                   </td>
-                  <td>
-                    <input type="number" step="500" min="0" class="inline-input" value="${p.simplePrice}" data-p-simple="${p.id}" />
-                  </td>
-                  <td>
-                    <input type="number" step="500" min="0" class="inline-input" value="${p.complexExtra}" data-p-complex="${p.id}" />
-                  </td>
+                  <td><input type="number" step="500" min="0" class="inline-input" value="${p.simplePrice}" data-p-simple="${p.id}" /></td>
+                  <td><input type="number" step="500" min="0" class="inline-input" value="${p.complexExtra}" data-p-complex="${p.id}" /></td>
                   <td><strong style="color:var(--orange-hover);">${S.formatFCFA(p.simplePrice + p.complexExtra)}</strong></td>
                   <td>
                     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -346,7 +335,7 @@ window.THOMSPORT_ADMIN = (function () {
         const sVal = el.querySelector(`[data-p-simple="${pid}"]`).value;
         const cVal = el.querySelector(`[data-p-complex="${pid}"]`).value;
         S.updateProductPrice(pid, sVal, cVal);
-        S.showToast("Tarif mis à jour sur la boutique");
+        S.showToast("Tarif mis à jour");
       });
     });
 
@@ -370,7 +359,7 @@ window.THOMSPORT_ADMIN = (function () {
     el.innerHTML = `
       <div class="card table-card">
         <div class="table-toolbar">
-          <strong style="color:var(--navy);">Toutes les commandes et devis</strong>
+          <strong style="color:var(--navy);">Commandes clients &amp; Devis enregistrés</strong>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -387,24 +376,10 @@ window.THOMSPORT_ADMIN = (function () {
             <tbody>
               ${orders.map((o) => `
                 <tr>
-                  <td>
-                    <strong>${esc(o.id)}</strong>
-                    <div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.date)}</div>
-                  </td>
-                  <td>
-                    <strong>${esc(o.customer)}</strong>
-                    <div style="font-size:0.76rem;color:var(--text-muted);">${esc(o.phone)}</div>
-                  </td>
-                  <td>
-                    <strong>${esc(o.productName)}</strong>
-                    <div style="font-size:0.76rem;color:var(--text-muted);">
-                      ${o.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · ${esc(o.color || "")}
-                    </div>
-                  </td>
-                  <td>
-                    ${esc(o.fabricName || "")}
-                    <div style="font-size:0.76rem;color:var(--text-muted);">${o.qty} pcs · ${esc(o.sizeNotes || "")}</div>
-                  </td>
+                  <td><strong>${esc(o.id)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.date)}</div></td>
+                  <td><strong>${esc(o.customer)}</strong><div style="font-size:0.76rem;color:var(--text-muted);">${esc(o.phone)}</div></td>
+                  <td><strong>${esc(o.productName)}</strong><div style="font-size:0.76rem;color:var(--text-muted);">${o.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · ${esc(o.color || "")}</div></td>
+                  <td>${esc(o.fabricName || "")}<div style="font-size:0.76rem;color:var(--text-muted);">${o.qty} pcs · ${esc(o.sizeNotes || "")}</div></td>
                   <td><strong>${S.formatFCFA(o.total)}</strong></td>
                   <td>
                     <select class="inline-input" style="width:155px;" data-order-status="${o.id}">
@@ -422,7 +397,7 @@ window.THOMSPORT_ADMIN = (function () {
     el.querySelectorAll("[data-order-status]").forEach((sel) => {
       sel.addEventListener("change", () => {
         S.updateOrderStatus(sel.getAttribute("data-order-status"), sel.value);
-        S.showToast("Statut commande mis à jour");
+        S.showToast("Statut mis à jour");
       });
     });
   }
@@ -434,9 +409,7 @@ window.THOMSPORT_ADMIN = (function () {
     else renderDashboard(container);
   }
 
-  function init() {
-    S.subscribe(render);
-  }
+  function init() { S.subscribe(render); }
 
   return { init, render };
 })();
