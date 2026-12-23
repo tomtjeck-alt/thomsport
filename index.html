@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thom'Sport COLLECTION Cameroun — Sport, Tenues de Travail, Flocage &amp; Broderie</title>
-  <meta name="description" content="Fabrication au Cameroun : toutes vos collections sportives et tenues de travail (tissu Grim, salopettes, chasubles, blouses, tabliers, chemises d'entreprise, chapeaux) avec flocage et broderie." />
+  <title>Thom'Sport COLLECTION Cameroun — Fabrication Sport, Tenues de Travail, Flocage &amp; Broderie</title>
+  <meta name="description" content="Thom'Sport COLLECTION Cameroun : t-shirts, polos, maillots, joggings, tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux avec flocage et broderie." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
@@ -12,21 +12,21 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top Info Bar -->
+  <!-- Exact thomsport.vercel.app Top Announcement Bar -->
   <div class="topbar">
     <div class="container topbar-inner">
       <div class="topbar-text">
+        <span class="dot-orange" aria-hidden="true"></span>
         <strong>THOM'SPORT CAMEROUN</strong> &mdash; SPORT, TENUES DE TRAVAIL, FLOCAGE &amp; BRODERIE &middot; LIVRAISON PARTOUT AU CAMEROUN
       </div>
       <div class="topbar-badges">
+        <a href="#compte" class="topbar-pill">COMPTE PRO</a>
         <button type="button" class="promo-chip" id="copy-promo-btn" title="Cliquer pour activer -15%">CODE : <strong>THOM15 (-15%)</strong></button>
-        <a href="#production" class="topbar-link">Rayon Thomas (Atelier)</a>
-        <a href="#admin" class="topbar-link">Rayon Administrateur</a>
       </div>
     </div>
   </div>
 
-  <!-- Main Navigation (Client Rayons Strictly Separated) -->
+  <!-- Exact thomsport.vercel.app Header Navigation -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#accueil" class="brand" aria-label="Accueil Thom'Sport COLLECTION">
@@ -38,24 +38,27 @@
       </a>
 
       <nav class="main-nav" aria-label="Navigation principale" id="main-nav">
-        <a href="#accueil" data-route="accueil">Accueil</a>
-        <a href="#boutique" data-route="boutique">Boutique</a>
-        <a href="#tissus" data-route="tissus">Tissus</a>
-        <a href="#modeles" data-route="modeles">Modèles</a>
-        <a href="#packs" data-route="packs">Packs</a>
-        <a href="#avis" data-route="avis">Avis</a>
+        <a href="#accueil" data-route="accueil">ACCUEIL</a>
+        <a href="#boutique" data-route="boutique">BOUTIQUE</a>
+        <a href="#tissus" data-route="tissus">TISSUS</a>
+        <a href="#videos" data-route="videos" class="nav-accent">&#9881; MACHINES</a>
+        <a href="#atelier" data-route="atelier">ATELIER</a>
+        <a href="#votre-modele" data-route="votre-modele">MODÈLE</a>
+        <a href="#packs" data-route="packs">PACKS</a>
+        <a href="#avis" data-route="avis">AVIS</a>
       </nav>
 
       <div class="header-actions">
         <button type="button" class="icon-btn" id="open-search-btn" aria-label="Rechercher" title="Rechercher">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
+        <a href="#compte" class="pro-btn" id="header-compte-btn">Compte Pro</a>
         <button type="button" class="icon-btn" id="open-wishlist-btn" aria-label="Favoris" title="Favoris">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
           <span class="badge-count" id="wishlist-count">0</span>
         </button>
         <button type="button" class="cart-btn" id="open-cart-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span>Panier</span>
           <span class="cart-badge" id="cart-count">0</span>
         </button>
@@ -69,62 +72,115 @@
       <a href="#accueil">Accueil</a>
       <a href="#boutique">Boutique</a>
       <a href="#tissus">Tissus</a>
-      <a href="#modeles">Modèles</a>
+      <a href="#videos">&#9881; Machines</a>
+      <a href="#atelier">Atelier</a>
+      <a href="#votre-modele">Modèle</a>
       <a href="#packs">Packs</a>
       <a href="#avis">Avis</a>
-      <div class="mobile-nav-divider"></div>
-      <a href="#production">Rayon Thomas (Atelier)</a>
-      <a href="#admin">Rayon Administrateur</a>
+      <a href="#compte">Compte Pro</a>
     </div>
   </header>
 
   <main id="app-root">
     <!-- =========================================================
-         PAGE 1 : ACCUEIL SEULEMENT (Fond d'écran propre, zéro boutique)
+         PAGE 1 : ACCUEIL (Style exact thomsport.vercel.app)
          ========================================================= -->
     <section class="page-view" id="page-accueil">
       <div class="hero-full">
         <div class="hero-overlay"></div>
         <div class="container hero-full-content">
-          <p class="hero-kicker">Fabrication sportive &amp; professionnelle au Cameroun &middot; Flocage &amp; Broderie</p>
-          <h1>ESPRIT DE<br /><span>VICTOIRE.</span></h1>
+          <div class="hero-pill">
+            <span class="dot-orange"></span>
+            FABRICATION SPORTIVE &amp; PRO AU CAMEROUN &middot; FLOCAGE &amp; BRODERIE
+          </div>
+          <h1>ESPRIT DE<br /><span class="outline-word">VICTOIRE</span><span class="orange-dot">.</span></h1>
           <p class="hero-lead">
-            Fabrication d'articles de sport et de tenues de travail au Cameroun : maillots, t-shirts, polos, joggings, tenues de travail en tissu Grim, salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux — avec flocage Flex Pro et broderie haute densité.
+            Fabrication d'articles de sport et de tenues de travail au Cameroun : <strong>t-shirts, polos, maillots, ensembles jogging, tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux</strong>, avec <strong>flocage</strong> et <strong>broderie</strong> professionnels.
           </p>
           <div class="hero-ctas">
-            <a href="#boutique" class="btn btn-primary btn-lg">Ouvrir la boutique (FCFA) &rarr;</a>
-            <a href="#tissus" class="btn btn-outline-light btn-lg">Voir les 11 tissus en grand</a>
-            <a href="#modeles" class="btn btn-outline-light btn-lg">Voir les modèles</a>
-          </div>
-          <div class="hero-trust">
-            <span><strong>Douala &middot; Yaoundé &middot; Régions</strong></span>
-            <span><strong>MTN MoMo</strong> &amp; <strong>Orange Money</strong></span>
-            <span><strong>Confection sur mesure</strong></span>
+            <a href="#boutique" class="btn btn-primary btn-lg">OUVRIR LA BOUTIQUE (FCFA) &rarr;</a>
+            <a href="#votre-modele" class="btn btn-outline-light btn-lg">DÉPOSER VOTRE MODÈLE</a>
           </div>
         </div>
       </div>
 
+      <!-- Exact Signature Orange Band -->
       <div class="marquee-band">
         <div class="container marquee-items">
           <span>THOM'SPORT COLLECTION CAMEROUN</span>
           <span>&bull;</span>
-          <span>SPORT &amp; TENUES DE TRAVAIL (TISSU GRIM)</span>
+          <span>T-SHIRTS &middot; POLOS &middot; JOGGINGS &middot; TENUES DE TRAVAIL &middot; SACS SIMPLES</span>
           <span>&bull;</span>
-          <span>FLOCAGE FLEX PRO &amp; BRODERIE HAUTE DENSITÉ</span>
+          <span>FLOCAGE FLEX PRO</span>
+          <span>&bull;</span>
+          <span>BRODERIE HAUTE DENSITÉ</span>
+        </div>
+      </div>
+
+      <!-- Exact "EXPLOREZ CHAQUE ESPACE" Section -->
+      <div class="home-spaces">
+        <div class="container">
+          <div class="spaces-head">
+            <div>
+              <p class="section-eyebrow">NOS UNIVERS DE FABRICATION</p>
+              <h2>EXPLOREZ CHAQUE ESPACE</h2>
+            </div>
+            <p class="spaces-lead">
+              Cliquez sur un univers pour ouvrir directement la page correspondante : boutique, nos 11 tissus en grand, studio d'atelier ou modèles simple / compliqué.
+            </p>
+          </div>
+
+          <div class="spaces-grid">
+            <a href="#boutique" class="space-card">
+              <div class="space-img"><img src="assets/images/tenue-travail.jpg" alt="Boutique FCFA Thom'Sport" /></div>
+              <div class="space-body">
+                <span class="space-tag">01 &middot; BOUTIQUE FCFA</span>
+                <h3>Toutes nos Collections</h3>
+                <p>19 articles : tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises, chapeaux &amp; sport.</p>
+              </div>
+            </a>
+
+            <a href="#tissus" class="space-card">
+              <div class="space-img"><img src="assets/images/fabrics/grim.jpg" alt="Nos 11 Tissus en grand" /></div>
+              <div class="space-body">
+                <span class="space-tag">02 &middot; TISSUS EN GRAND</span>
+                <h3>Nos 11 Tissus d'Atelier</h3>
+                <p>Tissu Grim, Coton Jogging, Coton Sous-Vêtements, Maillot Piqué, Lisse, Moulant &amp; Tissu Polo zoomables.</p>
+              </div>
+            </a>
+
+            <a href="#atelier" class="space-card">
+              <div class="space-img"><img src="assets/images/maillot-victoire.jpg" alt="Studio Atelier Flocage et Broderie" /></div>
+              <div class="space-body">
+                <span class="space-tag">03 &middot; STUDIO ATELIER</span>
+                <h3>Flocage &amp; Broderie Live</h3>
+                <p>Personnalisez votre nom, entreprise, numéro et couleur de fil sur n'importe quel article de la boutique.</p>
+              </div>
+            </a>
+
+            <a href="#votre-modele" class="space-card">
+              <div class="space-img"><img src="assets/images/salopette.jpg" alt="Modèle simple ou compliqué" /></div>
+              <div class="space-body">
+                <span class="space-tag">04 &middot; MODÈLES</span>
+                <h3>Simple ou Compliqué</h3>
+                <p>Comparez les finitions entre prix du modèle simple et modèle compliqué (ISO 20471, multipoches, broderie).</p>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 2 : BOUTIQUE SEULEMENT (Toutes les collections + nouveautés)
+         PAGE 2 : BOUTIQUE (19 articles, 100% photos studio)
          ========================================================= -->
     <section class="page-view" id="page-boutique" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">Accueil</a> / <span>Boutique</span></div>
-            <h1>Boutique — Toutes nos Collections</h1>
-            <p>Tenues de travail (tissu Grim), chapeaux, chemises d'entreprise, hauts, maillots, polos, pantalons, shorts, ensembles et sacs.</p>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>BOUTIQUE</span></div>
+            <h1>Boutique — Toutes nos Collections (FCFA)</h1>
+            <p>Sport &amp; Tenues de travail : 19 articles en vraies photos studio, avec tarif <strong>Modèle simple</strong> ou <strong>Modèle compliqué</strong>.</p>
           </div>
           <div class="pricing-mode-bar" role="group" aria-label="Tarif affiché">
             <span class="pricing-mode-label">Tarif :</span>
@@ -135,21 +191,21 @@
       </div>
 
       <div class="container page-body">
-        <div class="filter-bar" id="category-filters" role="tablist" aria-label="Collections boutique"></div>
+        <div class="filter-bar" id="category-filters" role="tablist" aria-label="Catégories boutique"></div>
         <div class="product-grid" id="product-grid"></div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 3 : TISSUS SEULEMENT (Grands visuels zoomables)
+         PAGE 3 : TISSUS EN GRAND FORMAT (11 tissus zoomables)
          ========================================================= -->
     <section class="page-view" id="page-tissus" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">Accueil</a> / <span>Tissus</span></div>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>TISSUS</span></div>
             <h1>Nos 11 Tissus en Grand Format</h1>
-            <p>Cliquez sur n'importe quel tissu pour l'agrandir en plein écran et observer son tissage avant de faire votre choix.</p>
+            <p>Cliquez sur un tissu pour l'agrandir en plein écran et observer la maille avant de faire votre choix.</p>
           </div>
           <div class="fabric-filter-pills" id="fabric-filters">
             <button type="button" class="filter-chip active" data-fabric-group="all">Tous (11)</button>
@@ -165,15 +221,89 @@
     </section>
 
     <!-- =========================================================
-         PAGE 4 : MODÈLES SEULEMENT (Simple vs Compliqué, sans devis)
+         PAGE 4 : MACHINES & ATELIER (#videos)
          ========================================================= -->
-    <section class="page-view" id="page-modeles" hidden>
+    <section class="page-view" id="page-videos" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">Accueil</a> / <span>Modèles</span></div>
-            <h1>Guide des Modèles : Simple ou Compliqué</h1>
-            <p>Comparez les finitions d'un modèle simple et d'un modèle compliqué pour chaque vêtement de nos collections.</p>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>MACHINES &amp; ATELIER</span></div>
+            <h1>&#9881; Nos Machines &amp; Savoir-Faire Atelier</h1>
+            <p>Coupe industrielle, couture renforcée tissu Grim, broderie haute densité et flocage Flex Pro réalisés au Cameroun.</p>
+          </div>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            + Ma vidéo MP4
+            <input type="file" id="machine-video-upload" accept="video/mp4,video/*" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="container page-body">
+        <div id="custom-video-preview" style="margin-bottom:24px;" hidden></div>
+        <div class="machines-grid">
+          <article class="card machine-card">
+            <img src="assets/images/tenue-travail.jpg" alt="Couture renforcée Tissu Grim" />
+            <div class="machine-body">
+              <span class="space-tag">ATELIER COUTURE</span>
+              <h3>Assemblage &amp; Bandes ISO 20471</h3>
+              <p>Surjet et double piqûre industrielle sur <strong>Tissu Grim</strong> pour tenues de travail, salopettes, chasubles et blouses résistantes.</p>
+            </div>
+          </article>
+          <article class="card machine-card">
+            <img src="assets/images/polo-brode.jpg" alt="Broderie Haute Densité" />
+            <div class="machine-body">
+              <span class="space-tag">BRODERIE NUMÉRIQUE</span>
+              <h3>Broderie Haute Densité</h3>
+              <p>Logos d'entreprise et écussons de clubs brodés directement sur tissu polo, chemises, blouses, chapeaux et casquettes.</p>
+            </div>
+          </article>
+          <article class="card machine-card">
+            <img src="assets/images/maillot-victoire.jpg" alt="Flocage Flex Pro" />
+            <div class="machine-body">
+              <span class="space-tag">THERMOPRESSE</span>
+              <h3>Flocage Flex Pro</h3>
+              <p>Noms, numéros et sponsors pressés à chaud haute tenue sur maillots piqués, lisses, moulants et t-shirts coton.</p>
+            </div>
+          </article>
+          <article class="card machine-card">
+            <img src="assets/images/ensemble-jogging.jpg" alt="Finition Survêtements Coton Jogging" />
+            <div class="machine-body">
+              <span class="space-tag">CONTRÔLE QUALITÉ</span>
+              <h3>Finitions Joggings &amp; Ensembles</h3>
+              <p>Montage zip, bord-côtes et bandes contrastées sur coton jogging, interlock et scuba avec contrôle pièce par pièce.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 5 : ATELIER DE PERSONNALISATION LIVE (#atelier)
+         ========================================================= -->
+    <section class="page-view" id="page-atelier" hidden>
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>ATELIER</span></div>
+            <h1>Studio Atelier — Personnalisation en direct</h1>
+            <p>Choisissez votre article, votre tissu, modèle simple ou compliqué, votre texte et la couleur du marquage.</p>
+          </div>
+        </div>
+      </div>
+      <div class="container page-body">
+        <div class="atelier-layout" id="atelier-studio"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 6 : MODÈLE (#votre-modele — Guide Simple / Compliqué, sans devis)
+         ========================================================= -->
+    <section class="page-view" id="page-votre-modele" hidden>
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>MODÈLE</span></div>
+            <h1>Modèle Simple vs Modèle Compliqué</h1>
+            <p>Comparez les finitions disponibles et envoyez une photo de votre modèle sur WhatsApp si vous avez une coupe particulière.</p>
           </div>
         </div>
       </div>
@@ -181,12 +311,12 @@
         <div class="models-compare-grid">
           <article class="card model-guide-card">
             <span class="model-pill simple">Modèle simple</span>
-            <h2>Prix de base — Coupe standard</h2>
+            <h2>Prix du modèle simple — Coupe standard</h2>
             <ul>
-              <li>Coupe droite ou classique unie</li>
-              <li>Poches standards sans renforts supplémentaires</li>
-              <li>Coutures simples et fermeture classique</li>
-              <li>Idéal pour une fabrication rapide et économique</li>
+              <li>Coupe standard unie ou classique</li>
+              <li>Poches droites simples sans renforts techniques</li>
+              <li>Coutures standards et montage rapide</li>
+              <li>Tarif de base affiché sur chaque article de la boutique</li>
             </ul>
             <a href="#boutique" class="btn btn-navy" id="models-go-simple">Voir les prix Modèle simple</a>
           </article>
@@ -195,30 +325,39 @@
             <span class="model-pill complex">Modèle compliqué</span>
             <h2>Finitions techniques &amp; sur mesure</h2>
             <ul>
-              <li>Bandes rétroréfléchissantes cousues (norme ISO 20471)</li>
-              <li>Multipoches cargo, soufflets, liserés ou empiècements bicolores</li>
-              <li>Renforts épaules/genoux, cols contrastés ou coupes cintrées</li>
-              <li>Idéal pour chantiers, entreprises exigeantes et clubs</li>
+              <li>Bandes rétroréfléchissantes cousues (Norme ISO 20471)</li>
+              <li>Multipoches cargo, soufflets, passepoils ou découpes bicolores</li>
+              <li>Renforts épaules/genoux, cols contrastés ou broderie complète</li>
+              <li>Supplément clair indiqué sur chaque fiche produit</li>
             </ul>
             <a href="#boutique" class="btn btn-primary" id="models-go-complex">Voir les prix Modèle compliqué</a>
           </article>
         </div>
 
-        <h2 style="font-family:var(--font-display);color:var(--navy);margin:36px 0 16px;">Galerie des coupes disponibles</h2>
+        <div class="card iso-guide-banner">
+          <div>
+            <span class="space-tag">NORME HAUTE VISIBILITÉ · THOM'SPORT</span>
+            <h2 style="margin:6px 0 8px;font-family:var(--font-display);color:var(--navy);">Guide EN ISO 20471 — Classes 1, 2 et 3</h2>
+            <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">Nous confectionnons vos tenues de travail, salopettes et chasubles en <strong>Tissu Grim</strong> selon le niveau de visibilité exigé sur votre chantier (Classe 1 gilet/chasuble, Classe 2 ensemble bicolore, Classe 3 combinaison haute visibilité).</p>
+          </div>
+          <img src="assets/images/iso-20471-classes.jpg" alt="Guide EN ISO 20471 Thom'Sport Classes 1, 2 et 3" class="iso-guide-img" />
+        </div>
+
+        <h2 style="font-family:var(--font-display);color:var(--navy);margin:36px 0 16px;">Nos coupes et modèles (100 % photos studio)</h2>
         <div class="models-gallery" id="models-gallery"></div>
       </div>
     </section>
 
     <!-- =========================================================
-         PAGE 5 : PACKS -15%
+         PAGE 7 : PACKS -15% (#packs)
          ========================================================= -->
     <section class="page-view" id="page-packs" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">Accueil</a> / <span>Packs -15%</span></div>
-            <h1>Packs Entreprise, Chantier &amp; Club</h1>
-            <p>Profitez de <strong>-15 % automatique</strong> sur nos ensembles combinés prêts à commander.</p>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>PACKS</span></div>
+            <h1>Packs Entreprise, Chantier &amp; Club (-15%)</h1>
+            <p>Composez votre pack complet et bénéficiez automatiquement de <strong>-15 %</strong>.</p>
           </div>
         </div>
       </div>
@@ -228,15 +367,15 @@
     </section>
 
     <!-- =========================================================
-         PAGE 6 : AVIS CLIENTS
+         PAGE 8 : AVIS CLIENTS (#avis)
          ========================================================= -->
     <section class="page-view" id="page-avis" hidden>
       <div class="page-banner">
         <div class="container page-banner-inner">
           <div>
-            <div class="breadcrumb"><a href="#accueil">Accueil</a> / <span>Avis Clients</span></div>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>AVIS</span></div>
             <h1>Avis de nos clients au Cameroun</h1>
-            <p>Entreprises, chantiers, cliniques, associations et clubs sportifs.</p>
+            <p>Entreprises, chantiers, cliniques, écoles et clubs sportifs.</p>
           </div>
         </div>
       </div>
@@ -262,12 +401,50 @@
     </section>
 
     <!-- =========================================================
+         PAGE 9 : COMPTE PRO (#compte)
+         ========================================================= -->
+    <section class="page-view" id="page-compte" hidden>
+      <div class="page-banner">
+        <div class="container page-banner-inner">
+          <div>
+            <div class="breadcrumb"><a href="#accueil">ACCUEIL</a> / <span>COMPTE PRO</span></div>
+            <h1>Compte Pro — Entreprises &amp; Clubs</h1>
+            <p>Suivez l'avancement de vos commandes atelier (Reçue &rarr; En couture &rarr; Flocage / Broderie &rarr; En livraison &rarr; Livrée).</p>
+          </div>
+        </div>
+      </div>
+      <div class="container page-body">
+        <div class="compte-grid">
+          <div class="card" style="padding:24px;">
+            <h3 style="margin-top:0;font-family:var(--font-display);color:var(--navy);">Suivre une commande par référence</h3>
+            <p style="color:var(--text-muted);font-size:0.88rem;">Entrez votre numéro de commande (ex : <strong>CMD-2026-104</strong>) pour voir son étape exacte dans l'atelier.</p>
+            <form id="track-order-form" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="track-order-input" placeholder="Ex : CMD-2026-104" style="flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--border);" required />
+              <button type="submit" class="btn btn-primary">Vérifier le statut</button>
+            </form>
+            <div id="track-order-result" style="margin-top:16px;"></div>
+          </div>
+          <div class="card" style="padding:24px;">
+            <h3 style="margin-top:0;font-family:var(--font-display);color:var(--navy);">Avantages Compte Pro</h3>
+            <ul style="color:var(--text-muted);padding-left:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:18px;">
+              <li>Remises volumes : <strong>-10%</strong> dès 50 pcs, <strong>-20%</strong> dès 100 pcs, <strong>-25%</strong> dès 1 000 pcs</li>
+              <li>Stockage de vos logos broderie et flocage en atelier</li>
+              <li>Paiement MTN MoMo &amp; Orange Money</li>
+              <li>Livraison Douala, Yaoundé et agences régionales</li>
+            </ul>
+            <a href="https://wa.me/237698100782?text=Bonjour%20Thom'Sport%20COLLECTION%2C%20je%20souhaite%20ouvrir%20un%20Compte%20Pro." target="_blank" rel="noopener" class="btn btn-whatsapp">Ouvrir un Compte Pro via WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
          RAYON ADMINISTRATEUR (#admin) : Inventaire + Prix + Devis + Commandes
          ========================================================= -->
     <section id="view-admin" class="page-view private-shell" hidden></section>
 
     <!-- =========================================================
-         RAYON THOMAS / ATELIER (#production) : Production + Devis Atelier + Tissus
+         RAYON THOMAS / ATELIER (#production) : Production + Devis + Tissus
          ========================================================= -->
     <section id="view-production" class="page-view private-shell" hidden></section>
   </main>
@@ -284,33 +461,36 @@
           </span>
         </div>
         <p class="footer-desc">
-          Confection au Cameroun : toutes vos collections sportives et tenues de travail (tissu Grim, salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux).
+          Fabrication au Cameroun : sport, tenues de travail (tissu Grim), salopettes, chasubles, blouses, tabliers, chemises d'entreprise et chapeaux avec flocage et broderie.
         </p>
       </div>
       <div>
-        <h4>Rayons Clients</h4>
+        <h4>Navigation</h4>
         <ul>
           <li><a href="#accueil">Accueil</a></li>
-          <li><a href="#boutique">Boutique (Toutes collections)</a></li>
-          <li><a href="#tissus">Nos 11 Tissus en grand</a></li>
-          <li><a href="#modeles">Modèles Simple / Compliqué</a></li>
+          <li><a href="#boutique">Boutique FCFA</a></li>
+          <li><a href="#tissus">Nos 11 Tissus</a></li>
+          <li><a href="#videos">&#9881; Machines</a></li>
+          <li><a href="#atelier">Atelier</a></li>
+          <li><a href="#votre-modele">Modèle</a></li>
           <li><a href="#packs">Packs -15%</a></li>
         </ul>
       </div>
       <div>
-        <h4>Espaces Privés</h4>
-        <ul>
-          <li><a href="#production">Rayon Thomas (Atelier &amp; Devis)</a></li>
-          <li><a href="#admin">Rayon Administrateur (Inventaire &amp; Devis)</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Contact &amp; Livraison</h4>
+        <h4>Contact &amp; Paiement</h4>
         <ul>
           <li>WhatsApp : <a href="https://wa.me/237698100782" target="_blank" rel="noopener">+237 698 100 782</a></li>
           <li>Email : contact@thomsport-cm.com</li>
           <li>MTN MoMo &middot; Orange Money</li>
           <li>Douala, Yaoundé &amp; Régions</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Espaces Privés</h4>
+        <ul>
+          <li><a href="#compte">Compte Pro</a></li>
+          <li><a href="#production">Tableau de Tom (Atelier)</a></li>
+          <li><a href="#admin">Admin &amp; Place Inventaire</a></li>
         </ul>
       </div>
     </div>

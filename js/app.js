@@ -8,9 +8,13 @@
     "#accueil": "page-accueil",
     "#boutique": "page-boutique",
     "#tissus": "page-tissus",
-    "#modeles": "page-modeles",
+    "#videos": "page-videos",
+    "#atelier": "page-atelier",
+    "#votre-modele": "page-votre-modele",
+    "#modeles": "page-votre-modele",
     "#packs": "page-packs",
     "#avis": "page-avis",
+    "#compte": "page-compte",
     "#admin": "view-admin",
     "#production": "view-production"
   };
@@ -32,7 +36,8 @@
 
     document.querySelectorAll("#main-nav a").forEach((a) => {
       const linkRoute = "#" + a.getAttribute("data-route");
-      a.classList.toggle("active", linkRoute === route);
+      const isMatch = linkRoute === route || (route === "#modeles" && linkRoute === "#votre-modele");
+      a.classList.toggle("active", isMatch);
     });
 
     window.scrollTo({ top: 0, behavior: "instant" });

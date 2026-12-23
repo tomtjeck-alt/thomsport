@@ -781,6 +781,212 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
+  const MARKING_COLORS = [
+    { name: "Orange Énergie", hex: "#F97316" },
+    { name: "Blanc Pur", hex: "#FFFFFF" },
+    { name: "Noir Mat", hex: "#111827" },
+    { name: "Or Champion", hex: "#EAB308" },
+    { name: "Argent Métal", hex: "#CBD5E1" },
+    { name: "Bleu Nuit", hex: "#0C172B" },
+    { name: "Bleu Royal", hex: "#1D4ED8" },
+    { name: "Bleu Ciel", hex: "#38BDF8" },
+    { name: "Rouge Vif", hex: "#DC2626" },
+    { name: "Bordeaux", hex: "#7F1D1D" },
+    { name: "Vert Cameroun", hex: "#15803D" },
+    { name: "Vert Fluo", hex: "#A3E635" },
+    { name: "Jaune Soleil", hex: "#FACC15" },
+    { name: "Violet Pro", hex: "#7C3AED" }
+  ];
+
+  function initAtelierStudio() {
+    const root = document.getElementById("atelier-studio");
+    if (!root) return;
+    const st0 = S.getState();
+    const cur = {
+      productId: st0.products[0].id,
+      complexity: "simple",
+      fabricId: st0.products[0].fabrics[0],
+      markingId: "broderie",
+      text: "MON ENTREPRISE",
+      number: "10",
+      threadColor: MARKING_COLORS[0]
+    };
+
+    function draw() {
+      const st = S.getState();
+      const p = S.getProductById(cur.productId) || st.products[0];
+      const fab = S.getFabricById(cur.fabricId);
+      const mark = S.getMarkingById(cur.markingId);
+      const unit = S.computeUnitPrice(p, { complexity: cur.complexity, fabricId: fab.id, markingId: mark.id });
+
+      root.innerHTML = `
+        <div class="card atelier-preview">
+          <div class="atelier-stage">
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+            <div class="atelier-overlay-badge">
+              <div>
+                <div style="font-size:0.72rem;color:#94a3b8;text-transform:uppercase;">Aperçu marquage (${esc(mark.label)})</div>
+                <strong style="font-size:1.05rem;color:${esc(cur.threadColor.hex)};letter-spacing:0.04em;">${esc(cur.text || "VOTRE NOM")} ${cur.number ? "#" + esc(cur.number) : ""}</strong>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.72rem;color:#94a3b8;">${esc(fab.name)}</div>
+                <strong style="color:#fdba74;">${S.formatFCFA(unit)}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card quote-form">
+          <h3 style="margin:0;font-family:var(--font-display);color:var(--navy);">Configurer votre pièce</h3>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="at-prod">Article (19 collections)</label>
+              <select id="at-prod">
+                ${st.products.map((item) => `<option value="${item.id}" ${item.id === p.id ? "selected" : ""}>${esc(item.name)} (${S.formatFCFA(item.simplePrice)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="at-complex">Modèle</label>
+              <select id="at-complex">
+                <option value="simple" ${cur.complexity === "simple" ? "selected" : ""}>Modèle simple (${S.formatFCFA(p.simplePrice)})</option>
+                <option value="complex" ${cur.complexity === "complex" ? "selected" : ""}>Modèle compliqué (+${S.formatFCFA(p.complexExtra)})</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="at-fab">Tissu (11 tissus)</label>
+              <select id="at-fab">
+                ${st.fabrics.map((f) => `<option value="${f.id}" ${f.id === fab.id ? "selected" : ""}>${esc(f.name)}${f.extra ? ` (+${S.formatFCFA(f.extra)})` : " (Inclus)"}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="at-mark">Marquage</label>
+              <select id="at-mark">
+                ${D.MARKING_OPTIONS.map((m) => `<option value="${m.id}" ${m.id === mark.id ? "selected" : ""}>${esc(m.label)}${m.extra ? ` (+${S.formatFCFA(m.extra)})` : ""}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="at-text">Nom / Entreprise / Club</label>
+              <input type="text" id="at-text" maxlength="28" value="${esc(cur.text)}" placeholder="Ex : THOM'SPORT" />
+            </div>
+            <div class="field">
+              <label for="at-num">Numéro (optionnel)</label>
+              <input type="text" id="at-num" maxlength="4" value="${esc(cur.number)}" placeholder="Ex : 10" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Couleur du fil / flocage : <strong>${esc(cur.threadColor.name)}</strong></label>
+            <div class="color-dots">
+              ${MARKING_COLORS.map((c, idx) => `<button type="button" class="color-dot ${c.hex === cur.threadColor.hex ? "active" : ""}" style="background:${c.hex};" title="${esc(c.name)}" data-at-color="${idx}"></button>`).join("")}
+            </div>
+          </div>
+          <div class="form-actions" style="padding-top:6px;">
+            <button type="button" class="btn btn-primary btn-lg" id="at-add-cart">Ajouter au panier (${S.formatFCFA(unit)})</button>
+            <button type="button" class="btn btn-whatsapp btn-lg" id="at-wa">Commander sur WhatsApp</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("at-prod").addEventListener("change", (e) => {
+        cur.productId = e.target.value;
+        const np = S.getProductById(cur.productId);
+        if (np) cur.fabricId = np.fabrics[0];
+        draw();
+      });
+      document.getElementById("at-complex").addEventListener("change", (e) => { cur.complexity = e.target.value; draw(); });
+      document.getElementById("at-fab").addEventListener("change", (e) => { cur.fabricId = e.target.value; draw(); });
+      document.getElementById("at-mark").addEventListener("change", (e) => { cur.markingId = e.target.value; draw(); });
+      document.getElementById("at-text").addEventListener("input", (e) => {
+        cur.text = e.target.value;
+        const strong = root.querySelector(".atelier-overlay-badge strong");
+        if (strong) strong.textContent = `${cur.text || "VOTRE NOM"} ${cur.number ? "#" + cur.number : ""}`;
+      });
+      document.getElementById("at-num").addEventListener("input", (e) => {
+        cur.number = e.target.value;
+        const strong = root.querySelector(".atelier-overlay-badge strong");
+        if (strong) strong.textContent = `${cur.text || "VOTRE NOM"} ${cur.number ? "#" + cur.number : ""}`;
+      });
+      root.querySelectorAll("[data-at-color]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cur.threadColor = MARKING_COLORS[Number(btn.getAttribute("data-at-color"))] || MARKING_COLORS[0];
+          draw();
+        });
+      });
+      document.getElementById("at-add-cart").addEventListener("click", () => {
+        S.addToCart({
+          productId: p.id,
+          name: `${p.name} [${cur.text || "Perso"}${cur.number ? " #" + cur.number : ""}]`,
+          image: p.image,
+          size: p.sizes[Math.min(1, p.sizes.length - 1)],
+          color: `${p.colors[0]} / Fil ${cur.threadColor.name}`,
+          fabricId: fab.id,
+          fabricName: fab.name,
+          complexity: cur.complexity,
+          markingId: mark.id,
+          markingLabel: mark.label,
+          unitPrice: unit,
+          qty: 1
+        });
+        S.showToast("Création Atelier ajoutée au panier !");
+      });
+      document.getElementById("at-wa").addEventListener("click", () => {
+        const msg = `Bonjour Thom'Sport COLLECTION ! Personnalisation Atelier : ${p.name} | ${cur.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Marquage : ${mark.label} (${cur.threadColor.name}) | Texte : ${cur.text} ${cur.number ? "#" + cur.number : ""} | Prix : ${S.formatFCFA(unit)}`;
+        window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      });
+    }
+
+    draw();
+  }
+
+  function initMachinesVideo() {
+    const inp = document.getElementById("machine-video-upload");
+    const box = document.getElementById("custom-video-preview");
+    if (!inp || !box) return;
+    inp.addEventListener("change", () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      box.hidden = false;
+      box.innerHTML = `<div class="card" style="padding:16px;"><strong style="display:block;margin-bottom:8px;color:var(--navy);">Aperçu de votre vidéo atelier : ${esc(f.name)}</strong><video controls src="${url}" style="width:100%;max-height:420px;border-radius:10px;background:#000;"></video></div>`;
+      S.showToast("Vidéo MP4 chargée pour aperçu !");
+    });
+  }
+
+  function initCompteProTracker() {
+    const form = document.getElementById("track-order-form");
+    const result = document.getElementById("track-order-result");
+    if (!form || !result) return;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ref = document.getElementById("track-order-input").value.trim().toUpperCase();
+      const found = S.getState().orders.find((o) => o.id.toUpperCase() === ref);
+      if (!found) {
+        result.innerHTML = `<div style="padding:12px;border-radius:9px;background:var(--red-soft);color:var(--red);font-size:0.86rem;">Aucune commande trouvée avec la référence <strong>${esc(ref)}</strong>. Essayez par exemple <strong>CMD-2026-104</strong>.</div>`;
+        return;
+      }
+      const stepIdx = D.ORDER_STATUSES.indexOf(found.status);
+      result.innerHTML = `
+        <div style="padding:14px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="color:var(--navy);">${esc(found.id)} &mdash; ${esc(found.customer)}</strong>
+            <span class="stock-pill stock-ok">${esc(found.status)}</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+            ${found.qty}x ${esc(found.productName)} · ${esc(found.fabricName)} · ${found.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${D.ORDER_STATUSES.map((stName, i) => `
+              <span class="use-chip" style="${i <= stepIdx ? "background:var(--navy);color:#fff;" : ""}">${i + 1}. ${esc(stName)}</span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    });
+  }
+
   function init() {
     const simpleBtn = document.getElementById("mode-simple-btn");
     const complexBtn = document.getElementById("mode-complex-btn");
@@ -794,6 +1000,9 @@ window.THOMSPORT_STOREFRONT = (function () {
 
     initFabricFilters();
     initSearch();
+    initAtelierStudio();
+    initMachinesVideo();
+    initCompteProTracker();
 
     const renderAll = () => {
       renderPriceModeBar();
