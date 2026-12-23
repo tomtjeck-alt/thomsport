@@ -1803,4 +1803,35 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 
 @media (max-width: 640px) {
   .kit-grid, .reviews-grid-4, .atelier-kpis { grid-template-columns: 1fr; }
+  .header-inner { gap: 6px; min-height: 60px; }
+  .brand { gap: 7px; }
+  .brand-mark { width: 32px; height: 32px; font-size: 0.82rem; }
+  .brand-name { font-size: 0.92rem; }
+  .brand-sub { font-size: 0.52rem; letter-spacing: 0.14em; }
+  .header-actions { gap: 5px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .cart-btn { padding: 7px 9px; font-size: 0.78rem; gap: 5px; }
+  .cart-btn > span:first-of-type { display: none; }
+  .topbar-text { font-size: 0.7rem; }
 }
+
+.cinema-brand-card {
+  bottom: 54px;
+  pointer-events: none;
+}
+
+/* Senior Web-Designer Compact Vertical Rhythm (Zero bloated scrolling) */
+.page-banner { padding: 24px 0 22px; }
+.page-banner h1 { font-size: clamp(1.45rem, 2.5vw, 2rem); margin: 4px 0 6px; }
+.page-banner p { font-size: 0.9rem; margin: 0; max-width: 72ch; }
+.page-body { padding: 24px 0 42px; }
+.home-spaces { padding: 30px 0 38px; }
+.bento-card { min-height: 158px; padding: 18px 18px 20px; }
+.trust-strip { padding: 20px 0; }
+.site-footer { padding: 32px 0 18px; }
+.fabric-large-media { aspect-ratio: 16 / 9; }
+.fabric-large-body { padding: 16px 18px 18px; }
+.atelier-kpis { margin-top: 16px; }
+.review-compose-box { margin-top: 18px; padding: 20px; }
+.club-banner { margin-top: 20px; padding: 22px 26px; }
+

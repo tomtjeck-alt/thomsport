@@ -1037,7 +1037,7 @@ window.THOMSPORT_STOREFRONT = (function () {
     draw();
   }
 
-  // CINEMA MACHINES SPLIT PLAYER (100% Integrated, matching thomsport.vercel.app)
+  // CINEMA MACHINES SPLIT PLAYER (4 Real MP4/WebM Videos, 100% Integrated)
   function initCinemaMachines() {
     const root = document.getElementById("cinema-machines-root");
     const uploadInp = document.getElementById("machine-video-upload");
@@ -1049,72 +1049,43 @@ window.THOMSPORT_STOREFRONT = (function () {
         tag: "VIDÉO 01 · FILM OFFICIEL",
         title: "ATELIER BRODERIE & FLOCAGE SUR MESURE",
         subtitle: "BRODEUSE MULTI-TÊTES · FIL HAUTE DENSITÉ · CAMEROUN",
-        badge: "HD 01",
+        badge: "MP4",
         image: "assets/images/machine-brodeuse.jpg",
-        videoUrl: null
+        videoUrl: "assets/videos/film-atelier-thomsport.mp4"
       },
       {
         id: "vid-02",
         tag: "VIDÉO 02 · MACHINE À COUDRE",
         title: "MACHINE À COUDRE & PIQUEUSE INDUSTRIELLE",
         subtitle: "CONFECTION TISSU GRIM · SALOPETTES & TENUES DE TRAVAIL",
-        badge: "HD 02",
+        badge: "VIDÉO",
         image: "assets/images/machine-couture.jpg",
-        videoUrl: null
+        videoUrl: "assets/videos/video-couture.webm"
       },
       {
         id: "vid-03",
         tag: "VIDÉO 03 · LA SALLE (SPORT)",
         title: "LA SALLE · TENUES DE SPORT EN ACTION",
         subtitle: "MAILLOTS PIQUÉ, LISSE, MOULANT & ENSEMBLES CLUB",
-        badge: "HD 03",
-        image: "assets/images/hero-team.jpg",
-        videoUrl: null
+        badge: "MP4",
+        image: "assets/images/la-salle-sport.jpg",
+        videoUrl: "https://assets.mixkit.co/videos/724/724-720.mp4"
       },
       {
         id: "vid-04",
         tag: "VIDÉO 04 · TRAINING & ENDURANCE",
         title: "ENTRAÎNEMENT INTENSIF & PERFORMANCE",
         subtitle: "TEXTILES RESPIRANTS & SURVÊTEMENTS COTON JOGGING",
-        badge: "HD 04",
+        badge: "MP4",
         image: "assets/images/campaign-runner.jpg",
-        videoUrl: null
+        videoUrl: "https://assets.mixkit.co/videos/725/725-720.mp4"
       }
     ];
 
     let activeIdx = 0;
     let isPlaying = true;
     let autoChain = true;
-    let tickTimer = null;
-    let elapsedSec = 0;
-    const SLIDE_DURATION = 7;
-
-    function updateProgressUI() {
-      const bar = document.getElementById("cin-progress-fill");
-      const timeEl = document.getElementById("cin-timecode");
-      if (bar) bar.style.width = `${Math.min(100, (elapsedSec / SLIDE_DURATION) * 100)}%`;
-      if (timeEl) timeEl.textContent = `00:0${Math.min(SLIDE_DURATION, Math.floor(elapsedSec))} / 00:0${SLIDE_DURATION}`;
-    }
-
-    function resetTimer() {
-      if (tickTimer) clearInterval(tickTimer);
-      elapsedSec = 0;
-      updateProgressUI();
-      if (isPlaying && !playlist[activeIdx].videoUrl) {
-        tickTimer = setInterval(() => {
-          elapsedSec += 0.25;
-          if (elapsedSec >= SLIDE_DURATION) {
-            if (autoChain) {
-              activeIdx = (activeIdx + 1) % playlist.length;
-              draw();
-              return;
-            }
-            elapsedSec = 0;
-          }
-          updateProgressUI();
-        }, 250);
-      }
-    }
+    let isMuted = true;
 
     function draw() {
       const cur = playlist[activeIdx] || playlist[0];
@@ -1122,10 +1093,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         <div class="cinema-shell" id="cinema-shell-box">
           <div class="cinema-stage">
             <span class="cinema-top-pill">&#9679; THOM'SPORT COLLECTION &middot; CAMEROUN</span>
-            ${cur.videoUrl
-              ? `<video src="${cur.videoUrl}" controls autoplay playsinline></video>`
-              : `<img src="${esc(cur.image)}" alt="${esc(cur.title)}" class="${isPlaying ? "playing" : ""}" />`
-            }
+            <video id="cinema-video-el" src="${esc(cur.videoUrl)}" poster="${esc(cur.image)}" controls playsinline ${isMuted ? "muted" : ""} ${isPlaying ? "autoplay" : ""}></video>
             <div class="cinema-brand-card">
               <span class="cinema-ts-badge">TS</span>
               <div>
@@ -1133,14 +1101,13 @@ window.THOMSPORT_STOREFRONT = (function () {
                 <span>${esc(cur.subtitle)}</span>
               </div>
             </div>
-            ${!cur.videoUrl ? `<div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,0.18);z-index:4;"><div id="cin-progress-fill" style="height:100%;width:0%;background:#ff6b00;transition:width 0.25s linear;"></div></div>` : ""}
           </div>
           <div class="cinema-controls">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" id="cin-prev" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">&#9664; Précédent</button>
               <button type="button" class="btn btn-primary btn-sm" id="cin-play">${isPlaying ? "&#10074;&#10074; Pause" : "&#9654; Lecture"}</button>
               <button type="button" class="btn btn-outline btn-sm" id="cin-next" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">Suivant &#9654;</button>
-              ${!cur.videoUrl ? `<span id="cin-timecode" style="font-family:var(--font-mono);font-size:0.74rem;color:#ff9c54;">00:00 / 00:07</span>` : ""}
+              <button type="button" class="btn btn-outline btn-sm" id="cin-mute" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);">${isMuted ? "&#128263; Son coupé" : "&#128266; Son actif"}</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-family:var(--font-mono);font-size:0.74rem;color:#94a3b8;">${activeIdx + 1} / ${playlist.length}</span>
@@ -1171,26 +1138,67 @@ window.THOMSPORT_STOREFRONT = (function () {
         </div>
       `;
 
+      const vid = document.getElementById("cinema-video-el");
+      const playBtn = document.getElementById("cin-play");
+      if (vid) {
+        vid.muted = isMuted;
+        if (isPlaying) vid.play().catch(() => {});
+        vid.addEventListener("ended", () => {
+          if (autoChain) {
+            activeIdx = (activeIdx + 1) % playlist.length;
+            isPlaying = true;
+            draw();
+          } else {
+            isPlaying = false;
+            if (playBtn) playBtn.innerHTML = "&#9654; Lecture";
+          }
+        });
+        vid.addEventListener("play", () => {
+          isPlaying = true;
+          if (playBtn) playBtn.innerHTML = "&#10074;&#10074; Pause";
+        });
+        vid.addEventListener("pause", () => {
+          isPlaying = false;
+          if (playBtn) playBtn.innerHTML = "&#9654; Lecture";
+        });
+      }
+
       document.getElementById("cin-prev").addEventListener("click", () => {
         activeIdx = (activeIdx - 1 + playlist.length) % playlist.length;
+        isPlaying = true;
         draw();
       });
       document.getElementById("cin-next").addEventListener("click", () => {
         activeIdx = (activeIdx + 1) % playlist.length;
+        isPlaying = true;
         draw();
       });
-      document.getElementById("cin-play").addEventListener("click", () => {
-        const vid = root.querySelector("video");
-        isPlaying = !isPlaying;
-        if (vid) {
-          if (isPlaying) vid.play().catch(() => {});
-          else vid.pause();
-        }
-        draw();
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (!vid) return;
+          if (vid.paused) {
+            isPlaying = true;
+            vid.play().catch(() => {});
+          } else {
+            isPlaying = false;
+            vid.pause();
+          }
+        });
+      }
+      document.getElementById("cin-mute").addEventListener("click", () => {
+        isMuted = !isMuted;
+        if (vid) vid.muted = isMuted;
+        const muteBtn = document.getElementById("cin-mute");
+        if (muteBtn) muteBtn.innerHTML = isMuted ? "&#128263; Son coupé" : "&#128266; Son actif";
       });
       document.getElementById("cin-chain").addEventListener("click", () => {
         autoChain = !autoChain;
-        draw();
+        const chainBtn = document.getElementById("cin-chain");
+        if (chainBtn) {
+          chainBtn.textContent = `Enchaînement ${autoChain ? "ON" : "OFF"}`;
+          chainBtn.style.background = autoChain ? "rgba(255,107,0,0.2)" : "rgba(255,255,255,0.06)";
+          chainBtn.style.color = autoChain ? "#ff9c54" : "#cbd5e1";
+        }
       });
       document.getElementById("cin-fs").addEventListener("click", () => {
         const shell = document.getElementById("cinema-shell-box");
@@ -1203,8 +1211,6 @@ window.THOMSPORT_STOREFRONT = (function () {
           draw();
         });
       });
-
-      resetTimer();
     }
 
     if (uploadInp) {
