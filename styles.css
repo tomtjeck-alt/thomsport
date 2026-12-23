@@ -323,7 +323,7 @@ button, input, select, textarea { font: inherit; }
 
 .hero-full {
   position: relative;
-  min-height: 540px;
+  min-height: calc(100vh - 155px);
   display: flex;
   align-items: center;
   color: #ffffff;
