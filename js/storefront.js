@@ -349,6 +349,22 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
 
       document.getElementById("m-order-wa").addEventListener("click", () => {
+        S.createOrder({
+          customer: "Demande WhatsApp (Fiche produit)",
+          phone: "Via WhatsApp Atelier",
+          profile: "WhatsApp",
+          productId: p.id,
+          productName: p.name,
+          complexity: sel.complexity,
+          fabricId: fab.id,
+          fabricName: fab.name,
+          marking: mark.id,
+          qty: sel.qty,
+          color: sel.color,
+          sizeNotes: `Taille ${sel.size} (${sel.qty} pcs)`,
+          total,
+          notes: "Demande envoyée sur WhatsApp depuis la fiche produit."
+        });
         const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total : ${S.formatFCFA(total)}`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
