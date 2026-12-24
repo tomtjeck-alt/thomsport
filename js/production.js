@@ -3,7 +3,7 @@ window.THOMSPORT_PRODUCTION = (function () {
   const S = window.THOMSPORT_STATE;
 
   let unlocked = sessionStorage.getItem("thomsport_prod_ok") === "1";
-  let activeTab = "board"; // board | devis | fabrics
+  let activeTab = "board"; // board | employees | devis | fabrics | finance
 
   function esc(str) {
     return String(str || "")
@@ -19,7 +19,7 @@ window.THOMSPORT_PRODUCTION = (function () {
         <div class="card lock-card">
           <div class="admin-kicker" style="color:var(--orange);">Rayon Thomas (Atelier) &middot; Accès privé</div>
           <h2>Tableau de Tom (Atelier)</h2>
-          <p>Suivi des commandes en couture, création de devis atelier (modèle simple / compliqué) et stock des rouleaux de tissus.</p>
+          <p>Suivi des commandes en couture, gestion des employés, devis atelier, stock des tissus et bilan financier.</p>
           <form class="lock-form" id="prod-lock-form">
             <input type="password" id="prod-code-input" class="search-input" style="margin:0;text-align:center;letter-spacing:0.12em;" placeholder="Code atelier de Tom" autocomplete="off" required />
             <div class="lock-error" id="prod-lock-error"></div>
@@ -47,6 +47,8 @@ window.THOMSPORT_PRODUCTION = (function () {
 
   function renderWorkshop(container) {
     const st = S.getState();
+    const activeOrders = st.orders.filter((o) => !o.archived);
+    const archivedOrders = st.orders.filter((o) => o.archived);
     const cols = [
       { key: "Reçue", title: "1. Reçues" },
       { key: "En couture", title: "2. En couture" },
@@ -59,7 +61,7 @@ window.THOMSPORT_PRODUCTION = (function () {
         <div class="admin-header-bar">
           <div>
             <div class="admin-kicker">Thom'Sport Atelier &middot; Rayon Thomas</div>
-            <h1>Rayon Thomas — Couture, Devis, Tissus &amp; Employés</h1>
+            <h1>Rayon Thomas — Couture, Employés, Devis &amp; Finances</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#boutique" class="btn btn-outline-light btn-sm">Boutique</a>
@@ -68,10 +70,11 @@ window.THOMSPORT_PRODUCTION = (function () {
         </div>
 
         <div class="tabs-bar">
-          <button type="button" class="tab-btn ${activeTab === "board" ? "active" : ""}" data-ptab="board">File de Production (${st.orders.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "board" ? "active" : ""}" data-ptab="board">File de Production (${activeOrders.length})</button>
           <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-ptab="employees">Employés &amp; Paie (${st.employees.length})</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-ptab="devis">Devis Atelier (Simple / Compliqué)</button>
-          <button type="button" class="tab-btn ${activeTab === "fabrics" ? "active" : ""}" data-ptab="fabrics">Inventaire Tissus Atelier</button>
+          <button type="button" class="tab-btn ${activeTab === "fabrics" ? "active" : ""}" data-ptab="fabrics">Inventaire 11 Tissus</button>
+          <button type="button" class="tab-btn ${activeTab === "finance" ? "active" : ""}" data-ptab="finance">Archives &amp; Bilan Financier (${archivedOrders.length})</button>
         </div>
 
         <div id="prod-tab-body"></div>
@@ -96,19 +99,22 @@ window.THOMSPORT_PRODUCTION = (function () {
       mountEmployeesManager(body);
     } else if (activeTab === "devis") {
       window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "tom", "Devis Atelier Thomas");
+    } else if (activeTab === "finance") {
+      mountFinanceAndArchives(body);
     } else if (activeTab === "board") {
       body.innerHTML = `
         <div class="kanban-grid">
           ${cols.map((col) => {
             const list = col.key === "En livraison"
-              ? st.orders.filter((o) => o.status === "En livraison" || o.status === "Livrée")
-              : st.orders.filter((o) => o.status === col.key);
+              ? activeOrders.filter((o) => o.status === "En livraison" || o.status === "Livrée")
+              : activeOrders.filter((o) => o.status === col.key);
             return `
               <div class="kanban-col">
                 <h3><span>${col.title}</span><span>${list.length}</span></h3>
                 ${list.length ? list.map((o) => {
                   const idx = D.ORDER_STATUSES.indexOf(o.status);
                   const nextStatus = idx >= 0 && idx < D.ORDER_STATUSES.length - 1 ? D.ORDER_STATUSES[idx + 1] : null;
+                  const canArchive = o.status === "En livraison" || o.status === "Livrée";
                   return `
                     <article class="order-ticket">
                       <div style="display:flex;justify-content:space-between;gap:6px;">
@@ -122,7 +128,10 @@ window.THOMSPORT_PRODUCTION = (function () {
                       <div style="color:var(--text-muted);font-size:0.78rem;">Tissu : <strong>${esc(o.fabricName)}</strong> · ${esc(o.color || "")}</div>
                       <div style="color:var(--text-muted);font-size:0.78rem;">Tailles : ${esc(o.sizeNotes || "—")}</div>
                       ${o.notes ? `<div style="background:var(--surface-alt);padding:6px 8px;border-radius:6px;font-size:0.76rem;">${esc(o.notes)}</div>` : ""}
-                      ${nextStatus ? `<button type="button" class="btn btn-navy btn-sm" data-next-order="${o.id}" data-next-st="${nextStatus}">Passer à : ${nextStatus} &rarr;</button>` : `<span class="status-badge" style="text-align:center;">Terminée / Livrée</span>`}
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        ${nextStatus ? `<button type="button" class="btn btn-navy btn-sm" style="flex:1;" data-next-order="${o.id}" data-next-st="${nextStatus}">Passer à : ${nextStatus} &rarr;</button>` : `<span class="status-badge" style="text-align:center;flex:1;">Terminée / Livrée</span>`}
+                        ${canArchive ? `<button type="button" class="btn btn-outline btn-sm" data-archive-order="${o.id}" title="Ranger dans les archives">Archiver</button>` : ""}
+                      </div>
                     </article>
                   `;
                 }).join("") : `<p style="font-size:0.8rem;color:var(--text-muted);margin:6px 0;">Aucune fiche dans cette étape.</p>`}
@@ -136,6 +145,13 @@ window.THOMSPORT_PRODUCTION = (function () {
         btn.addEventListener("click", () => {
           S.updateOrderStatus(btn.getAttribute("data-next-order"), btn.getAttribute("data-next-st"));
           S.showToast("Étape atelier mise à jour !");
+        });
+      });
+
+      body.querySelectorAll("[data-archive-order]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          S.toggleOrderArchive(btn.getAttribute("data-archive-order"));
+          S.showToast("Commande rangée dans les Archives !");
         });
       });
     } else {
@@ -499,6 +515,323 @@ window.THOMSPORT_PRODUCTION = (function () {
     });
   }
 
+  let showAddExpForm = false;
+  let archiveFilter = "all"; // all | active | archived
+  let financePeriod = "all"; // all | week | month
+
+  const EXPENSE_CATEGORIES = [
+    "Achat tissu",
+    "Fil / Flocage / Broderie",
+    "Transport / Livraison",
+    "Électricité / Loyer",
+    "Entretien machines",
+    "Autre dépense"
+  ];
+
+  function isWithinDays(dateStr, days) {
+    if (!days) return true;
+    const d = new Date(dateStr || "");
+    if (isNaN(d.getTime())) return true;
+    const diffMs = Date.now() - d.getTime();
+    return diffMs <= days * 24 * 60 * 60 * 1000;
+  }
+
+  function printFinancialReport(periodLabel, orders, employees, expenses) {
+    const win = window.open("", "_blank", "width=940,height=740");
+    if (!win) { S.showToast("Autorisez les pop-ups pour imprimer le bilan financier."); return; }
+    const rev = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const payroll = employees.reduce((s, e) => s + Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0)), 0);
+    const expTotal = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const net = rev - payroll - expTotal;
+    win.document.write(`<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Bilan Financier — Thom'Sport COLLECTION</title>
+<style>
+  body { font-family: Arial, sans-serif; color:#071226; margin:30px; font-size:13px; line-height:1.45; }
+  .head { display:flex; justify-content:space-between; border-bottom:3px solid #ff6b00; padding-bottom:12px; margin-bottom:20px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+  .kpi { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; }
+  .kpi small { color:#64748b; display:block; font-size:11px; text-transform:uppercase; }
+  .kpi strong { font-size:16px; color:#071226; }
+  h3 { margin:18px 0 8px; color:#071226; }
+  table { width:100%; border-collapse:collapse; margin-bottom:14px; }
+  th, td { border:1px solid #cbd5e1; padding:7px 9px; text-align:left; }
+  th { background:#071226; color:#fff; }
+</style></head><body>
+  <div class="head">
+    <div><strong style="font-size:20px;">Thom'<span style="color:#ff6b00;">Sport</span> COLLECTION</strong><br/>Bilan Financier &amp; Archives Atelier (${esc(periodLabel)})</div>
+    <div style="text-align:right;">Date : ${new Date().toISOString().slice(0, 10)}</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><small>Recettes Commandes</small><strong>${S.formatFCFA(rev)}</strong></div>
+    <div class="kpi"><small>Salaires Employés</small><strong>-${S.formatFCFA(payroll)}</strong></div>
+    <div class="kpi"><small>Dépenses Atelier</small><strong>-${S.formatFCFA(expTotal)}</strong></div>
+    <div class="kpi"><small>Solde Net Estimé</small><strong style="color:${net >= 0 ? "#15803d" : "#b91c1c"};">${S.formatFCFA(net)}</strong></div>
+  </div>
+  <h3>Commandes (${orders.length})</h3>
+  <table>
+    <thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Article</th><th>Qté</th><th>Statut</th><th>Montant</th></tr></thead>
+    <tbody>
+      ${orders.length ? orders.map((o) => `<tr><td>${esc(o.id)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.productName)}</td><td>${o.qty}</td><td>${o.archived ? "Archivée" : esc(o.status)}</td><td><strong>${S.formatFCFA(o.total)}</strong></td></tr>`).join("") : `<tr><td colspan="7">Aucune commande sur cette période.</td></tr>`}
+    </tbody>
+  </table>
+  <h3>Dépenses Atelier (${expenses.length})</h3>
+  <table>
+    <thead><tr><th>Date</th><th>Catégorie</th><th>Description</th><th>Montant</th></tr></thead>
+    <tbody>
+      ${expenses.length ? expenses.map((x) => `<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.label)}</td><td><strong>${S.formatFCFA(x.amount)}</strong></td></tr>`).join("") : `<tr><td colspan="4">Aucune dépense enregistrée sur cette période.</td></tr>`}
+    </tbody>
+  </table>
+  <script>window.onload = function(){ window.print(); };</script>
+</body></html>`);
+    win.document.close();
+  }
+
+  function exportFinanceCSV(st) {
+    const rows = [
+      ["Type", "Reference", "Date", "Libelle / Client", "Detail / Categorie", "Statut", "Montant FCFA"]
+    ];
+    (st.orders || []).forEach((o) => {
+      rows.push(["Commande", o.id, o.date || "", o.customer || "", `${o.qty}x ${o.productName}`, o.archived ? "Archivée" : o.status, Number(o.total) || 0]);
+    });
+    (st.expenses || []).forEach((x) => {
+      rows.push(["Depense Atelier", x.id, x.date || "", x.label || "", x.category || "", "Payee", -(Number(x.amount) || 0)]);
+    });
+    (st.employees || []).forEach((e) => {
+      const net = Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0));
+      rows.push(["Salaire Employe", e.id, e.lastPaidDate || new Date().toISOString().slice(0, 10), e.name || "", `${e.role} (${e.frequency})`, e.status || "", -net]);
+    });
+    const csvCell = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+    const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(";")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `thomsport-bilan-financier-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    S.showToast("Bilan Excel (CSV) téléchargé !");
+  }
+
+  function mountFinanceAndArchives(el) {
+    const st = S.getState();
+    const days = financePeriod === "week" ? 7 : financePeriod === "month" ? 30 : 0;
+    const periodLabel = financePeriod === "week" ? "7 derniers jours (Semaine)" : financePeriod === "month" ? "30 derniers jours (Mois)" : "Toutes périodes";
+
+    const periodOrders = (st.orders || []).filter((o) => isWithinDays(o.date, days));
+    const periodExpenses = (st.expenses || []).filter((x) => isWithinDays(x.date, days));
+    const employees = st.employees || [];
+
+    const totalRevenue = periodOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const totalPayroll = employees.reduce((s, e) => s + Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0)), 0);
+    const totalExpenses = periodExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const netBalance = totalRevenue - totalPayroll - totalExpenses;
+
+    const allOrders = st.orders || [];
+    const filteredOrders = archiveFilter === "archived"
+      ? allOrders.filter((o) => o.archived || o.status === "Livrée")
+      : archiveFilter === "active"
+      ? allOrders.filter((o) => !o.archived && o.status !== "Livrée")
+      : allOrders;
+
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm ${financePeriod === "all" ? "btn-primary" : "btn-outline"}" data-fin-period="all">Tout afficher</button>
+          <button type="button" class="btn btn-sm ${financePeriod === "week" ? "btn-primary" : "btn-outline"}" data-fin-period="week">Cette semaine (7 j)</button>
+          <button type="button" class="btn btn-sm ${financePeriod === "month" ? "btn-primary" : "btn-outline"}" data-fin-period="month">Ce mois (30 j)</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-navy btn-sm" id="print-finance-pdf-btn">Imprimer Bilan PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" id="export-finance-csv-btn">Exporter Excel (CSV)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Recettes Commandes</div>
+          <div class="kpi-value" style="color:var(--green);">${S.formatFCFA(totalRevenue)}</div>
+          <div class="kpi-sub">${periodOrders.length} commande(s) · ${periodLabel}</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Salaires Employés</div>
+          <div class="kpi-value">-${S.formatFCFA(totalPayroll)}</div>
+          <div class="kpi-sub">${employees.length} employé(s) enregistré(s)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Dépenses Atelier</div>
+          <div class="kpi-value">-${S.formatFCFA(totalExpenses)}</div>
+          <div class="kpi-sub">${periodExpenses.length} charge(s) · Tissus, fils, loyer...</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Bénéfice Net Estimé</div>
+          <div class="kpi-value" style="color:${netBalance >= 0 ? "var(--green)" : "var(--red)"};">${S.formatFCFA(netBalance)}</div>
+          <div class="kpi-sub">Recettes − Salaires − Dépenses</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:1.02rem;color:var(--navy);">Dépenses de l'Atelier (Tissus, Fils, Loyer, Transport...)</strong>
+            <div style="font-size:0.82rem;color:var(--text-muted);">Notez chaque achat ou charge pour calculer votre vrai bénéfice net automatiquement.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="toggle-add-exp-btn">${showAddExpForm ? "Fermer le formulaire" : "+ Ajouter une dépense"}</button>
+        </div>
+
+        <form id="add-expense-form" class="quote-form" style="padding:16px 0 0;margin-top:14px;border-top:1px solid var(--border);box-shadow:none;" ${showAddExpForm ? "" : "hidden"}>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="exp-date">Date</label>
+              <input type="date" id="exp-date" value="${new Date().toISOString().slice(0, 10)}" required />
+            </div>
+            <div class="field">
+              <label for="exp-cat">Catégorie</label>
+              <select id="exp-cat">${EXPENSE_CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label for="exp-amount">Montant (FCFA)</label>
+              <input type="number" id="exp-amount" min="0" step="500" placeholder="Ex : 35000" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="exp-label">Description de la dépense</label>
+            <input type="text" id="exp-label" placeholder="Ex : 2 rouleaux de Tissu Grim bleu nuit + fil broderie" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Enregistrer cette dépense</button>
+          </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Catégorie</th>
+                <th>Description</th>
+                <th>Montant</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${periodExpenses.length ? periodExpenses.map((x) => `
+                <tr>
+                  <td>${esc(x.date)}</td>
+                  <td><span class="stock-pill stock-ok">${esc(x.category)}</span></td>
+                  <td><strong>${esc(x.label)}</strong></td>
+                  <td><strong style="color:var(--red);">-${S.formatFCFA(x.amount)}</strong></td>
+                  <td><button type="button" class="btn btn-outline btn-sm" data-del-exp="${x.id}" title="Supprimer">&times;</button></td>
+                </tr>
+              `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Aucune dépense enregistrée. Cliquez sur <strong>+ Ajouter une dépense</strong> ci-dessus.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-toolbar" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="color:var(--navy);">Historique &amp; Archives des Commandes (${allOrders.length})</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Archivez les commandes livrées pour garder la File de Production propre tout en gardant leur historique financier.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm ${archiveFilter === "all" ? "btn-navy" : "btn-outline"}" data-arch-filter="all">Toutes (${allOrders.length})</button>
+            <button type="button" class="btn btn-sm ${archiveFilter === "active" ? "btn-navy" : "btn-outline"}" data-arch-filter="active">En cours (${allOrders.filter((o) => !o.archived && o.status !== "Livrée").length})</button>
+            <button type="button" class="btn btn-sm ${archiveFilter === "archived" ? "btn-navy" : "btn-outline"}" data-arch-filter="archived">Archivées / Livrées (${allOrders.filter((o) => o.archived || o.status === "Livrée").length})</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Réf. &amp; Date</th>
+                <th>Client</th>
+                <th>Article &amp; Qté</th>
+                <th>Montant</th>
+                <th>État</th>
+                <th>Archive</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredOrders.length ? filteredOrders.map((o) => `
+                <tr>
+                  <td><strong>${esc(o.id)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.date)}</div></td>
+                  <td><strong>${esc(o.customer)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.phone || "")}</div></td>
+                  <td><strong>${o.qty}x ${esc(o.productName)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.fabricName || "")}</div></td>
+                  <td><strong>${S.formatFCFA(o.total)}</strong></td>
+                  <td><span class="stock-pill ${o.archived || o.status === "Livrée" ? "stock-ok" : "stock-low"}">${o.archived ? "Archivée (Livrée)" : esc(o.status)}</span></td>
+                  <td>
+                    <button type="button" class="btn btn-sm ${o.archived ? "btn-outline" : "btn-navy"}" data-fin-toggle-arch="${o.id}">
+                      ${o.archived ? "Restaurer" : "Archiver"}
+                    </button>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Aucune commande dans ce filtre.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll("[data-fin-period]").forEach((b) => {
+      b.addEventListener("click", () => {
+        financePeriod = b.getAttribute("data-fin-period");
+        mountFinanceAndArchives(el);
+      });
+    });
+
+    el.querySelectorAll("[data-arch-filter]").forEach((b) => {
+      b.addEventListener("click", () => {
+        archiveFilter = b.getAttribute("data-arch-filter");
+        mountFinanceAndArchives(el);
+      });
+    });
+
+    document.getElementById("print-finance-pdf-btn").addEventListener("click", () => {
+      printFinancialReport(periodLabel, periodOrders, employees, periodExpenses);
+    });
+
+    document.getElementById("export-finance-csv-btn").addEventListener("click", () => {
+      exportFinanceCSV(S.getState());
+    });
+
+    document.getElementById("toggle-add-exp-btn").addEventListener("click", () => {
+      showAddExpForm = !showAddExpForm;
+      mountFinanceAndArchives(el);
+    });
+
+    const expForm = document.getElementById("add-expense-form");
+    if (expForm) {
+      expForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        S.addExpense({
+          date: document.getElementById("exp-date").value,
+          category: document.getElementById("exp-cat").value,
+          label: document.getElementById("exp-label").value,
+          amount: document.getElementById("exp-amount").value
+        });
+        showAddExpForm = false;
+        S.showToast("Dépense atelier enregistrée !");
+      });
+    }
+
+    el.querySelectorAll("[data-del-exp]").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (window.confirm("Supprimer cette dépense ?")) {
+          S.deleteExpense(b.getAttribute("data-del-exp"));
+          S.showToast("Dépense supprimée");
+        }
+      });
+    });
+
+    el.querySelectorAll("[data-fin-toggle-arch]").forEach((b) => {
+      b.addEventListener("click", () => {
+        S.toggleOrderArchive(b.getAttribute("data-fin-toggle-arch"));
+        S.showToast("Statut d'archive mis à jour !");
+      });
+    });
+  }
+
   function render() {
     const container = document.getElementById("view-production");
     if (!container || container.hidden) return;
@@ -508,5 +841,5 @@ window.THOMSPORT_PRODUCTION = (function () {
 
   function init() { S.subscribe(render); }
 
-  return { init, render, mountEmployeesManager };
+  return { init, render, mountEmployeesManager, mountFinanceAndArchives };
 })();

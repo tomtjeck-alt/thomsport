@@ -12,6 +12,7 @@ window.THOMSPORT_STATE = (function () {
       fabrics: clone(D.INITIAL_FABRICS),
       orders: clone(D.INITIAL_ORDERS),
       employees: clone(D.INITIAL_EMPLOYEES || []),
+      expenses: [],
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -30,6 +31,7 @@ window.THOMSPORT_STATE = (function () {
         fabrics: Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics,
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
@@ -446,6 +448,34 @@ window.THOMSPORT_STATE = (function () {
     notify();
   }
 
+  function addExpense(expData) {
+    const exp = {
+      id: "DEP-" + String(Date.now()).slice(-5),
+      date: expData.date || new Date().toISOString().slice(0, 10),
+      category: expData.category || "Achat tissu",
+      label: String(expData.label || "").trim() || "Dépense atelier",
+      amount: Math.max(0, Math.round(Number(expData.amount) || 0))
+    };
+    state.expenses.unshift(exp);
+    notify();
+    return exp;
+  }
+
+  function deleteExpense(expId) {
+    const idx = state.expenses.findIndex((e) => e.id === expId);
+    if (idx === -1) return;
+    state.expenses.splice(idx, 1);
+    notify();
+  }
+
+  function toggleOrderArchive(orderId) {
+    const o = state.orders.find((x) => x.id === orderId);
+    if (!o) return;
+    o.archived = !o.archived;
+    if (o.archived) o.status = "Livrée";
+    notify();
+  }
+
   return {
     getState,
     subscribe,
@@ -465,6 +495,7 @@ window.THOMSPORT_STATE = (function () {
     toggleWishlist,
     createOrder,
     updateOrderStatus,
+    toggleOrderArchive,
     updateProductPrice,
     getDeliveryEstimate,
     updateProductDelivery,
@@ -474,6 +505,8 @@ window.THOMSPORT_STATE = (function () {
     addEmployee,
     updateEmployee,
     deleteEmployee,
+    addExpense,
+    deleteExpense,
     resetAllData,
     exportJSON,
     importJSON,
