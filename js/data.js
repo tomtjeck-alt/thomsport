@@ -182,13 +182,13 @@ window.THOMSPORT_DATA = (function () {
       id: "TS-TR-010",
       name: "Tenue de Travail Haute Visibilité",
       category: "travail",
-      badge: "TISSU GRIM · ISO",
+      badge: "TISSU GRIM · PRO",
       isPro: true,
       image: "assets/images/tenue-travail.jpg",
       simplePrice: 18000,
       complexExtra: 6000,
       simpleDesc: "Combinaison coupe standard en tissu Grim, zip frontal et 2 poches poitrine.",
-      complexDesc: "Norme ISO 20471 avec bandes rétroréfléchissantes cousues, poches cargo passepoilées et renforts genoux.",
+      complexDesc: "Finition Haute Visibilité Thom'Sport avec bandes rétroréfléchissantes cousues, poches cargo passepoilées et renforts genoux.",
       fabrics: ["grim", "coton-simple"],
       colors: ["Bleu Nuit / Fluo", "Bleu Royal / Fluo", "Kaki / Orange", "Gris Anthracite / Fluo"],
       sizes: ["S", "M", "L", "XL", "XXL"],
@@ -558,7 +558,7 @@ window.THOMSPORT_DATA = (function () {
       color: "Bleu Nuit / Fluo",
       total: 530000,
       status: "En couture",
-      notes: "Broderie Thom'Sport poitrine + dos, bandes EN ISO 20471."
+      notes: "Broderie Thom'Sport poitrine + dos, bandes haute visibilité."
     },
     {
       id: "CMD-2026-105",

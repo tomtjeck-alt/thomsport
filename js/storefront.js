@@ -1111,7 +1111,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         subtitle: "PIQÛRE INDUSTRIELLE TISSU GRIM · SALOPETTES & TENUES DE TRAVAIL",
         badge: "MP4",
         image: "assets/images/machine-couture.jpg",
-        videoUrl: "https://assets.mixkit.co/videos/45527/45527-720.mp4"
+        videoUrl: "assets/videos/machine-couture.mp4"
       },
       {
         id: "vid-03",
@@ -1120,7 +1120,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         subtitle: "MAILLOTS BASKET, HANDBALL & ENSEMBLES CLUB THOM'SPORT",
         badge: "MP4",
         image: "assets/images/la-salle-sport.jpg",
-        videoUrl: "https://assets.mixkit.co/videos/2285/2285-720.mp4"
+        videoUrl: "assets/videos/sport-basket.mp4"
       },
       {
         id: "vid-04",
@@ -1129,7 +1129,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         subtitle: "TEXTILES RESPIRANTS & SURVÊTEMENTS COTON JOGGING THOM'SPORT",
         badge: "MP4",
         image: "assets/images/campaign-runner.jpg",
-        videoUrl: "https://assets.mixkit.co/videos/32813/32813-720.mp4"
+        videoUrl: "assets/videos/training-endurance.mp4"
       }
     ];
 
@@ -1676,7 +1676,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       {
         name: "Patrick N.",
         role: "Directeur Chantier BTP · Douala",
-        text: "Nos 60 tenues de travail et salopettes en Tissu Grim avec bandes ISO 20471 tiennent parfaitement après des mois de chantier. Broderie très propre."
+        text: "Nos 60 tenues de travail et salopettes en Tissu Grim haute visibilité Thom'Sport tiennent parfaitement après des mois de chantier. Broderie très propre."
       },
       {
         name: "Clarisse T.",
