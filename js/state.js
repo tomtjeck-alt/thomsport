@@ -29,6 +29,8 @@ window.THOMSPORT_STATE = (function () {
     }
   ];
 
+  const DEFAULT_ADMIN_EMAIL = "tomspot.entreprise@gmail.com";
+
   function createDefaultState() {
     return {
       products: clone(D.INITIAL_PRODUCTS),
@@ -37,7 +39,7 @@ window.THOMSPORT_STATE = (function () {
       employees: clone(D.INITIAL_EMPLOYEES || []),
       expenses: [],
       suppliers: clone(DEFAULT_SUPPLIERS),
-      settings: { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
+      settings: { adminEmail: DEFAULT_ADMIN_EMAIL, tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -60,12 +62,12 @@ window.THOMSPORT_STATE = (function () {
         suppliers: Array.isArray(parsed.suppliers) && parsed.suppliers.length ? parsed.suppliers : def.suppliers,
         settings: parsed.settings && typeof parsed.settings === "object"
           ? {
-              adminEmail: String(parsed.settings.adminEmail || ""),
+              adminEmail: String(parsed.settings.adminEmail || DEFAULT_ADMIN_EMAIL),
               tomEmail: String(parsed.settings.tomEmail || ""),
               alertOnOrder: parsed.settings.alertOnOrder !== false,
               alertOnLowStock: parsed.settings.alertOnLowStock !== false
             }
-          : { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
+          : { adminEmail: DEFAULT_ADMIN_EMAIL, tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
