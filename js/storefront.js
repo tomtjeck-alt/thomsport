@@ -1805,7 +1805,7 @@ window.THOMSPORT_STOREFRONT = (function () {
   <div class="head">
     <div>
       <div class="brand">Thom'<span>Sport</span> COLLECTION</div>
-      <div>Atelier Cameroun · Douala &amp; Yaoundé · +237 698 100 782</div>
+      <div>Atelier Cameroun · Douala &amp; Yaoundé · +1 438 722 8442</div>
     </div>
     <div style="text-align:right;">
       <strong>BON DE COMMANDE / PROFORMA</strong><br />

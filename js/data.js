@@ -1,5 +1,5 @@
 window.THOMSPORT_DATA = (function () {
-  const WHATSAPP_NUMBER = "237698100782";
+  const WHATSAPP_NUMBER = "14387228442";
   const PROMO_CODES = { THOM15: 0.15 };
 
   const MARKING_OPTIONS = [
@@ -545,7 +545,7 @@ window.THOMSPORT_DATA = (function () {
       id: "CMD-2026-104",
       date: "2026-12-21",
       customer: "Client Entreprise Douala",
-      phone: "+237 698 10 07 82",
+      phone: "+1 438 722 8442",
       profile: "Entreprise",
       productId: "TS-TR-010",
       productName: "Tenue de Travail Haute Visibilité",
@@ -564,7 +564,7 @@ window.THOMSPORT_DATA = (function () {
       id: "CMD-2026-105",
       date: "2026-12-22",
       customer: "Client Santé Yaoundé",
-      phone: "+237 698 10 07 82",
+      phone: "+1 438 722 8442",
       profile: "Entreprise",
       productId: "TS-TR-013",
       productName: "Blouse de Travail Professionnelle",
@@ -583,7 +583,7 @@ window.THOMSPORT_DATA = (function () {
       id: "CMD-2026-106",
       date: "2026-12-22",
       customer: "Club Basket & Handball Bafoussam",
-      phone: "+237 698 10 07 82",
+      phone: "+1 438 722 8442",
       profile: "Club Sportif",
       productId: "TS-BK-020",
       productName: "Ensemble Maillot de Basket (Débardeur + Short)",
