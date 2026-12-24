@@ -1870,7 +1870,7 @@ window.THOMSPORT_STOREFRONT = (function () {
   <div class="head">
     <div>
       <div class="brand">Thom'<span>Sport</span> COLLECTION</div>
-      <div>Atelier Cameroun · Douala &amp; Yaoundé · Service Client</div>
+      <div>Atelier Douala · Cameroun · Service Client</div>
       <div class="stamp">&#10003; REÇU OFFICIEL THOM'SPORT</div>
     </div>
     <div style="text-align:right;">
@@ -1927,7 +1927,7 @@ window.THOMSPORT_STOREFRONT = (function () {
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:28px;">
           <div>
             <div style="font-family:var(--font-display);font-size:1.22rem;font-weight:800;">Thom'<span style="color:#ff6b00;">Sport</span> COLLECTION</div>
-            <div style="font-size:0.78rem;color:#cbd5e1;">Atelier Cameroun &middot; Douala &amp; Yaoundé</div>
+            <div style="font-size:0.78rem;color:#cbd5e1;">Atelier Douala &middot; Cameroun</div>
           </div>
           <span style="background:rgba(21,128,61,0.22);border:1px solid #4ade80;color:#86efac;padding:4px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;">&#10003; REÇU OFFICIEL</span>
         </div>
