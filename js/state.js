@@ -11,6 +11,7 @@ window.THOMSPORT_STATE = (function () {
       products: clone(D.INITIAL_PRODUCTS),
       fabrics: clone(D.INITIAL_FABRICS),
       orders: clone(D.INITIAL_ORDERS),
+      employees: clone(D.INITIAL_EMPLOYEES || []),
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -28,6 +29,7 @@ window.THOMSPORT_STATE = (function () {
         products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : def.products,
         fabrics: Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics,
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
+        employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
@@ -397,6 +399,53 @@ window.THOMSPORT_STATE = (function () {
     setTimeout(() => el.remove(), 3200);
   }
 
+  function addEmployee(empData) {
+    const num = state.employees.length + 1;
+    const emp = {
+      id: "EMP-" + String(Date.now()).slice(-4) + "-" + num,
+      name: String(empData.name || "").trim() || "Nouvel Employé",
+      role: empData.role || "Couturier / Couturière",
+      phone: String(empData.phone || "").trim(),
+      frequency: empData.frequency || "Par semaine",
+      amount: Math.max(0, Math.round(Number(empData.amount) || 0)),
+      bonus: Math.max(0, Math.round(Number(empData.bonus) || 0)),
+      advance: Math.max(0, Math.round(Number(empData.advance) || 0)),
+      payMethod: empData.payMethod || "Espèces",
+      status: empData.status || "En attente",
+      lastPaidDate: empData.status === "Payé" ? new Date().toISOString().slice(0, 10) : "",
+      notes: String(empData.notes || "").trim()
+    };
+    state.employees.push(emp);
+    notify();
+    return emp;
+  }
+
+  function updateEmployee(empId, patch) {
+    const emp = state.employees.find((e) => e.id === empId);
+    if (!emp) return;
+    if (patch.name !== undefined) emp.name = String(patch.name).trim();
+    if (patch.role !== undefined) emp.role = patch.role;
+    if (patch.phone !== undefined) emp.phone = String(patch.phone).trim();
+    if (patch.frequency !== undefined) emp.frequency = patch.frequency;
+    if (patch.amount !== undefined) emp.amount = Math.max(0, Math.round(Number(patch.amount) || 0));
+    if (patch.bonus !== undefined) emp.bonus = Math.max(0, Math.round(Number(patch.bonus) || 0));
+    if (patch.advance !== undefined) emp.advance = Math.max(0, Math.round(Number(patch.advance) || 0));
+    if (patch.payMethod !== undefined) emp.payMethod = patch.payMethod;
+    if (patch.notes !== undefined) emp.notes = String(patch.notes).trim();
+    if (patch.status !== undefined) {
+      emp.status = patch.status;
+      if (patch.status === "Payé") emp.lastPaidDate = new Date().toISOString().slice(0, 10);
+    }
+    notify();
+  }
+
+  function deleteEmployee(empId) {
+    const idx = state.employees.findIndex((e) => e.id === empId);
+    if (idx === -1) return;
+    state.employees.splice(idx, 1);
+    notify();
+  }
+
   return {
     getState,
     subscribe,
@@ -422,6 +471,9 @@ window.THOMSPORT_STATE = (function () {
     updateProductStock,
     updateProductImage,
     updateFabricStock,
+    addEmployee,
+    updateEmployee,
+    deleteEmployee,
     resetAllData,
     exportJSON,
     importJSON,

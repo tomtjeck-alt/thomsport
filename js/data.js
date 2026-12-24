@@ -613,6 +613,42 @@ window.THOMSPORT_DATA = (function () {
     "Livrée"
   ];
 
+  const EMPLOYEE_ROLES = [
+    "Couturier / Couturière",
+    "Brodeur / Brodeuse",
+    "Opérateur Flocage",
+    "Coupeur / Patronnier",
+    "Finition & Contrôle Qualité",
+    "Livreur / Coursier",
+    "Chef d'Atelier",
+    "Apprenti(e)",
+    "Autre poste"
+  ];
+
+  const PAY_FREQUENCIES = [
+    "Par semaine",
+    "Par mois",
+    "Par jour",
+    "À la pièce"
+  ];
+
+  const INITIAL_EMPLOYEES = [
+    {
+      id: "EMP-01",
+      name: "Employé Atelier 1 (Exemple)",
+      role: "Couturier / Couturière",
+      phone: "+237 6XX XX XX XX",
+      frequency: "Par semaine",
+      amount: 25000,
+      bonus: 0,
+      advance: 0,
+      payMethod: "Espèces",
+      status: "En attente",
+      lastPaidDate: "",
+      notes: "Modifiez ou supprimez cet exemple, puis cliquez sur + Ajouter un employé."
+    }
+  ];
+
   return {
     WHATSAPP_NUMBER,
     PROMO_CODES,
@@ -623,6 +659,9 @@ window.THOMSPORT_DATA = (function () {
     PACKS,
     INITIAL_ORDERS,
     AUTH_HASHES,
-    ORDER_STATUSES
+    ORDER_STATUSES,
+    EMPLOYEE_ROLES,
+    PAY_FREQUENCIES,
+    INITIAL_EMPLOYEES
   };
 })();

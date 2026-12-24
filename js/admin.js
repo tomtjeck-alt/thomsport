@@ -95,7 +95,8 @@ window.THOMSPORT_ADMIN = (function () {
         <div class="tabs-bar" role="tablist">
           <button type="button" class="tab-btn ${activeTab === "inv-products" ? "active" : ""}" data-atab="inv-products">Place Inventaire — Produits</button>
           <button type="button" class="tab-btn ${activeTab === "inv-fabrics" ? "active" : ""}" data-atab="inv-fabrics">Place Inventaire — Tissus</button>
-          <button type="button" class="tab-btn ${activeTab === "prices" ? "active" : ""}" data-atab="prices">Prix (Simple / Compliqué) &amp; Photos</button>
+          <button type="button" class="tab-btn ${activeTab === "prices" ? "active" : ""}" data-atab="prices">Prix, Délais &amp; Photos</button>
+          <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-atab="employees">Employés &amp; Paie (${(st.employees || []).length})</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-atab="devis">Nouveau Devis (Interne)</button>
           <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Suivi Commandes &amp; Devis (${st.orders.length})</button>
         </div>
@@ -132,6 +133,7 @@ window.THOMSPORT_ADMIN = (function () {
     if (activeTab === "inv-products") renderInventoryProducts(body);
     else if (activeTab === "inv-fabrics") renderInventoryFabrics(body);
     else if (activeTab === "prices") renderPricesAndPhotos(body);
+    else if (activeTab === "employees") window.THOMSPORT_PRODUCTION.mountEmployeesManager(body);
     else if (activeTab === "devis") window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "admin", "Devis Administrateur");
     else renderOrders(body);
   }
