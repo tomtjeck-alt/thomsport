@@ -1805,7 +1805,7 @@ window.THOMSPORT_STOREFRONT = (function () {
   <div class="head">
     <div>
       <div class="brand">Thom'<span>Sport</span> COLLECTION</div>
-      <div>Atelier Cameroun · Douala &amp; Yaoundé · +1 438 722 8442</div>
+      <div>Atelier Cameroun · Douala &amp; Yaoundé · Service Client en ligne</div>
     </div>
     <div style="text-align:right;">
       <strong>BON DE COMMANDE / PROFORMA</strong><br />
@@ -1832,7 +1832,7 @@ window.THOMSPORT_STOREFRONT = (function () {
   </table>
   <div class="total">TOTAL À RÉGLER : ${S.formatFCFA(order.total)}</div>
   <div class="foot">
-    Règlement accepté : MTN Mobile Money &amp; Orange Money (FCFA / XAF). Document généré depuis thom'sport COLLECTION.
+    Règlement accepté : MTN Mobile Money &amp; Orange Money Cameroun (+237 698 100 782 — FCFA / XAF). Document généré depuis Thom'Sport COLLECTION.
   </div>
   <script>window.onload = function () { window.print(); };</script>
 </body>
