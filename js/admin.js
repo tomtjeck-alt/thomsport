@@ -113,10 +113,11 @@ window.THOMSPORT_ADMIN = (function () {
         <div class="tabs-bar" role="tablist">
           <button type="button" class="tab-btn ${activeTab === "inv-products" ? "active" : ""}" data-atab="inv-products">Place Inventaire — Produits</button>
           <button type="button" class="tab-btn ${activeTab === "inv-fabrics" ? "active" : ""}" data-atab="inv-fabrics">Place Inventaire — Tissus</button>
+          <button type="button" class="tab-btn ${activeTab === "suppliers" ? "active" : ""}" data-atab="suppliers">Fournisseurs &amp; Réassort (${(st.suppliers || []).length})</button>
           <button type="button" class="tab-btn ${activeTab === "prices" ? "active" : ""}" data-atab="prices">Prix, Délais &amp; Photos</button>
           <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-atab="employees">Employés &amp; Paie (${(st.employees || []).length})</button>
           <button type="button" class="tab-btn ${activeTab === "finance" ? "active" : ""}" data-atab="finance">Archives &amp; Bilan Financier</button>
-          <button type="button" class="tab-btn ${activeTab === "receipts" ? "active" : ""}" data-atab="receipts">Reçus Clients &amp; Sync (0 FCFA)</button>
+          <button type="button" class="tab-btn ${activeTab === "receipts" ? "active" : ""}" data-atab="receipts">Alertes E-mail &amp; Reçus (0 FCFA)</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-atab="devis">Nouveau Devis (Interne)</button>
           <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Suivi Commandes (${st.orders.length})</button>
         </div>
@@ -152,6 +153,7 @@ window.THOMSPORT_ADMIN = (function () {
     const body = document.getElementById("admin-tab-body");
     if (activeTab === "inv-products") renderInventoryProducts(body);
     else if (activeTab === "inv-fabrics") renderInventoryFabrics(body);
+    else if (activeTab === "suppliers") renderSuppliersAndRestock(body);
     else if (activeTab === "prices") renderPricesAndPhotos(body);
     else if (activeTab === "employees") window.THOMSPORT_PRODUCTION.mountEmployeesManager(body);
     else if (activeTab === "finance") window.THOMSPORT_PRODUCTION.mountFinanceAndArchives(body);
@@ -400,22 +402,237 @@ window.THOMSPORT_ADMIN = (function () {
     });
   }
 
+  let showAddSupForm = false;
+
+  function printSupplierRestockPDF(sup, lowFabrics) {
+    const win = window.open("", "_blank", "width=840,height=700");
+    if (!win) { S.showToast("Autorisez les pop-ups pour imprimer le Bon de Réassort PDF."); return; }
+    const rows = lowFabrics.length ? lowFabrics : S.getState().fabrics.slice(0, 5);
+    win.document.write(`<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>Bon de Réassort Tissus — Thom'Sport COLLECTION</title>
+<style>
+  body { font-family: Arial, sans-serif; color:#071226; margin:34px; font-size:13px; line-height:1.5; }
+  .head { display:flex; justify-content:space-between; border-bottom:3px solid #ff6b00; padding-bottom:12px; margin-bottom:20px; }
+  table { width:100%; border-collapse:collapse; margin:16px 0; }
+  th, td { border:1px solid #cbd5e1; padding:8px 10px; text-align:left; }
+  th { background:#071226; color:#fff; }
+</style></head><body>
+  <div class="head">
+    <div><strong style="font-size:20px;">Thom'<span style="color:#ff6b00;">Sport</span> COLLECTION</strong><br/>Bon de Commande / Réassort Tissus Atelier</div>
+    <div style="text-align:right;">Date : ${new Date().toISOString().slice(0, 10)}</div>
+  </div>
+  <p><strong>Fournisseur :</strong> ${esc(sup.name)}<br/>
+  <strong>Ville / Marché :</strong> ${esc(sup.city)}<br/>
+  <strong>Téléphone :</strong> ${esc(sup.phone || "—")}<br/>
+  <strong>Tissus habituels :</strong> ${esc(sup.fabrics || "—")}</p>
+  <table>
+    <thead><tr><th>Tissu à réapprovisionner</th><th>Stock actuel</th><th>Seuil minimum</th><th>Quantité à commander</th></tr></thead>
+    <tbody>
+      ${rows.map((f) => `<tr><td><strong>${esc(f.name)}</strong></td><td>${f.metersAvailable} m</td><td>${f.minAlertMeters} m</td><td>${Math.max(20, f.minAlertMeters * 2)} m (ou 2 rouleaux)</td></tr>`).join("")}
+    </tbody>
+  </table>
+  <p style="margin-top:24px;"><strong>Livraison :</strong> Atelier Thom'Sport COLLECTION (Cameroun) · Contact Atelier : +237 698 100 782.</p>
+  <script>window.onload = function(){ window.print(); };</script>
+</body></html>`);
+    win.document.close();
+  }
+
+  function renderSuppliersAndRestock(el) {
+    const st = S.getState();
+    const suppliers = st.suppliers || [];
+    const lowFabrics = st.fabrics.filter((f) => f.metersAvailable <= f.minAlertMeters);
+    const lowProducts = st.products.filter((p) => S.getProductTotalStock(p) <= 10);
+
+    el.innerHTML = `
+      <div class="card" style="padding:18px 20px;margin-bottom:18px;border-left:4px solid ${lowFabrics.length ? "var(--red)" : "var(--green)"};">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="color:${lowFabrics.length ? "var(--red)" : "var(--green)"};font-size:1rem;">
+              ${lowFabrics.length ? `⚠ ${lowFabrics.length} tissu(s) sous le seuil d'alerte !` : "✓ Tous vos 11 tissus sont au-dessus du seuil minimum"}
+            </strong>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:3px;">
+              ${lowFabrics.length
+                ? lowFabrics.map((f) => `<strong>${esc(f.name)}</strong> (${f.metersAvailable} m / seuil ${f.minAlertMeters} m)`).join(" · ")
+                : `Stock tissus sain. ${lowProducts.length ? lowProducts.length + " article(s) boutique ont moins de 10 pièces." : "Aucun réassort urgent."}`}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-navy btn-sm" id="send-lowstock-email-btn">Envoyer Alerte Réassort par E-mail</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:20px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);">Carnet des Fournisseurs de Tissus &amp; Mercerie (${suppliers.length})</strong>
+            <div style="font-size:0.82rem;color:var(--text-muted);">Enregistrez vos grossistes (Douala, Yaoundé, import) et lancez un réassort en 1 clic sur WhatsApp ou en Bon PDF.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="toggle-add-sup-btn">${showAddSupForm ? "Fermer le formulaire" : "+ Ajouter un fournisseur"}</button>
+        </div>
+
+        <form id="add-supplier-form" class="quote-form" style="padding:16px 0 0;margin-top:14px;border-top:1px solid var(--border);box-shadow:none;" ${showAddSupForm ? "" : "hidden"}>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="sup-name">Nom du fournisseur</label>
+              <input type="text" id="sup-name" placeholder="Ex : Grossiste Tissus Mboppi" required />
+            </div>
+            <div class="field">
+              <label for="sup-city">Ville / Marché</label>
+              <input type="text" id="sup-city" placeholder="Ex : Douala · Marché Mboppi" required />
+            </div>
+            <div class="field">
+              <label for="sup-phone">Téléphone / WhatsApp</label>
+              <input type="tel" id="sup-phone" placeholder="+237 6XX XX XX XX" required />
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="field">
+              <label for="sup-fabrics">Tissus / Fournitures vendus</label>
+              <input type="text" id="sup-fabrics" placeholder="Ex : Tissu Grim, Maillot Piqué, Coton..." required />
+            </div>
+            <div class="field">
+              <label for="sup-price">Prix moyen / mètre (FCFA)</label>
+              <input type="number" id="sup-price" min="0" step="100" placeholder="Ex : 2500" />
+            </div>
+            <div class="field">
+              <label for="sup-lead">Délai de livraison</label>
+              <input type="text" id="sup-lead" placeholder="Ex : 24 à 48h" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="sup-notes">Notes (qualité, remise gros, adresse exacte)</label>
+            <input type="text" id="sup-notes" placeholder="Ex : Remise dès 5 rouleaux..." />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Enregistrer ce fournisseur</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fournisseur &amp; Ville</th>
+                <th>Tissus / Fournitures</th>
+                <th>Téléphone / WhatsApp</th>
+                <th>Prix / m (FCFA)</th>
+                <th>Réassort 1 clic</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${suppliers.length ? suppliers.map((s) => `
+                <tr>
+                  <td>
+                    <strong style="color:var(--navy);">${esc(s.name)}</strong>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">${esc(s.city)} · Délai : ${esc(s.leadTime || "—")}</div>
+                    ${s.notes ? `<div style="font-size:0.72rem;color:#64748b;">${esc(s.notes)}</div>` : ""}
+                  </td>
+                  <td style="font-size:0.82rem;">${esc(s.fabrics)}</td>
+                  <td><input type="tel" class="inline-input" style="width:140px;" value="${esc(s.phone)}" data-sup-phone="${s.id}" /></td>
+                  <td><input type="number" step="100" min="0" class="inline-input" value="${s.pricePerMeter || 0}" data-sup-price="${s.id}" /></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-whatsapp btn-sm" data-sup-wa="${s.id}">WhatsApp</button>
+                      <button type="button" class="btn btn-navy btn-sm" data-sup-pdf="${s.id}">Bon PDF</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-sup-del="${s.id}" title="Supprimer">&times;</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">Aucun fournisseur enregistré. Cliquez sur <strong>+ Ajouter un fournisseur</strong>.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("toggle-add-sup-btn").addEventListener("click", () => {
+      showAddSupForm = !showAddSupForm;
+      renderSuppliersAndRestock(el);
+    });
+
+    document.getElementById("send-lowstock-email-btn").addEventListener("click", async () => {
+      const email = (S.getState().settings || {}).adminEmail;
+      if (!email) {
+        S.showToast("Indiquez d'abord votre e-mail dans l'onglet Alertes E-mail & Reçus.");
+        return;
+      }
+      const ok = await S.sendLowStockAlertEmail();
+      S.showToast(ok ? `Alerte réassort envoyée à ${email} !` : "Impossible d'envoyer (vérifiez votre connexion).");
+    });
+
+    const supForm = document.getElementById("add-supplier-form");
+    if (supForm) {
+      supForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        S.addSupplier({
+          name: document.getElementById("sup-name").value,
+          city: document.getElementById("sup-city").value,
+          phone: document.getElementById("sup-phone").value,
+          fabrics: document.getElementById("sup-fabrics").value,
+          pricePerMeter: document.getElementById("sup-price").value,
+          leadTime: document.getElementById("sup-lead").value,
+          notes: document.getElementById("sup-notes").value
+        });
+        showAddSupForm = false;
+        S.showToast("Fournisseur enregistré !");
+      });
+    }
+
+    el.querySelectorAll("[data-sup-phone]").forEach((i) => {
+      i.addEventListener("change", () => { S.updateSupplier(i.getAttribute("data-sup-phone"), { phone: i.value }); S.showToast("Numéro mis à jour"); });
+    });
+    el.querySelectorAll("[data-sup-price]").forEach((i) => {
+      i.addEventListener("change", () => { S.updateSupplier(i.getAttribute("data-sup-price"), { pricePerMeter: i.value }); S.showToast("Prix fournisseur mis à jour"); });
+    });
+    el.querySelectorAll("[data-sup-wa]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const sup = (S.getState().suppliers || []).find((x) => x.id === b.getAttribute("data-sup-wa"));
+        if (!sup) return;
+        const cleanNum = (sup.phone || "").replace(/\D/g, "");
+        const lowList = lowFabrics.length
+          ? lowFabrics.map((f) => `- ${f.name} (reste ${f.metersAvailable} m)`).join("\n")
+          : `- Réassort prévu : ${sup.fabrics}`;
+        const msg = `Bonjour ${sup.name},\nIci l'atelier Thom'Sport COLLECTION.\nNous souhaitons commander un réassort de tissus :\n${lowList}\nMerci de nous confirmer la disponibilité et le tarif.`;
+        const waUrl = cleanNum.length >= 8
+          ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, "_blank", "noopener");
+      });
+    });
+    el.querySelectorAll("[data-sup-pdf]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const sup = (S.getState().suppliers || []).find((x) => x.id === b.getAttribute("data-sup-pdf"));
+        if (sup) printSupplierRestockPDF(sup, lowFabrics);
+      });
+    });
+    el.querySelectorAll("[data-sup-del]").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (window.confirm("Supprimer ce fournisseur ?")) {
+          S.deleteSupplier(b.getAttribute("data-sup-del"));
+          S.showToast("Fournisseur supprimé");
+        }
+      });
+    });
+  }
+
   function renderReceiptsAndSync(el) {
     const st = S.getState();
     const orders = st.orders || [];
-    const settings = st.settings || { adminEmail: "", tomEmail: "" };
+    const settings = st.settings || { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true };
 
     el.innerHTML = `
       <div class="card" style="padding:20px;margin-bottom:18px;">
-        <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);">Envoi automatique gratuit des Reçus (0 FCFA) &amp; Sécurité</strong>
+        <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);">Alertes E-mail Automatiques (0 FCFA) &amp; Sécurité</strong>
         <p style="font-size:0.84rem;color:var(--text-muted);margin:6px 0 14px;">
-          À chaque commande client, le <strong>Reçu Officiel</strong> s'affiche immédiatement sur son écran (pour capture ou PDF) et le bouton WhatsApp intègre un <strong>lien 1 clic</strong> pour enregistrer le reçu dans Thom'Sport chez Tom et chez vous.
-          Indiquez vos adresses e-mail ci-dessous pour recevoir en plus une copie automatique gratuite par e-mail :
+          Indiquez votre e-mail ci-dessous, enregistrez, puis cliquez sur <strong>Envoyer un e-mail de test</strong> (la toute première fois, confirmez le petit lien gratuit dans votre boîte mail). Ensuite, chaque commande et alerte de stock bas arrive directement dans votre boîte mail !
         </p>
         <form id="admin-sync-settings-form" class="quote-form" style="padding:0;box-shadow:none;">
           <div class="form-row-2">
             <div class="field">
-              <label for="set-admin-email">Votre e-mail (Administrateur — copie de chaque reçu)</label>
+              <label for="set-admin-email">Votre e-mail (Administrateur — alertes &amp; reçus)</label>
               <input type="email" id="set-admin-email" value="${esc(settings.adminEmail)}" placeholder="Ex : votre-email@gmail.com" />
             </div>
             <div class="field">
@@ -423,9 +640,20 @@ window.THOMSPORT_ADMIN = (function () {
               <input type="email" id="set-tom-email" value="${esc(settings.tomEmail)}" placeholder="Ex : atelier-tom@gmail.com" />
             </div>
           </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 10px;font-size:0.84rem;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="set-alert-order" ${settings.alertOnOrder !== false ? "checked" : ""} />
+              <span>Recevoir un e-mail à chaque nouvelle commande / reçu</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="set-alert-stock" ${settings.alertOnLowStock !== false ? "checked" : ""} />
+              <span>Activer les alertes de réassort tissu bas</span>
+            </label>
+          </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary btn-sm">Enregistrer ces paramètres</button>
-            <span style="font-size:0.78rem;color:var(--green);font-weight:700;">&#128274; Accès protégé : blocage automatique après 5 mauvais essais · Codes chiffrés · Liens privés masqués aux clients</span>
+            <button type="button" class="btn btn-navy btn-sm" id="test-alert-email-btn">Envoyer un e-mail de test</button>
+            <span style="font-size:0.78rem;color:var(--green);font-weight:700;">&#128274; Anti-piratage actif : blocage 60 s après 5 essais · Codes chiffrés</span>
           </div>
         </form>
       </div>
@@ -476,9 +704,28 @@ window.THOMSPORT_ADMIN = (function () {
       e.preventDefault();
       S.updateSettings({
         adminEmail: document.getElementById("set-admin-email").value,
-        tomEmail: document.getElementById("set-tom-email").value
+        tomEmail: document.getElementById("set-tom-email").value,
+        alertOnOrder: document.getElementById("set-alert-order").checked,
+        alertOnLowStock: document.getElementById("set-alert-stock").checked
       });
-      S.showToast("Paramètres de reçus gratuits enregistrés !");
+      S.showToast("Paramètres d'alertes enregistrés !");
+    });
+
+    document.getElementById("test-alert-email-btn").addEventListener("click", async () => {
+      const adm = document.getElementById("set-admin-email").value.trim();
+      const tom = document.getElementById("set-tom-email").value.trim();
+      if (!adm && !tom) {
+        S.showToast("Saisissez d'abord votre adresse e-mail ci-dessus.");
+        return;
+      }
+      S.updateSettings({
+        adminEmail: adm,
+        tomEmail: tom,
+        alertOnOrder: document.getElementById("set-alert-order").checked,
+        alertOnLowStock: document.getElementById("set-alert-stock").checked
+      });
+      const ok = await S.sendTestAlertEmail();
+      S.showToast(ok ? `E-mail de test envoyé à ${adm || tom} ! Vérifiez votre boîte mail.` : "Envoi impossible (vérifiez l'adresse e-mail ou votre connexion).");
     });
 
     const searchInp = document.getElementById("admin-receipt-search");

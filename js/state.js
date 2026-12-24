@@ -6,6 +6,29 @@ window.THOMSPORT_STATE = (function () {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  const DEFAULT_SUPPLIERS = [
+    {
+      id: "SUP-01",
+      name: "Grossiste Tissus Sport & Travail (Douala)",
+      city: "Douala · Marché Mboppi",
+      phone: "+237 6XX XX XX XX",
+      fabrics: "Tissu Grim, Maillot Piqué, Lisse, Moulant, Tissu Polo",
+      pricePerMeter: 2500,
+      leadTime: "24 à 48h",
+      notes: "Modifiez ce contact avec le vrai numéro de votre grossiste tissus."
+    },
+    {
+      id: "SUP-02",
+      name: "Fournisseur Coton, Fils & Flocage (Yaoundé / Douala)",
+      city: "Douala / Yaoundé",
+      phone: "+237 6XX XX XX XX",
+      fabrics: "Coton Jogging, Coton Sous-Vêtements, Fil Broderie, Vinyle Flex",
+      pricePerMeter: 2200,
+      leadTime: "24 à 72h",
+      notes: "Fournitures d'atelier et rouleaux coton."
+    }
+  ];
+
   function createDefaultState() {
     return {
       products: clone(D.INITIAL_PRODUCTS),
@@ -13,7 +36,8 @@ window.THOMSPORT_STATE = (function () {
       orders: clone(D.INITIAL_ORDERS),
       employees: clone(D.INITIAL_EMPLOYEES || []),
       expenses: [],
-      settings: { adminEmail: "", tomEmail: "" },
+      suppliers: clone(DEFAULT_SUPPLIERS),
+      settings: { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -33,9 +57,15 @@ window.THOMSPORT_STATE = (function () {
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+        suppliers: Array.isArray(parsed.suppliers) && parsed.suppliers.length ? parsed.suppliers : def.suppliers,
         settings: parsed.settings && typeof parsed.settings === "object"
-          ? { adminEmail: String(parsed.settings.adminEmail || ""), tomEmail: String(parsed.settings.tomEmail || "") }
-          : { adminEmail: "", tomEmail: "" },
+          ? {
+              adminEmail: String(parsed.settings.adminEmail || ""),
+              tomEmail: String(parsed.settings.tomEmail || ""),
+              alertOnOrder: parsed.settings.alertOnOrder !== false,
+              alertOnLowStock: parsed.settings.alertOnLowStock !== false
+            }
+          : { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
@@ -484,9 +514,47 @@ window.THOMSPORT_STATE = (function () {
   }
 
   function updateSettings(patch) {
-    if (!state.settings) state.settings = { adminEmail: "", tomEmail: "" };
+    if (!state.settings) state.settings = { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true };
     if (patch.adminEmail !== undefined) state.settings.adminEmail = String(patch.adminEmail || "").trim();
     if (patch.tomEmail !== undefined) state.settings.tomEmail = String(patch.tomEmail || "").trim();
+    if (patch.alertOnOrder !== undefined) state.settings.alertOnOrder = Boolean(patch.alertOnOrder);
+    if (patch.alertOnLowStock !== undefined) state.settings.alertOnLowStock = Boolean(patch.alertOnLowStock);
+    notify();
+  }
+
+  function addSupplier(data) {
+    const sup = {
+      id: "SUP-" + String(Date.now()).slice(-4),
+      name: String(data.name || "").trim() || "Nouveau Fournisseur",
+      city: String(data.city || "").trim() || "Douala",
+      phone: String(data.phone || "").trim(),
+      fabrics: String(data.fabrics || "").trim(),
+      pricePerMeter: Math.max(0, Math.round(Number(data.pricePerMeter) || 0)),
+      leadTime: String(data.leadTime || "").trim() || "24 à 48h",
+      notes: String(data.notes || "").trim()
+    };
+    state.suppliers.unshift(sup);
+    notify();
+    return sup;
+  }
+
+  function updateSupplier(supId, patch) {
+    const sup = (state.suppliers || []).find((s) => s.id === supId);
+    if (!sup) return;
+    if (patch.name !== undefined) sup.name = String(patch.name).trim();
+    if (patch.city !== undefined) sup.city = String(patch.city).trim();
+    if (patch.phone !== undefined) sup.phone = String(patch.phone).trim();
+    if (patch.fabrics !== undefined) sup.fabrics = String(patch.fabrics).trim();
+    if (patch.pricePerMeter !== undefined) sup.pricePerMeter = Math.max(0, Math.round(Number(patch.pricePerMeter) || 0));
+    if (patch.leadTime !== undefined) sup.leadTime = String(patch.leadTime).trim();
+    if (patch.notes !== undefined) sup.notes = String(patch.notes).trim();
+    notify();
+  }
+
+  function deleteSupplier(supId) {
+    const idx = (state.suppliers || []).findIndex((s) => s.id === supId);
+    if (idx === -1) return;
+    state.suppliers.splice(idx, 1);
     notify();
   }
 
@@ -589,6 +657,7 @@ window.THOMSPORT_STATE = (function () {
   }
 
   function sendFreeEmailReceipt(order) {
+    if (state.settings && state.settings.alertOnOrder === false) return Promise.resolve(false);
     const adminEmail = state.settings && state.settings.adminEmail;
     const tomEmail = state.settings && state.settings.tomEmail;
     const target = adminEmail || tomEmail || (order && order.email);
@@ -621,6 +690,53 @@ window.THOMSPORT_STATE = (function () {
     }).then((r) => r.ok).catch(() => false);
   }
 
+  function sendTestAlertEmail() {
+    const adminEmail = state.settings && state.settings.adminEmail;
+    const tomEmail = state.settings && state.settings.tomEmail;
+    const target = adminEmail || tomEmail;
+    if (!target || !target.includes("@")) return Promise.resolve(false);
+    const payload = {
+      _subject: "Test Alertes Thom'Sport COLLECTION — Configuration active",
+      _template: "table",
+      _captcha: "false",
+      Message: "Vos alertes gratuites Thom'Sport COLLECTION sont bien reliées ! Vous recevrez désormais les reçus clients et alertes de stock tissu bas ici.",
+      Date: new Date().toISOString().slice(0, 10),
+      Espace_Admin: window.location.origin + window.location.pathname + "#admin",
+      Atelier_Tom: window.location.origin + window.location.pathname + "#production"
+    };
+    if (tomEmail && tomEmail.includes("@") && tomEmail !== target) payload._cc = tomEmail;
+    return fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    }).then((r) => r.ok).catch(() => false);
+  }
+
+  function sendLowStockAlertEmail() {
+    const adminEmail = state.settings && state.settings.adminEmail;
+    const tomEmail = state.settings && state.settings.tomEmail;
+    const target = adminEmail || tomEmail;
+    if (!target || !target.includes("@")) return Promise.resolve(false);
+    const lowFabs = state.fabrics.filter((f) => f.metersAvailable <= f.minAlertMeters);
+    const summary = lowFabs.length
+      ? lowFabs.map((f) => `${f.name} : ${f.metersAvailable} m restants (seuil ${f.minAlertMeters} m)`).join(" | ")
+      : "Aucun tissu sous le seuil critique.";
+    const payload = {
+      _subject: `Alerte Réassort Tissus Thom'Sport (${lowFabs.length} tissu(s) bas)`,
+      _template: "table",
+      _captcha: "false",
+      Date: new Date().toISOString().slice(0, 10),
+      Tissus_a_reapprovisionner: summary,
+      Lien_Fournisseurs_Admin: window.location.origin + window.location.pathname + "#admin"
+    };
+    if (tomEmail && tomEmail.includes("@") && tomEmail !== target) payload._cc = tomEmail;
+    return fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    }).then((r) => r.ok).catch(() => false);
+  }
+
   return {
     getState,
     subscribe,
@@ -646,7 +762,12 @@ window.THOMSPORT_STATE = (function () {
     decodeReceiptPayload,
     buildReceiptShareUrls,
     sendFreeEmailReceipt,
+    sendTestAlertEmail,
+    sendLowStockAlertEmail,
     updateSettings,
+    addSupplier,
+    updateSupplier,
+    deleteSupplier,
     updateProductPrice,
     getDeliveryEstimate,
     updateProductDelivery,
