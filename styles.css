@@ -1835,3 +1835,69 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
 .review-compose-box { margin-top: 18px; padding: 20px; }
 .club-banner { margin-top: 20px; padding: 22px 26px; }
 
+/* Study & Quote Profile Pills & Volume Discount Cards */
+.profile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+
+.profile-pill:hover { border-color: var(--orange); }
+.profile-pill.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.volume-tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tier-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #071226;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  transition: border-color 0.18s, transform 0.15s;
+}
+
+.tier-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #ff6b00;
+  line-height: 1.1;
+}
+
+.tier-card span {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+.tier-card.active {
+  border-color: #ff6b00;
+  box-shadow: 0 8px 20px rgba(255, 107, 0, 0.25);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  .volume-tiers-grid { grid-template-columns: 1fr; }
+}
+
+

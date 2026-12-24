@@ -1285,6 +1285,17 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
     }
 
+    window.addEventListener("hashchange", () => {
+      const vid = document.getElementById("cinema-video-el");
+      if (!vid) return;
+      if (window.location.hash === "#videos") {
+        vid.muted = isMuted;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+
     draw();
   }
 
@@ -1377,23 +1388,160 @@ window.THOMSPORT_STOREFRONT = (function () {
     draw();
   }
 
-  // 3-SLOT MODEL FILE UPLOADS (#votre-modele)
+  // COMPLETE STUDY & QUOTE FORM + 3-SLOT FILE UPLOADS (#votre-modele — synced live to Admin & Atelier de Tom)
   function initModelUploads() {
+    const root = document.getElementById("client-model-quote-root");
+    if (!root) return;
+
+    const PROFILES = ["Entreprise", "Club Sportif", "Association / École", "Événement", "Particulier"];
+    const st = S.getState();
+    let activeProfile = "Entreprise";
+    const chosenFiles = {};
+    let lastCreatedOrder = null;
+
+    root.innerHTML = `
+      <div class="quote-layout">
+        <form class="quote-form card" id="client-study-quote-form">
+          <div>
+            <span class="space-tag">DÉPOSER VOS FICHIERS POUR ÉTUDE &amp; DEVIS</span>
+            <h2 style="margin:4px 0 0;font-family:var(--font-display);color:var(--navy);">Demande d'étude &amp; devis sur mesure</h2>
+          </div>
+
+          <div class="field">
+            <label>Vous commandez pour :</label>
+            <div class="profile-pills" id="cq-profiles">
+              ${PROFILES.map((pr) => `<button type="button" class="profile-pill ${pr === activeProfile ? "active" : ""}" data-cq-prof="${esc(pr)}">${esc(pr)}</button>`).join("")}
+            </div>
+          </div>
+
+          <div class="volume-tiers-grid" id="cq-tiers">
+            <div class="tier-card active" data-tier="50"><strong>-10 %</strong><span>Dès 50 articles</span></div>
+            <div class="tier-card" data-tier="100"><strong>-20 %</strong><span>Dès 100 articles</span></div>
+            <div class="tier-card" data-tier="1000"><strong>-25 %</strong><span>Dès 1 000 articles</span></div>
+          </div>
+
+          <div class="field">
+            <label>Téléchargez vos fichiers (Modèle, Logo ou Motif de Broderie) :</label>
+            <div class="upload-slots-grid">
+              <label class="upload-slot">
+                <span class="upload-slot-title">+ Photo du Modèle</span>
+                <span class="upload-slot-sub">Tenue / Croquis</span>
+                <span class="upload-slot-file" id="up-name-model">Aucun fichier choisi</span>
+                <input type="file" id="up-file-model" accept="image/*,.pdf" hidden />
+              </label>
+              <label class="upload-slot">
+                <span class="upload-slot-title">+ Votre Logo</span>
+                <span class="upload-slot-sub">Pour flocage / cœur</span>
+                <span class="upload-slot-file" id="up-name-logo">Aucun fichier choisi</span>
+                <input type="file" id="up-file-logo" accept="image/*,.pdf,.svg" hidden />
+              </label>
+              <label class="upload-slot">
+                <span class="upload-slot-title">+ Motif Broderie</span>
+                <span class="upload-slot-sub">Blason / Image / DST</span>
+                <span class="upload-slot-file" id="up-name-emb">Aucun fichier choisi</span>
+                <input type="file" id="up-file-emb" accept="image/*,.pdf,.dst,.pes" hidden />
+              </label>
+            </div>
+            <div id="upload-previews-row" class="upload-previews-row"></div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cq-name">Votre nom / Entreprise / Club</label>
+              <input type="text" id="cq-name" placeholder="Ex : Votre Nom / Entreprise / Club" required />
+            </div>
+            <div class="field">
+              <label for="cq-phone">Téléphone / WhatsApp (Cameroun)</label>
+              <input type="tel" id="cq-phone" placeholder="+237 6XX XX XX XX" required />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cq-product">Article souhaité</label>
+              <select id="cq-product">
+                ${st.products.map((p) => `<option value="${p.id}">${esc(p.name)} (${S.formatFCFA(p.simplePrice)}/u)</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="cq-complexity">Type de modèle</label>
+              <select id="cq-complexity">
+                <option value="simple">Modèle simple (prix de base)</option>
+                <option value="complex">Modèle compliqué (finition technique)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cq-marking">Marquage souhaité</label>
+              <select id="cq-marking">
+                ${D.MARKING_OPTIONS.map((m) => `<option value="${m.id}" ${m.id === "flocage" ? "selected" : ""}>${esc(m.label)}${m.extra ? ` (+${S.formatFCFA(m.extra)}/u)` : ""}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="cq-fabric">Tissu souhaité</label>
+              <select id="cq-fabric">
+                ${st.fabrics.map((f) => `<option value="${f.id}">${esc(f.name)} · ${esc(f.alias)}${f.extra ? ` (+${S.formatFCFA(f.extra)})` : " (Inclus)"}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cq-colors">Couleurs souhaitées</label>
+              <input type="text" id="cq-colors" value="Bleu Nuit &amp; Orange" required />
+            </div>
+            <div class="field">
+              <label for="cq-qty">Quantité (remise auto : -10 % dès 50, -20 % dès 100, -25 % dès 1 000)</label>
+              <input type="number" id="cq-qty" min="1" max="10000" value="50" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cq-notes">Commentaires &amp; précisions (tailles, placement logo, délai)</label>
+            <textarea id="cq-notes" rows="3" placeholder="Indiquez vos tailles, placement du logo, bandes ISO ou délai souhaité..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Valider &amp; Transmettre à l'Atelier Thom'Sport</button>
+            <button type="button" class="btn btn-whatsapp btn-lg" id="send-uploads-wa">Envoyer le devis sur WhatsApp</button>
+          </div>
+          <div id="cq-confirm-box"></div>
+        </form>
+
+        <aside class="quote-summary card" style="background:#071226;color:#ffffff;border:1px solid rgba(255,107,0,0.3);">
+          <span class="space-tag">ESTIMATION AUTOMATIQUE FCFA</span>
+          <h3 style="color:#ffffff;margin:6px 0 12px;">Récapitulatif de votre Devis</h3>
+          <dl class="summary-list" id="cq-breakdown"></dl>
+          <p style="font-size:0.78rem;color:#94a3b8;margin:12px 0 0;">
+            Votre demande est transmise instantanément à l'<strong>Administrateur</strong> et à l'<strong>Atelier de Tom</strong> avec un numéro de suivi et un bon Proforma PDF imprimable.
+          </p>
+        </aside>
+      </div>
+    `;
+
+    // Profile buttons
+    root.querySelectorAll("[data-cq-prof]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeProfile = btn.getAttribute("data-cq-prof");
+        root.querySelectorAll("[data-cq-prof]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // 3 Upload slots
     const slots = [
-      { inputId: "up-file-model", nameId: "up-name-model", label: "Photo Modèle" },
-      { inputId: "up-file-logo", nameId: "up-name-logo", label: "Logo" },
+      { inputId: "up-file-model", nameId: "up-name-model", label: "Photo du Modèle" },
+      { inputId: "up-file-logo", nameId: "up-name-logo", label: "Votre Logo" },
       { inputId: "up-file-emb", nameId: "up-name-emb", label: "Motif Broderie" }
     ];
     const previews = document.getElementById("upload-previews-row");
-    const waBtn = document.getElementById("send-uploads-wa");
-    const chosenFiles = {};
 
     function renderPreviews() {
       if (!previews) return;
-      const entries = Object.values(chosenFiles);
-      previews.innerHTML = entries.map((entry) => `
+      previews.innerHTML = Object.values(chosenFiles).map((entry) => `
         <div class="upload-thumb-chip">
-          ${entry.thumb ? `<img src="${entry.thumb}" alt="${esc(entry.name)}" />` : `<span>&#128196;</span>`}
+          ${entry.thumb ? `<img src="${entry.thumb}" alt="${esc(entry.name)}" />` : `<span>&#128206;</span>`}
           <span><strong>${esc(entry.label)} :</strong> ${esc(entry.name)}</span>
         </div>
       `).join("");
@@ -1414,17 +1562,104 @@ window.THOMSPORT_STOREFRONT = (function () {
           thumb: isImg ? URL.createObjectURL(file) : null
         };
         renderPreviews();
-        S.showToast(`${slot.label} prêt : ${file.name}`);
+        S.showToast(`${slot.label} ajouté : ${file.name}`);
       });
     });
 
+    function computeQuote() {
+      const p = S.getProductById(document.getElementById("cq-product").value) || S.getState().products[0];
+      const complexity = document.getElementById("cq-complexity").value;
+      const fabricId = document.getElementById("cq-fabric").value;
+      const markingId = document.getElementById("cq-marking").value;
+      const qty = Math.max(1, Number(document.getElementById("cq-qty").value) || 1);
+      const fab = S.getFabricById(fabricId);
+      const mark = S.getMarkingById(markingId);
+      const unit = S.computeUnitPrice(p, { complexity, fabricId, markingId });
+      const subtotal = unit * qty;
+      const discRate = S.getBulkDiscount(qty);
+      const discount = Math.round(subtotal * discRate);
+      const total = subtotal - discount;
+
+      // Highlight matching tier card
+      root.querySelectorAll("[data-tier]").forEach((tc) => {
+        const t = Number(tc.getAttribute("data-tier"));
+        const isMatch = (t === 1000 && qty >= 1000) || (t === 100 && qty >= 100 && qty < 1000) || (t === 50 && qty >= 50 && qty < 100);
+        tc.classList.toggle("active", isMatch);
+      });
+
+      const bd = document.getElementById("cq-breakdown");
+      if (bd) {
+        bd.innerHTML = `
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Profil</dt><dd style="color:#fff;">${esc(activeProfile)}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Article</dt><dd style="color:#fff;">${esc(p.name)}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Modèle</dt><dd style="color:#fff;">${complexity === "complex" ? `Compliqué (+${S.formatFCFA(p.complexExtra)})` : "Simple (base)"}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Tissu</dt><dd style="color:#fff;">${esc(fab.name)}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Marquage</dt><dd style="color:#fff;">${esc(mark.label)}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Prix unitaire</dt><dd style="color:#fff;">${S.formatFCFA(unit)}</dd></div>
+          <div class="summary-row" style="color:#cbd5e1;"><dt>Quantité</dt><dd style="color:#fff;">${qty} articles</dd></div>
+          ${discRate > 0 ? `<div class="summary-row" style="color:#ff9c54;font-weight:700;"><dt>Remise gros (-${Math.round(discRate * 100)} %)</dt><dd>-${S.formatFCFA(discount)}</dd></div>` : ""}
+          <div class="summary-row summary-total" style="border-top:1px solid rgba(255,255,255,0.18);padding-top:10px;color:#fff;"><dt>Total Estimé</dt><dd style="color:#ff9c54;">${S.formatFCFA(total)}</dd></div>
+        `;
+      }
+      return { p, complexity, fab, mark, qty, unit, discRate, discount, total };
+    }
+
+    computeQuote();
+    ["cq-product", "cq-complexity", "cq-fabric", "cq-marking", "cq-qty"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("change", computeQuote); el.addEventListener("input", computeQuote); }
+    });
+    root.querySelectorAll("[data-cq-prof]").forEach((b) => b.addEventListener("click", computeQuote));
+
+    document.getElementById("client-study-quote-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = computeQuote();
+      const filesTxt = Object.values(chosenFiles).map((f) => `${f.label}: ${f.name}`).join(" | ");
+      const notesRaw = document.getElementById("cq-notes").value.trim();
+      const order = S.createOrder({
+        customer: document.getElementById("cq-name").value.trim(),
+        phone: document.getElementById("cq-phone").value.trim(),
+        profile: activeProfile,
+        productId: q.p.id,
+        productName: q.p.name,
+        complexity: q.complexity,
+        fabricId: q.fab.id,
+        fabricName: q.fab.name,
+        marking: q.mark.id,
+        qty: q.qty,
+        color: document.getElementById("cq-colors").value.trim(),
+        sizeNotes: notesRaw || `${q.qty} pcs (${activeProfile})`,
+        total: q.total,
+        notes: [notesRaw, filesTxt ? `Fichiers joints : ${filesTxt}` : ""].filter(Boolean).join(" — ")
+      });
+      lastCreatedOrder = order;
+      const box = document.getElementById("cq-confirm-box");
+      if (box) {
+        box.innerHTML = `
+          <div style="margin-top:12px;padding:14px;border-radius:10px;background:var(--green-soft);border:1px solid rgba(21,128,61,0.25);color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--green);">&#10003; Demande ${esc(order.id)} transmise à l'Admin &amp; à l'Atelier de Tom !</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Total estimé : ${S.formatFCFA(order.total)} · Suivez cette référence dans <strong>Compte Pro</strong>.</div>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" id="cq-print-proforma">Imprimer Proforma PDF</button>
+          </div>
+        `;
+        const pBtn = document.getElementById("cq-print-proforma");
+        if (pBtn) pBtn.addEventListener("click", () => printOrderProforma(lastCreatedOrder));
+      }
+      S.showToast(`Devis ${order.id} transmis à l'Atelier Thom'Sport !`);
+    });
+
+    const waBtn = document.getElementById("send-uploads-wa");
     if (waBtn) {
       waBtn.addEventListener("click", () => {
-        const entries = Object.values(chosenFiles);
-        const listTxt = entries.length
-          ? entries.map((e) => `- ${e.label} : ${e.name}`).join("\n")
-          : "- Je vous envoie la photo de mon modèle et mon logo juste ici.";
-        const msg = `Bonjour Thom'Sport COLLECTION ! Voici les fichiers pour mon modèle personnalisé :\n${listTxt}`;
+        const q = computeQuote();
+        const client = document.getElementById("cq-name").value.trim() || "Client";
+        const phone = document.getElementById("cq-phone").value.trim() || "";
+        const colors = document.getElementById("cq-colors").value.trim() || "Bleu Nuit & Orange";
+        const notes = document.getElementById("cq-notes").value.trim();
+        const filesList = Object.values(chosenFiles).map((e) => `- ${e.label} : ${e.name}`).join("\n");
+        const msg = `Bonjour Thom'Sport COLLECTION !\nDemande d'Étude & Devis (${activeProfile}) :\n- Client : ${client}${phone ? " (" + phone + ")" : ""}\n- Article : ${q.qty}x ${q.p.name} (${q.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"})\n- Tissu : ${q.fab.name}\n- Marquage : ${q.mark.label}\n- Couleurs : ${colors}\n- Estimation : ${S.formatFCFA(q.total)}${q.discRate > 0 ? ` (remise -${Math.round(q.discRate * 100)} % incluse)` : ""}${filesList ? "\nFichiers :\n" + filesList : ""}${notes ? "\nNotes : " + notes : ""}`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
     }
