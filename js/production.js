@@ -90,6 +90,7 @@ window.THOMSPORT_PRODUCTION = (function () {
         <div class="tabs-bar">
           <button type="button" class="tab-btn ${activeTab === "board" ? "active" : ""}" data-ptab="board">File de Production (${activeOrders.length})</button>
           <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-ptab="employees">Employés &amp; Paie (${st.employees.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "receipts" ? "active" : ""}" data-ptab="receipts">Reçus Clients (${st.orders.length})</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-ptab="devis">Devis Atelier (Simple / Compliqué)</button>
           <button type="button" class="tab-btn ${activeTab === "fabrics" ? "active" : ""}" data-ptab="fabrics">Inventaire 11 Tissus</button>
           <button type="button" class="tab-btn ${activeTab === "finance" ? "active" : ""}" data-ptab="finance">Archives &amp; Bilan Financier (${archivedOrders.length})</button>
@@ -115,6 +116,8 @@ window.THOMSPORT_PRODUCTION = (function () {
     const body = document.getElementById("prod-tab-body");
     if (activeTab === "employees") {
       mountEmployeesManager(body);
+    } else if (activeTab === "receipts") {
+      mountReceiptsList(body);
     } else if (activeTab === "devis") {
       window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "tom", "Devis Atelier Thomas");
     } else if (activeTab === "finance") {
@@ -864,6 +867,76 @@ window.THOMSPORT_PRODUCTION = (function () {
       b.addEventListener("click", () => {
         S.toggleOrderArchive(b.getAttribute("data-fin-toggle-arch"));
         S.showToast("Statut d'archive mis à jour !");
+      });
+    });
+  }
+
+  function mountReceiptsList(el) {
+    const orders = S.getState().orders || [];
+    el.innerHTML = `
+      <div class="card table-card">
+        <div class="table-toolbar" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="color:var(--navy);">Reçus Officiels des Clients (${orders.length})</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Cliquez sur <strong>Voir Reçu</strong> ou <strong>PDF</strong> pour afficher, imprimer ou partager le reçu officiel d'une commande.</div>
+          </div>
+          <input type="search" id="tom-receipt-search" class="inline-input" style="width:230px;font-weight:500;" placeholder="Rechercher nom, tél, réf..." />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>N° Reçu &amp; Date</th>
+                <th>Client</th>
+                <th>Commande</th>
+                <th>Paiement</th>
+                <th>Montant</th>
+                <th>Reçu Officiel</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${orders.length ? orders.map((o) => `
+                <tr data-tom-rcpt-row="${esc((o.id + " " + o.customer + " " + (o.phone || "") + " " + o.productName).toLowerCase())}">
+                  <td><strong>${esc(o.id)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.date)} ${esc(o.receiptTime || "")}</div></td>
+                  <td><strong>${esc(o.customer)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.phone || "—")}</div></td>
+                  <td><strong>${o.qty}x ${esc(o.productName)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.fabricName || "")}</div></td>
+                  <td><span class="stock-pill stock-ok">${esc(o.paymentMethod || "MTN MoMo / OM")}</span></td>
+                  <td><strong style="color:var(--orange-hover);">${S.formatFCFA(o.total)}</strong></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" data-tom-view-rcpt="${o.id}">Voir Reçu</button>
+                      <button type="button" class="btn btn-navy btn-sm" data-tom-pdf-rcpt="${o.id}">PDF</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Aucun reçu enregistré pour le moment.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    const searchInp = document.getElementById("tom-receipt-search");
+    if (searchInp) {
+      searchInp.addEventListener("input", () => {
+        const q = searchInp.value.trim().toLowerCase();
+        el.querySelectorAll("[data-tom-rcpt-row]").forEach((tr) => {
+          tr.hidden = q && !tr.getAttribute("data-tom-rcpt-row").includes(q);
+        });
+      });
+    }
+
+    el.querySelectorAll("[data-tom-view-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-tom-view-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.openOfficialReceiptModal(ord);
+      });
+    });
+
+    el.querySelectorAll("[data-tom-pdf-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-tom-pdf-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.printOrderProforma(ord);
       });
     });
   }
