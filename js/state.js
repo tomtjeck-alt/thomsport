@@ -13,6 +13,7 @@ window.THOMSPORT_STATE = (function () {
       orders: clone(D.INITIAL_ORDERS),
       employees: clone(D.INITIAL_EMPLOYEES || []),
       expenses: [],
+      settings: { adminEmail: "", tomEmail: "" },
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -32,6 +33,9 @@ window.THOMSPORT_STATE = (function () {
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+        settings: parsed.settings && typeof parsed.settings === "object"
+          ? { adminEmail: String(parsed.settings.adminEmail || ""), tomEmail: String(parsed.settings.tomEmail || "") }
+          : { adminEmail: "", tomEmail: "" },
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
@@ -183,9 +187,12 @@ window.THOMSPORT_STATE = (function () {
 
   function createOrder(orderData) {
     const nextNum = 104 + state.orders.length + 1;
+    const now = new Date();
     const order = {
       id: "CMD-2026-" + nextNum,
-      date: new Date().toISOString().slice(0, 10),
+      date: now.toISOString().slice(0, 10),
+      receiptTime: now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+      paymentMethod: "MTN MoMo / Orange Money",
       status: "Reçue",
       ...orderData
     };
@@ -476,6 +483,144 @@ window.THOMSPORT_STATE = (function () {
     notify();
   }
 
+  function updateSettings(patch) {
+    if (!state.settings) state.settings = { adminEmail: "", tomEmail: "" };
+    if (patch.adminEmail !== undefined) state.settings.adminEmail = String(patch.adminEmail || "").trim();
+    if (patch.tomEmail !== undefined) state.settings.tomEmail = String(patch.tomEmail || "").trim();
+    notify();
+  }
+
+  function importOrderIfMissing(raw) {
+    if (!raw || typeof raw !== "object" || !raw.id) return null;
+    const existing = state.orders.find((o) => o.id === raw.id);
+    if (existing) return existing;
+    const clean = {
+      id: String(raw.id).slice(0, 32),
+      date: String(raw.date || new Date().toISOString().slice(0, 10)).slice(0, 20),
+      receiptTime: String(raw.receiptTime || "").slice(0, 16),
+      status: D.ORDER_STATUSES.includes(raw.status) ? raw.status : "Reçue",
+      customer: String(raw.customer || "Client Thom'Sport").slice(0, 120),
+      phone: String(raw.phone || "").slice(0, 40),
+      email: String(raw.email || "").slice(0, 120),
+      profile: String(raw.profile || "Boutique").slice(0, 60),
+      productId: String(raw.productId || ""),
+      productName: String(raw.productName || "Article Thom'Sport").slice(0, 140),
+      complexity: raw.complexity === "complex" ? "complex" : "simple",
+      fabricName: String(raw.fabricName || "Standard").slice(0, 80),
+      qty: Math.max(1, Math.min(100000, Math.round(Number(raw.qty) || 1))),
+      color: String(raw.color || "").slice(0, 60),
+      sizeNotes: String(raw.sizeNotes || "").slice(0, 240),
+      paymentMethod: String(raw.paymentMethod || "MTN MoMo / Orange Money").slice(0, 60),
+      deliveryLabel: String(raw.deliveryLabel || "").slice(0, 60),
+      total: Math.max(0, Math.round(Number(raw.total) || 0)),
+      notes: String(raw.notes || "").slice(0, 320),
+      archived: false
+    };
+    state.orders.unshift(clean);
+    notify();
+    return clean;
+  }
+
+  function encodeReceiptPayload(order) {
+    try {
+      const compact = {
+        i: order.id,
+        d: order.date,
+        h: order.receiptTime || "",
+        c: order.customer,
+        p: order.phone || "",
+        e: order.email || "",
+        n: order.productName,
+        q: order.qty,
+        t: order.total,
+        f: order.fabricName || "",
+        x: order.complexity === "complex" ? 1 : 0,
+        m: order.paymentMethod || "",
+        l: order.deliveryLabel || "",
+        s: order.sizeNotes || "",
+        o: order.notes || ""
+      };
+      const utf8 = unescape(encodeURIComponent(JSON.stringify(compact)));
+      return btoa(utf8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function decodeReceiptPayload(token) {
+    try {
+      if (!token || token.length > 2500) return null;
+      let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const k = JSON.parse(jsonStr);
+      if (!k || !k.i) return null;
+      return {
+        id: k.i,
+        date: k.d,
+        receiptTime: k.h || "",
+        customer: k.c,
+        phone: k.p || "",
+        email: k.e || "",
+        productName: k.n,
+        qty: k.q || 1,
+        total: k.t || 0,
+        fabricName: k.f || "",
+        complexity: k.x === 1 ? "complex" : "simple",
+        paymentMethod: k.m || "MTN MoMo / Orange Money",
+        deliveryLabel: k.l || "",
+        sizeNotes: k.s || "",
+        notes: k.o || ""
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function buildReceiptShareUrls(order) {
+    const base = window.location.origin + window.location.pathname;
+    const token = encodeReceiptPayload(order);
+    if (!token) return { clientUrl: base + "#compte", tomSyncUrl: base + "#production", adminSyncUrl: base + "#admin" };
+    return {
+      clientUrl: `${base}?recu=${token}#compte`,
+      tomSyncUrl: `${base}?import=${token}#production`,
+      adminSyncUrl: `${base}?import=${token}#admin`
+    };
+  }
+
+  function sendFreeEmailReceipt(order) {
+    const adminEmail = state.settings && state.settings.adminEmail;
+    const tomEmail = state.settings && state.settings.tomEmail;
+    const target = adminEmail || tomEmail || (order && order.email);
+    if (!target || !target.includes("@")) return Promise.resolve(false);
+    const urls = buildReceiptShareUrls(order);
+    const ccList = [tomEmail, order.email].filter((m) => m && m.includes("@") && m !== target);
+    const payload = {
+      _subject: `Reçu Officiel Thom'Sport ${order.id} — ${order.customer} (${formatFCFA(order.total)})`,
+      _template: "table",
+      _captcha: "false",
+      Reference: order.id,
+      Date: `${order.date} ${order.receiptTime || ""}`.trim(),
+      Client: order.customer,
+      Telephone: order.phone || "—",
+      Article: `${order.qty}x ${order.productName}`,
+      Modele: order.complexity === "complex" ? "Modèle compliqué" : "Modèle simple",
+      Tissu: order.fabricName || "Standard",
+      Paiement: order.paymentMethod || "MTN MoMo / Orange Money",
+      Delai: order.deliveryLabel || "Selon atelier",
+      Total: formatFCFA(order.total),
+      Lien_Atelier_Tom: urls.tomSyncUrl,
+      Lien_Admin_Letricia: urls.adminSyncUrl,
+      Lien_Recu_Client: urls.clientUrl
+    };
+    if (ccList.length) payload._cc = ccList.join(",");
+    return fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    }).then((r) => r.ok).catch(() => false);
+  }
+
   return {
     getState,
     subscribe,
@@ -496,6 +641,12 @@ window.THOMSPORT_STATE = (function () {
     createOrder,
     updateOrderStatus,
     toggleOrderArchive,
+    importOrderIfMissing,
+    encodeReceiptPayload,
+    decodeReceiptPayload,
+    buildReceiptShareUrls,
+    sendFreeEmailReceipt,
+    updateSettings,
     updateProductPrice,
     getDeliveryEstimate,
     updateProductDelivery,

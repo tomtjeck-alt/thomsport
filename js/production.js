@@ -17,7 +17,7 @@ window.THOMSPORT_PRODUCTION = (function () {
     container.innerHTML = `
       <div class="container">
         <div class="card lock-card">
-          <div class="admin-kicker" style="color:var(--orange);">Rayon Thomas (Atelier) &middot; Accès privé</div>
+          <div class="admin-kicker" style="color:var(--orange);">Rayon Thomas (Atelier) &middot; Accès privé sécurisé</div>
           <h2>Tableau de Tom (Atelier)</h2>
           <p>Suivi des commandes en couture, gestion des employés, devis atelier, stock des tissus et bilan financier.</p>
           <form class="lock-form" id="prod-lock-form">
@@ -32,15 +32,33 @@ window.THOMSPORT_PRODUCTION = (function () {
 
     document.getElementById("prod-lock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const errEl = document.getElementById("prod-lock-error");
+      const now = Date.now();
+      const lockUntil = Number(localStorage.getItem("thomsport_prod_lock_until") || 0);
+      if (lockUntil > now) {
+        const secs = Math.ceil((lockUntil - now) / 1000);
+        errEl.textContent = `Accès bloqué par sécurité après trop d'essais. Réessayez dans ${secs} secondes.`;
+        return;
+      }
       const input = document.getElementById("prod-code-input").value;
       const ok = await S.verifyAccessCode("production", input);
       if (ok) {
+        localStorage.removeItem("thomsport_prod_fails");
+        localStorage.removeItem("thomsport_prod_lock_until");
         unlocked = true;
         sessionStorage.setItem("thomsport_prod_ok", "1");
         render();
         S.showToast("Rayon Thomas ouvert");
       } else {
-        document.getElementById("prod-lock-error").textContent = "Code atelier incorrect.";
+        const fails = Number(localStorage.getItem("thomsport_prod_fails") || 0) + 1;
+        if (fails >= 5) {
+          localStorage.setItem("thomsport_prod_lock_until", String(now + 60000));
+          localStorage.setItem("thomsport_prod_fails", "0");
+          errEl.textContent = "5 tentatives incorrectes : accès bloqué pendant 60 secondes par sécurité.";
+        } else {
+          localStorage.setItem("thomsport_prod_fails", String(fails));
+          errEl.textContent = `Code atelier incorrect (${5 - fails} essai(s) restant(s)).`;
+        }
       }
     });
   }
@@ -130,6 +148,7 @@ window.THOMSPORT_PRODUCTION = (function () {
                       ${o.notes ? `<div style="background:var(--surface-alt);padding:6px 8px;border-radius:6px;font-size:0.76rem;">${esc(o.notes)}</div>` : ""}
                       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                         ${nextStatus ? `<button type="button" class="btn btn-navy btn-sm" style="flex:1;" data-next-order="${o.id}" data-next-st="${nextStatus}">Passer à : ${nextStatus} &rarr;</button>` : `<span class="status-badge" style="text-align:center;flex:1;">Terminée / Livrée</span>`}
+                        <button type="button" class="btn btn-outline btn-sm" data-open-rcpt="${o.id}" title="Voir le Reçu Officiel">Reçu</button>
                         ${canArchive ? `<button type="button" class="btn btn-outline btn-sm" data-archive-order="${o.id}" title="Ranger dans les archives">Archiver</button>` : ""}
                       </div>
                     </article>
@@ -145,6 +164,13 @@ window.THOMSPORT_PRODUCTION = (function () {
         btn.addEventListener("click", () => {
           S.updateOrderStatus(btn.getAttribute("data-next-order"), btn.getAttribute("data-next-st"));
           S.showToast("Étape atelier mise à jour !");
+        });
+      });
+
+      body.querySelectorAll("[data-open-rcpt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ord = S.getState().orders.find((x) => x.id === btn.getAttribute("data-open-rcpt"));
+          if (ord) window.THOMSPORT_STOREFRONT.openOfficialReceiptModal(ord);
         });
       });
 
@@ -761,9 +787,12 @@ window.THOMSPORT_PRODUCTION = (function () {
                   <td><strong>${S.formatFCFA(o.total)}</strong></td>
                   <td><span class="stock-pill ${o.archived || o.status === "Livrée" ? "stock-ok" : "stock-low"}">${o.archived ? "Archivée (Livrée)" : esc(o.status)}</span></td>
                   <td>
-                    <button type="button" class="btn btn-sm ${o.archived ? "btn-outline" : "btn-navy"}" data-fin-toggle-arch="${o.id}">
-                      ${o.archived ? "Restaurer" : "Archiver"}
-                    </button>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm btn-outline" data-fin-rcpt="${o.id}">Reçu</button>
+                      <button type="button" class="btn btn-sm ${o.archived ? "btn-outline" : "btn-navy"}" data-fin-toggle-arch="${o.id}">
+                        ${o.archived ? "Restaurer" : "Archiver"}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Aucune commande dans ce filtre.</td></tr>`}
@@ -821,6 +850,13 @@ window.THOMSPORT_PRODUCTION = (function () {
           S.deleteExpense(b.getAttribute("data-del-exp"));
           S.showToast("Dépense supprimée");
         }
+      });
+    });
+
+    el.querySelectorAll("[data-fin-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-fin-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.openOfficialReceiptModal(ord);
       });
     });
 

@@ -49,6 +49,7 @@
     const prodModal = document.getElementById("product-modal");
     const searchModal = document.getElementById("search-modal");
     const fabricZoom = document.getElementById("fabric-zoom-modal");
+    const receiptModal = document.getElementById("receipt-modal");
     const mobileNav = document.getElementById("mobile-nav");
 
     document.getElementById("open-cart-btn").addEventListener("click", () => { cartDrawer.hidden = false; });
@@ -58,6 +59,9 @@
     document.getElementById("close-product-modal").addEventListener("click", () => { prodModal.hidden = true; });
     document.getElementById("close-search-modal").addEventListener("click", () => { searchModal.hidden = true; });
     document.getElementById("close-fabric-zoom").addEventListener("click", () => { fabricZoom.hidden = true; });
+    if (document.getElementById("close-receipt-modal") && receiptModal) {
+      document.getElementById("close-receipt-modal").addEventListener("click", () => { receiptModal.hidden = true; });
+    }
 
     document.getElementById("mobile-menu-btn").addEventListener("click", () => {
       mobileNav.hidden = !mobileNav.hidden;
@@ -72,7 +76,7 @@
       });
     }
 
-    [cartDrawer, wishDrawer, prodModal, searchModal, fabricZoom].forEach((backdrop) => {
+    [cartDrawer, wishDrawer, prodModal, searchModal, fabricZoom, receiptModal].filter(Boolean).forEach((backdrop) => {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) backdrop.hidden = true;
       });
@@ -85,8 +89,31 @@
         prodModal.hidden = true;
         searchModal.hidden = true;
         fabricZoom.hidden = true;
+        if (receiptModal) receiptModal.hidden = true;
       }
     });
+  }
+
+  function handleIncomingReceiptLink() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const importToken = params.get("import");
+      const recuToken = params.get("recu");
+      const token = importToken || recuToken;
+      if (!token) return;
+      const decoded = S.decodeReceiptPayload(token);
+      if (!decoded) return;
+      const saved = S.importOrderIfMissing(decoded);
+      if (saved) {
+        if (importToken) {
+          S.showToast(`Reçu ${saved.id} (${saved.customer}) enregistré automatiquement !`);
+        }
+        Storefront.openOfficialReceiptModal(saved);
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+      }
+    } catch (_) {}
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -96,5 +123,6 @@
     bindGlobalModals();
     window.addEventListener("hashchange", handleRoute);
     handleRoute();
+    handleIncomingReceiptLink();
   });
 })();

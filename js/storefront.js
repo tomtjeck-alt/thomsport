@@ -586,23 +586,35 @@ window.THOMSPORT_STOREFRONT = (function () {
         }, { min: 2, max: 3, label: "2 à 3 jours ouvrés" });
 
         footEl.innerHTML = `
-          <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input type="text" id="promo-input" value="${esc(st.promoCode)}" placeholder="Code promo (THOM15)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;" />
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input type="text" id="promo-input" value="${esc(st.promoCode)}" placeholder="Code promo (THOM15)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.84rem;" />
             <button type="button" class="btn btn-outline btn-sm" id="apply-promo-btn">Appliquer</button>
           </div>
-          <div style="margin-bottom:10px;">
-            <label class="btn btn-outline btn-sm" style="width:100%;justify-content:center;cursor:pointer;border-style:dashed;">
+          <div style="margin-bottom:8px;">
+            <label class="btn btn-outline btn-sm" style="width:100%;justify-content:center;cursor:pointer;border-style:dashed;font-size:0.78rem;">
               <span id="cart-attach-label">+ Joindre une pièce jointe (logo, photo modèle, PDF)</span>
               <input type="file" id="cart-attach-file" accept="image/*,.pdf,.dst,.pes" hidden />
             </label>
           </div>
-          <div class="summary-row" style="font-size:0.84rem;color:var(--orange-hover);margin-bottom:4px;"><dt>Délai estimé</dt><dd><strong>${esc(cartDelivery.label)}</strong></dd></div>
-          <div class="summary-row" style="font-size:0.88rem;margin-bottom:4px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
-          ${promoRate > 0 ? `<div class="summary-row" style="font-size:0.88rem;color:var(--green);margin-bottom:4px;"><dt>Promo ${esc(st.promoCode)} (-15%)</dt><dd>-${S.formatFCFA(promoAmount)}</dd></div>` : ""}
-          <div class="summary-row summary-total" style="margin-bottom:12px;"><dt>Total à payer</dt><dd>${S.formatFCFA(finalTotal)}</dd></div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <button type="button" class="btn btn-primary" id="checkout-order-btn">Valider la commande (MTN MoMo / OM)</button>
-            <button type="button" class="btn btn-whatsapp" id="checkout-wa-btn">Commander via WhatsApp</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <input type="text" id="cart-client-name" placeholder="Votre nom / Entreprise *" style="padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
+            <input type="tel" id="cart-client-phone" placeholder="Téléphone / WhatsApp *" style="padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <input type="email" id="cart-client-email" placeholder="E-mail (reçu gratuit, facultatif)" style="padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
+            <select id="cart-pay-method" style="padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;background:#fff;">
+              <option value="MTN Mobile Money">MTN MoMo</option>
+              <option value="Orange Money">Orange Money</option>
+              <option value="À la livraison / Atelier">À la livraison</option>
+            </select>
+          </div>
+          <div class="summary-row" style="font-size:0.82rem;color:var(--orange-hover);margin-bottom:3px;"><dt>Délai estimé</dt><dd><strong>${esc(cartDelivery.label)}</strong></dd></div>
+          <div class="summary-row" style="font-size:0.86rem;margin-bottom:3px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
+          ${promoRate > 0 ? `<div class="summary-row" style="font-size:0.86rem;color:var(--green);margin-bottom:3px;"><dt>Promo ${esc(st.promoCode)} (-15%)</dt><dd>-${S.formatFCFA(promoAmount)}</dd></div>` : ""}
+          <div class="summary-row summary-total" style="margin-bottom:10px;"><dt>Total à payer</dt><dd>${S.formatFCFA(finalTotal)}</dd></div>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button type="button" class="btn btn-primary" id="checkout-order-btn">Valider &amp; Afficher mon Reçu Officiel</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="checkout-wa-btn">Envoyer directement par WhatsApp</button>
           </div>
         `;
 
@@ -632,12 +644,19 @@ window.THOMSPORT_STOREFRONT = (function () {
           S.showToast(D.PROMO_CODES[val] ? `Code ${val} appliqué (-15%) !` : "Code non reconnu (essayez THOM15)");
         });
 
-        document.getElementById("checkout-order-btn").addEventListener("click", () => {
-          const summaryTxt = st.cart.map((i) => `${i.qty}x ${i.name} (${i.size}, ${i.complexity})`).join(" ; ");
+        function buildCartOrder() {
+          const cName = (document.getElementById("cart-client-name").value || "").trim() || "Client Boutique Thom'Sport";
+          const cPhone = (document.getElementById("cart-client-phone").value || "").trim() || "À confirmer WhatsApp / MoMo";
+          const cEmail = (document.getElementById("cart-client-email").value || "").trim();
+          const cPay = document.getElementById("cart-pay-method").value || "MTN Mobile Money";
+          const summaryTxt = st.cart.map((i) => `${i.qty}x ${i.name} (${i.size}, ${i.complexity === "complex" ? "compliqué" : "simple"})`).join(" ; ");
           const first = st.cart[0];
-          const order = S.createOrder({
-            customer: "Client Boutique en ligne",
-            phone: "À confirmer WhatsApp / MoMo",
+          return S.createOrder({
+            customer: cName,
+            phone: cPhone,
+            email: cEmail,
+            paymentMethod: cPay,
+            deliveryLabel: cartDelivery.label,
             profile: "Boutique",
             productId: first.productId,
             productName: st.cart.length > 1 ? `${first.name} (+${st.cart.length - 1} autres)` : first.name,
@@ -651,19 +670,38 @@ window.THOMSPORT_STOREFRONT = (function () {
             total: finalTotal,
             notes: cartAttachmentName
               ? `Commande boutique · Pièce jointe : ${cartAttachmentName}`
-              : "Commande passée depuis le panier boutique."
+              : "Commande passée depuis la boutique Thom'Sport."
           });
+        }
+
+        document.getElementById("checkout-order-btn").addEventListener("click", () => {
+          const nameInp = document.getElementById("cart-client-name");
+          const phoneInp = document.getElementById("cart-client-phone");
+          if (!nameInp.value.trim() || !phoneInp.value.trim()) {
+            S.showToast("Indiquez votre nom et votre numéro pour éditer votre Reçu Officiel.");
+            if (!nameInp.value.trim()) nameInp.focus(); else phoneInp.focus();
+            return;
+          }
+          const order = buildCartOrder();
+          S.sendFreeEmailReceipt(order);
           S.clearCart();
           document.getElementById("cart-drawer").hidden = true;
-          S.showToast(`Commande ${order.id} enregistrée !`);
+          openOfficialReceiptModal(order);
+          S.showToast(`Reçu Officiel ${order.id} prêt !`);
         });
 
         document.getElementById("checkout-wa-btn").addEventListener("click", () => {
           const lines = st.cart.map((i) =>
             `- ${i.qty}x ${i.name} | ${i.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | ${i.fabricName} | Taille ${i.size} = ${S.formatFCFA(i.unitPrice * i.qty)}`
           ).join("\n");
+          const order = buildCartOrder();
+          const urls = S.buildReceiptShareUrls(order);
           const attLine = cartAttachmentName ? `\nPièce jointe : ${cartAttachmentName}` : "";
-          const msg = `Bonjour Thom'Sport COLLECTION ! Voici ma commande :\n${lines}${attLine}\nTotal : ${S.formatFCFA(finalTotal)}`;
+          const msg = `Bonjour Thom'Sport COLLECTION !\nReçu Officiel : ${order.id}\nClient : ${order.customer} (${order.phone})\nPaiement : ${order.paymentMethod}\n${lines}${attLine}\nTotal : ${S.formatFCFA(finalTotal)}\nDélai estimé : ${cartDelivery.label}\n\nLien Atelier Tom (1 clic) : ${urls.tomSyncUrl}`;
+          S.sendFreeEmailReceipt(order);
+          S.clearCart();
+          document.getElementById("cart-drawer").hidden = true;
+          openOfficialReceiptModal(order);
           window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
         });
       }
@@ -1669,25 +1707,34 @@ window.THOMSPORT_STOREFRONT = (function () {
         qty: q.qty,
         color: document.getElementById("cq-colors").value.trim(),
         sizeNotes: notesRaw || `${q.qty} pcs (${activeProfile})`,
+        deliveryLabel: q.delEst.label,
+        paymentMethod: "Devis / MTN MoMo ou Orange Money",
         total: q.total,
         notes: [notesRaw, filesTxt ? `Fichiers joints : ${filesTxt}` : ""].filter(Boolean).join(" — ")
       });
       lastCreatedOrder = order;
+      S.sendFreeEmailReceipt(order);
       const box = document.getElementById("cq-confirm-box");
       if (box) {
         box.innerHTML = `
           <div style="margin-top:12px;padding:14px;border-radius:10px;background:var(--green-soft);border:1px solid rgba(21,128,61,0.25);color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
-              <strong style="color:var(--green);">&#10003; Demande ${esc(order.id)} transmise à l'Admin &amp; à l'Atelier de Tom !</strong>
-              <div style="font-size:0.82rem;color:var(--text-muted);">Total estimé : ${S.formatFCFA(order.total)} · Suivez cette référence dans <strong>Compte Pro</strong>.</div>
+              <strong style="color:var(--green);">&#10003; Reçu &amp; Devis ${esc(order.id)} enregistrés !</strong>
+              <div style="font-size:0.82rem;color:var(--text-muted);">Total estimé : ${S.formatFCFA(order.total)} · Délai : ${esc(q.delEst.label)}</div>
             </div>
-            <button type="button" class="btn btn-navy btn-sm" id="cq-print-proforma">Imprimer Proforma PDF</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="cq-open-receipt">Voir le Reçu Officiel</button>
+              <button type="button" class="btn btn-navy btn-sm" id="cq-print-proforma">Imprimer PDF</button>
+            </div>
           </div>
         `;
+        const rBtn = document.getElementById("cq-open-receipt");
+        if (rBtn) rBtn.addEventListener("click", () => openOfficialReceiptModal(lastCreatedOrder));
         const pBtn = document.getElementById("cq-print-proforma");
         if (pBtn) pBtn.addEventListener("click", () => printOrderProforma(lastCreatedOrder));
       }
-      S.showToast(`Devis ${order.id} transmis à l'Atelier Thom'Sport !`);
+      openOfficialReceiptModal(order);
+      S.showToast(`Reçu & Devis ${order.id} prêts !`);
     });
 
     const waBtn = document.getElementById("send-uploads-wa");
@@ -1793,45 +1840,51 @@ window.THOMSPORT_STOREFRONT = (function () {
     }
   }
 
-  // PRINTABLE PROFORMA PDF WINDOW
+  // PRINTABLE OFFICIAL RECEIPT / PROFORMA PDF WINDOW
   function printOrderProforma(order) {
-    const win = window.open("", "_blank", "width=820,height=720");
+    const win = window.open("", "_blank", "width=820,height=740");
     if (!win) {
-      S.showToast("Autorisez les pop-ups pour imprimer la Proforma PDF.");
+      S.showToast("Autorisez les pop-ups pour imprimer le Reçu PDF.");
       return;
     }
     win.document.write(`<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Proforma ${esc(order.id)} — Thom'Sport COLLECTION</title>
+  <title>Reçu Officiel ${esc(order.id)} — Thom'Sport COLLECTION</title>
   <style>
-    body { font-family: Arial, sans-serif; color: #071226; margin: 36px; line-height: 1.5; }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #ff6b00; padding-bottom: 16px; margin-bottom: 24px; }
+    body { font-family: Arial, sans-serif; color: #071226; margin: 34px; line-height: 1.5; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #ff6b00; padding-bottom: 16px; margin-bottom: 22px; }
     .brand { font-size: 22px; font-weight: 800; }
     .brand span { color: #ff6b00; }
-    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    .stamp { display:inline-block; margin-top:6px; padding:4px 10px; border:2px solid #15803d; color:#15803d; border-radius:6px; font-weight:800; font-size:11px; letter-spacing:0.06em; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; }
     th, td { border: 1px solid #d5deeb; padding: 10px 12px; text-align: left; font-size: 14px; }
     th { background: #071226; color: #ffffff; }
-    .total { text-align: right; font-size: 20px; font-weight: 800; color: #ff6b00; margin-top: 12px; }
-    .foot { margin-top: 32px; font-size: 12px; color: #54647d; border-top: 1px solid #d5deeb; padding-top: 12px; }
+    .total { text-align: right; font-size: 21px; font-weight: 800; color: #ff6b00; margin-top: 12px; }
+    .pay-box { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px; margin-top:16px; font-size:13px; }
+    .foot { margin-top: 26px; font-size: 12px; color: #54647d; border-top: 1px solid #d5deeb; padding-top: 12px; }
   </style>
 </head>
 <body>
   <div class="head">
     <div>
       <div class="brand">Thom'<span>Sport</span> COLLECTION</div>
-      <div>Atelier Cameroun · Douala &amp; Yaoundé · Service Client en ligne</div>
+      <div>Atelier Cameroun · Douala &amp; Yaoundé · Service Client</div>
+      <div class="stamp">&#10003; REÇU OFFICIEL THOM'SPORT</div>
     </div>
     <div style="text-align:right;">
-      <strong>BON DE COMMANDE / PROFORMA</strong><br />
-      Réf : ${esc(order.id)}<br />
+      <strong>REÇU / BON DE COMMANDE</strong><br />
+      N° : <strong>${esc(order.id)}</strong><br />
+      Date : ${esc(order.date || "")} ${esc(order.receiptTime || "")}<br />
       Statut : ${esc(order.status)}
     </div>
   </div>
   <p><strong>Client :</strong> ${esc(order.customer)}<br />
-  <strong>Téléphone :</strong> ${esc(order.phone || "—")}<br />
-  <strong>Répartition tailles :</strong> ${esc(order.sizeNotes || "Standard")}</p>
+  <strong>Téléphone :</strong> ${esc(order.phone || "—")}${order.email ? `<br /><strong>E-mail :</strong> ${esc(order.email)}` : ""}<br />
+  <strong>Mode de paiement :</strong> ${esc(order.paymentMethod || "MTN MoMo / Orange Money")}<br />
+  <strong>Délai estimé :</strong> ${esc(order.deliveryLabel || "Selon planning atelier")}<br />
+  <strong>Détails / Tailles :</strong> ${esc(order.sizeNotes || "Standard")}</p>
   <table>
     <thead>
       <tr><th>Article</th><th>Modèle</th><th>Tissu</th><th>Qté</th><th>Total (FCFA)</th></tr>
@@ -1840,20 +1893,90 @@ window.THOMSPORT_STOREFRONT = (function () {
       <tr>
         <td>${esc(order.productName)}</td>
         <td>${order.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"}</td>
-        <td>${esc(order.fabricName)}</td>
+        <td>${esc(order.fabricName || "Standard")}</td>
         <td>${order.qty}</td>
         <td><strong>${S.formatFCFA(order.total)}</strong></td>
       </tr>
     </tbody>
   </table>
-  <div class="total">TOTAL À RÉGLER : ${S.formatFCFA(order.total)}</div>
+  <div class="total">TOTAL : ${S.formatFCFA(order.total)}</div>
+  <div class="pay-box">
+    <strong>Règlement Mobile Money Cameroun (FCFA / XAF) :</strong><br />
+    MTN Mobile Money &amp; Orange Money : <strong>+237 698 100 782</strong> (Thom'Sport Atelier).<br />
+    Conservez ce numéro de reçu <strong>${esc(order.id)}</strong> pour suivre votre commande dans <em>Compte Pro</em>.
+  </div>
   <div class="foot">
-    Règlement accepté : MTN Mobile Money &amp; Orange Money Cameroun (+237 698 100 782 — FCFA / XAF). Document généré depuis Thom'Sport COLLECTION.
+    Document officiel généré directement dans Thom'Sport COLLECTION.
   </div>
   <script>window.onload = function () { window.print(); };</script>
 </body>
 </html>`);
     win.document.close();
+  }
+
+  // SCREENSHOT-READY OFFICIAL RECEIPT MODAL (CLIENT + TOM + ADMIN)
+  function openOfficialReceiptModal(order) {
+    if (!order) return;
+    const modal = document.getElementById("receipt-modal");
+    const body = document.getElementById("receipt-modal-body");
+    if (!modal || !body) return;
+    const urls = S.buildReceiptShareUrls(order);
+
+    body.innerHTML = `
+      <div style="background:linear-gradient(135deg,#071226,#10254a);color:#fff;padding:18px 22px;border-bottom:4px solid #ff6b00;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:28px;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.22rem;font-weight:800;">Thom'<span style="color:#ff6b00;">Sport</span> COLLECTION</div>
+            <div style="font-size:0.78rem;color:#cbd5e1;">Atelier Cameroun &middot; Douala &amp; Yaoundé</div>
+          </div>
+          <span style="background:rgba(21,128,61,0.22);border:1px solid #4ade80;color:#86efac;padding:4px 9px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;">&#10003; REÇU OFFICIEL</span>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:0.82rem;color:#e2e8f0;flex-wrap:wrap;gap:6px;">
+          <span>Réf : <strong style="color:#fff;">${esc(order.id)}</strong></span>
+          <span>Date : <strong style="color:#fff;">${esc(order.date || "")} ${esc(order.receiptTime || "")}</strong></span>
+        </div>
+      </div>
+
+      <div style="padding:18px 22px;">
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:0.84rem;display:grid;gap:6px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Client</span><strong style="color:var(--navy);text-align:right;">${esc(order.customer)}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Téléphone</span><strong>${esc(order.phone || "—")}</strong></div>
+          ${order.email ? `<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">E-mail</span><strong>${esc(order.email)}</strong></div>` : ""}
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Article</span><strong style="text-align:right;">${order.qty}x ${esc(order.productName)}</strong></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Modèle &amp; Tissu</span><span style="text-align:right;">${order.complexity === "complex" ? "Compliqué" : "Simple"} &middot; ${esc(order.fabricName || "Standard")}</span></div>
+          ${order.sizeNotes ? `<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Tailles / Détails</span><span style="text-align:right;font-size:0.78rem;">${esc(order.sizeNotes)}</span></div>` : ""}
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Paiement</span><strong>${esc(order.paymentMethod || "MTN MoMo / Orange Money")}</strong></div>
+          ${order.deliveryLabel ? `<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">Délai estimé</span><strong style="color:var(--orange-hover);">${esc(order.deliveryLabel)}</strong></div>` : ""}
+          <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--border);padding-top:8px;margin-top:4px;font-size:1.05rem;">
+            <strong style="color:var(--navy);">TOTAL À RÉGLER</strong>
+            <strong style="color:#ff6b00;font-size:1.15rem;">${S.formatFCFA(order.total)}</strong>
+          </div>
+        </div>
+
+        <div style="background:#fff7ed;border:1px solid rgba(255,107,0,0.3);border-radius:9px;padding:10px 12px;font-size:0.78rem;color:var(--navy);margin-bottom:14px;">
+          <strong>Dépôt MTN MoMo / Orange Money :</strong> +237 698 100 782<br />
+          <span style="color:var(--text-muted);">Faites une <strong>capture d'écran</strong> de ce reçu ou cliquez ci-dessous pour le télécharger en PDF et l'envoyer à l'Atelier.</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-primary" id="rcpt-pdf-btn">Télécharger / Imprimer le Reçu (PDF)</button>
+          <button type="button" class="btn btn-whatsapp" id="rcpt-wa-btn">Envoyer ce Reçu à Tom sur WhatsApp</button>
+          <button type="button" class="btn btn-outline btn-sm" id="rcpt-copy-btn">Copier le lien officiel du Reçu</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("rcpt-pdf-btn").addEventListener("click", () => printOrderProforma(order));
+    document.getElementById("rcpt-wa-btn").addEventListener("click", () => {
+      const msg = `REÇU OFFICIEL THOM'SPORT\nRéf : ${order.id}\nDate : ${order.date} ${order.receiptTime || ""}\nClient : ${order.customer} (${order.phone || ""})\nArticle : ${order.qty}x ${order.productName} (${order.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"})\nTissu : ${order.fabricName || "Standard"}\nPaiement : ${order.paymentMethod || "MTN MoMo / OM"}\nTotal : ${S.formatFCFA(order.total)}\n\nEnregistrer dans Atelier Tom (1 clic) : ${urls.tomSyncUrl}`;
+      window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    });
+    document.getElementById("rcpt-copy-btn").addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(urls.clientUrl).catch(() => {});
+      S.showToast("Lien officiel du reçu copié !");
+    });
+
+    modal.hidden = false;
   }
 
   function initCompteProTracker() {
@@ -1916,9 +2039,14 @@ window.THOMSPORT_STOREFRONT = (function () {
               <span class="use-chip" style="${i <= stepIdx ? "background:var(--navy);color:#fff;" : ""}">${i + 1}. ${esc(stName)}</span>
             `).join("")}
           </div>
-          <button type="button" class="btn btn-navy btn-sm" id="print-proforma-btn">Imprimer Proforma PDF</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="view-receipt-btn">Afficher le Reçu Officiel</button>
+            <button type="button" class="btn btn-navy btn-sm" id="print-proforma-btn">Imprimer PDF</button>
+          </div>
         </div>
       `;
+      const viewBtn = document.getElementById("view-receipt-btn");
+      if (viewBtn) viewBtn.addEventListener("click", () => openOfficialReceiptModal(found));
       const printBtn = document.getElementById("print-proforma-btn");
       if (printBtn) printBtn.addEventListener("click", () => printOrderProforma(found));
     });
@@ -1957,5 +2085,5 @@ window.THOMSPORT_STOREFRONT = (function () {
     S.subscribe(renderAll);
   }
 
-  return { init, openProductModal, mountInternalQuoteBuilder, selectFabricInAtelier };
+  return { init, openProductModal, openOfficialReceiptModal, printOrderProforma, mountInternalQuoteBuilder, selectFabricInAtelier };
 })();

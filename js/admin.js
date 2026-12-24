@@ -17,9 +17,9 @@ window.THOMSPORT_ADMIN = (function () {
     container.innerHTML = `
       <div class="container">
         <div class="card lock-card">
-          <div class="admin-kicker" style="color:var(--orange);">Rayon Administrateur &middot; Accès privé</div>
+          <div class="admin-kicker" style="color:var(--orange);">Rayon Administrateur &middot; Accès privé sécurisé</div>
           <h2>Espace Administrateur &middot; Letricia</h2>
-          <p>Accès réservé à la Place Inventaire (produits &amp; tissus), aux prix (modèle simple / compliqué), aux photos et aux devis internes.</p>
+          <p>Accès strictement réservé à vous seule : Place Inventaire, prix, photos, reçus clients, finances et paramètres de sécurité.</p>
           <form class="lock-form" id="admin-lock-form">
             <input type="password" id="admin-code-input" class="search-input" style="margin:0;text-align:center;letter-spacing:0.12em;" placeholder="Code secret personnel" autocomplete="off" required />
             <div class="lock-error" id="admin-lock-error"></div>
@@ -32,15 +32,33 @@ window.THOMSPORT_ADMIN = (function () {
 
     document.getElementById("admin-lock-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const errEl = document.getElementById("admin-lock-error");
+      const now = Date.now();
+      const lockUntil = Number(localStorage.getItem("thomsport_admin_lock_until") || 0);
+      if (lockUntil > now) {
+        const secs = Math.ceil((lockUntil - now) / 1000);
+        errEl.textContent = `Accès bloqué par sécurité après trop d'essais. Réessayez dans ${secs} secondes.`;
+        return;
+      }
       const input = document.getElementById("admin-code-input").value;
       const ok = await S.verifyAccessCode("admin", input);
       if (ok) {
+        localStorage.removeItem("thomsport_admin_fails");
+        localStorage.removeItem("thomsport_admin_lock_until");
         unlocked = true;
         sessionStorage.setItem("thomsport_admin_ok", "1");
         render();
         S.showToast("Rayon Administrateur déverrouillé");
       } else {
-        document.getElementById("admin-lock-error").textContent = "Code incorrect. Vérifiez votre code personnel.";
+        const fails = Number(localStorage.getItem("thomsport_admin_fails") || 0) + 1;
+        if (fails >= 5) {
+          localStorage.setItem("thomsport_admin_lock_until", String(now + 60000));
+          localStorage.setItem("thomsport_admin_fails", "0");
+          errEl.textContent = "5 tentatives incorrectes : accès bloqué pendant 60 secondes par sécurité.";
+        } else {
+          localStorage.setItem("thomsport_admin_fails", String(fails));
+          errEl.textContent = `Code incorrect (${5 - fails} essai(s) restant(s)).`;
+        }
       }
     });
   }
@@ -52,19 +70,19 @@ window.THOMSPORT_ADMIN = (function () {
     const lowFabrics = st.fabrics.filter((f) => f.metersAvailable <= f.minAlertMeters).length;
     const totalMeters = st.fabrics.reduce((s, f) => s + (Number(f.metersAvailable) || 0), 0);
     const revenue = st.orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-    const activeOrders = st.orders.filter((o) => o.status !== "Livrée").length;
+    const activeOrders = st.orders.filter((o) => o.status !== "Livrée" && !o.archived).length;
 
     container.innerHTML = `
       <div class="container">
         <div class="admin-header-bar">
           <div>
-            <div class="admin-kicker">Thom'Sport COLLECTION &middot; Rayon Administrateur</div>
-            <h1>Administrateur, Place Inventaire &amp; Devis</h1>
+            <div class="admin-kicker">Thom'Sport COLLECTION &middot; Rayon Administrateur Sécurisé</div>
+            <h1>Administrateur, Place Inventaire, Reçus &amp; Finances</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#production" class="btn btn-outline-light btn-sm">Rayon Thomas</a>
             <a href="#boutique" class="btn btn-outline-light btn-sm">Boutique</a>
-            <button type="button" class="btn btn-primary btn-sm" id="admin-export-btn">Exporter JSON</button>
+            <button type="button" class="btn btn-primary btn-sm" id="admin-export-btn">Sauvegarde JSON</button>
             <button type="button" class="btn btn-outline-light btn-sm" id="admin-lock-btn">Verrouiller</button>
           </div>
         </div>
@@ -83,7 +101,7 @@ window.THOMSPORT_ADMIN = (function () {
           <div class="card kpi-card">
             <div class="kpi-label">Devis &amp; Commandes actifs</div>
             <div class="kpi-value">${activeOrders}</div>
-            <div class="kpi-sub">${st.orders.length} au total</div>
+            <div class="kpi-sub">${st.orders.length} reçu(s) au total</div>
           </div>
           <div class="card kpi-card">
             <div class="kpi-label">Volume FCFA</div>
@@ -98,8 +116,9 @@ window.THOMSPORT_ADMIN = (function () {
           <button type="button" class="tab-btn ${activeTab === "prices" ? "active" : ""}" data-atab="prices">Prix, Délais &amp; Photos</button>
           <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-atab="employees">Employés &amp; Paie (${(st.employees || []).length})</button>
           <button type="button" class="tab-btn ${activeTab === "finance" ? "active" : ""}" data-atab="finance">Archives &amp; Bilan Financier</button>
+          <button type="button" class="tab-btn ${activeTab === "receipts" ? "active" : ""}" data-atab="receipts">Reçus Clients &amp; Sync (0 FCFA)</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-atab="devis">Nouveau Devis (Interne)</button>
-          <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Suivi Commandes &amp; Devis (${st.orders.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "orders" ? "active" : ""}" data-atab="orders">Suivi Commandes (${st.orders.length})</button>
         </div>
 
         <div id="admin-tab-body"></div>
@@ -136,6 +155,7 @@ window.THOMSPORT_ADMIN = (function () {
     else if (activeTab === "prices") renderPricesAndPhotos(body);
     else if (activeTab === "employees") window.THOMSPORT_PRODUCTION.mountEmployeesManager(body);
     else if (activeTab === "finance") window.THOMSPORT_PRODUCTION.mountFinanceAndArchives(body);
+    else if (activeTab === "receipts") renderReceiptsAndSync(body);
     else if (activeTab === "devis") window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "admin", "Devis Administrateur");
     else renderOrders(body);
   }
@@ -380,6 +400,112 @@ window.THOMSPORT_ADMIN = (function () {
     });
   }
 
+  function renderReceiptsAndSync(el) {
+    const st = S.getState();
+    const orders = st.orders || [];
+    const settings = st.settings || { adminEmail: "", tomEmail: "" };
+
+    el.innerHTML = `
+      <div class="card" style="padding:20px;margin-bottom:18px;">
+        <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);">Envoi automatique gratuit des Reçus (0 FCFA) &amp; Sécurité</strong>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin:6px 0 14px;">
+          À chaque commande client, le <strong>Reçu Officiel</strong> s'affiche immédiatement sur son écran (pour capture ou PDF) et le bouton WhatsApp intègre un <strong>lien 1 clic</strong> pour enregistrer le reçu dans Thom'Sport chez Tom et chez vous.
+          Indiquez vos adresses e-mail ci-dessous pour recevoir en plus une copie automatique gratuite par e-mail :
+        </p>
+        <form id="admin-sync-settings-form" class="quote-form" style="padding:0;box-shadow:none;">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="set-admin-email">Votre e-mail (Administrateur — copie de chaque reçu)</label>
+              <input type="email" id="set-admin-email" value="${esc(settings.adminEmail)}" placeholder="Ex : votre-email@gmail.com" />
+            </div>
+            <div class="field">
+              <label for="set-tom-email">E-mail de Tom (Atelier — copie optionnelle)</label>
+              <input type="email" id="set-tom-email" value="${esc(settings.tomEmail)}" placeholder="Ex : atelier-tom@gmail.com" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary btn-sm">Enregistrer ces paramètres</button>
+            <span style="font-size:0.78rem;color:var(--green);font-weight:700;">&#128274; Accès protégé : blocage automatique après 5 mauvais essais · Codes chiffrés · Liens privés masqués aux clients</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-toolbar" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="color:var(--navy);">Carnet des Reçus Officiels &amp; Clients (${orders.length})</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Retrouvez, affichez ou imprimez en PDF le reçu exact de n'importe quel client.</div>
+          </div>
+          <input type="search" id="admin-receipt-search" class="inline-input" style="width:240px;font-weight:500;" placeholder="Rechercher nom, tél, réf..." />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>N° Reçu &amp; Date</th>
+                <th>Client &amp; Coordonnées</th>
+                <th>Commande</th>
+                <th>Paiement</th>
+                <th>Montant</th>
+                <th>Reçu</th>
+              </tr>
+            </thead>
+            <tbody id="admin-receipts-tbody">
+              ${orders.map((o) => `
+                <tr data-rcpt-row="${esc((o.id + " " + o.customer + " " + (o.phone || "") + " " + o.productName).toLowerCase())}">
+                  <td><strong>${esc(o.id)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.date)} ${esc(o.receiptTime || "")}</div></td>
+                  <td><strong>${esc(o.customer)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.phone || "—")}${o.email ? " · " + esc(o.email) : ""}</div></td>
+                  <td><strong>${o.qty}x ${esc(o.productName)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(o.fabricName || "")}</div></td>
+                  <td><span class="stock-pill stock-ok">${esc(o.paymentMethod || "MTN MoMo / OM")}</span></td>
+                  <td><strong style="color:var(--orange-hover);">${S.formatFCFA(o.total)}</strong></td>
+                  <td>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" data-adm-view-rcpt="${o.id}">Voir Reçu</button>
+                      <button type="button" class="btn btn-navy btn-sm" data-adm-pdf-rcpt="${o.id}">PDF</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("admin-sync-settings-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      S.updateSettings({
+        adminEmail: document.getElementById("set-admin-email").value,
+        tomEmail: document.getElementById("set-tom-email").value
+      });
+      S.showToast("Paramètres de reçus gratuits enregistrés !");
+    });
+
+    const searchInp = document.getElementById("admin-receipt-search");
+    if (searchInp) {
+      searchInp.addEventListener("input", () => {
+        const q = searchInp.value.trim().toLowerCase();
+        el.querySelectorAll("[data-rcpt-row]").forEach((tr) => {
+          tr.hidden = q && !tr.getAttribute("data-rcpt-row").includes(q);
+        });
+      });
+    }
+
+    el.querySelectorAll("[data-adm-view-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-adm-view-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.openOfficialReceiptModal(ord);
+      });
+    });
+
+    el.querySelectorAll("[data-adm-pdf-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-adm-pdf-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.printOrderProforma(ord);
+      });
+    });
+  }
+
   function renderOrders(el) {
     const orders = S.getState().orders;
     el.innerHTML = `
@@ -397,6 +523,7 @@ window.THOMSPORT_ADMIN = (function () {
                 <th>Tissu &amp; Qté</th>
                 <th>Montant</th>
                 <th>Statut Atelier</th>
+                <th>Reçu</th>
               </tr>
             </thead>
             <tbody>
@@ -408,9 +535,12 @@ window.THOMSPORT_ADMIN = (function () {
                   <td>${esc(o.fabricName || "")}<div style="font-size:0.76rem;color:var(--text-muted);">${o.qty} pcs · ${esc(o.sizeNotes || "")}</div></td>
                   <td><strong>${S.formatFCFA(o.total)}</strong></td>
                   <td>
-                    <select class="inline-input" style="width:155px;" data-order-status="${o.id}">
+                    <select class="inline-input" style="width:150px;" data-order-status="${o.id}">
                       ${D.ORDER_STATUSES.map((st) => `<option value="${st}" ${st === o.status ? "selected" : ""}>${st}</option>`).join("")}
                     </select>
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-outline btn-sm" data-ord-rcpt="${o.id}">Reçu</button>
                   </td>
                 </tr>
               `).join("")}
@@ -424,6 +554,13 @@ window.THOMSPORT_ADMIN = (function () {
       sel.addEventListener("change", () => {
         S.updateOrderStatus(sel.getAttribute("data-order-status"), sel.value);
         S.showToast("Statut mis à jour");
+      });
+    });
+
+    el.querySelectorAll("[data-ord-rcpt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const ord = S.getState().orders.find((x) => x.id === b.getAttribute("data-ord-rcpt"));
+        if (ord) window.THOMSPORT_STOREFRONT.openOfficialReceiptModal(ord);
       });
     });
   }
