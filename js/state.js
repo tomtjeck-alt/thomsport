@@ -205,6 +205,62 @@ window.THOMSPORT_STATE = (function () {
     notify();
   }
 
+  function getBaseDeliveryRange(product) {
+    if (!product) return { min: 2, max: 4 };
+    if (product.deliveryMin && product.deliveryMax) {
+      return { min: Number(product.deliveryMin), max: Number(product.deliveryMax) };
+    }
+    if (product.category === "chapeaux") return { min: 3, max: 4 };
+    if (product.category === "travail" || product.category === "entreprise") return { min: 3, max: 5 };
+    return { min: 2, max: 3 }; // ensembles, hauts, bas, sport
+  }
+
+  function getDeliveryEstimate(product, opts) {
+    const o = opts || {};
+    const base = getBaseDeliveryRange(product);
+    const qty = Math.max(1, Number(o.qty) || 1);
+    const isComplex = o.complexity === "complex";
+    const hasHeavyMark = o.markingId === "broderie" || o.markingId === "both";
+
+    if (qty >= 1000) {
+      return { min: 21, max: 30, label: "3 à 4 semaines", note: "Grande série industrielle (1 000+ pcs) · Livraisons partielles par lots possibles." };
+    }
+    if (qty >= 250) {
+      return { min: 15, max: 21, label: "15 à 21 jours ouvrés", note: "Grande commande entreprise (250+ pcs) · Planning atelier dédié & livraison échelonnée possible." };
+    }
+    if (qty >= 100) {
+      return { min: 10, max: 15, label: "10 à 15 jours ouvrés", note: "Série entreprise (100 à 200+ pcs) · Coupe, couture, marquage & contrôle qualité atelier." };
+    }
+    if (qty >= 50) {
+      return { min: 7, max: 10, label: "7 à 10 jours ouvrés", note: "Série entreprise / club (50 à 99 pcs) · Douala & Yaoundé coursier (+24–48h régions)." };
+    }
+    if (qty >= 10) {
+      return { min: 4, max: 7, label: "4 à 7 jours ouvrés", note: "Petite série équipe / PME (10 à 49 pcs) · Douala & Yaoundé (+24–48h régions)." };
+    }
+
+    let min = base.min;
+    let max = base.max;
+    if (isComplex) { min += 1; max += 1; }
+    if (hasHeavyMark) { max += 1; }
+
+    return {
+      min,
+      max,
+      label: min === max ? `${min} jours ouvrés` : `${min} à ${max} jours ouvrés`,
+      note: "Fabrication & contrôle atelier · Livraison coursier Douala/Yaoundé (+24h–48h autres régions)."
+    };
+  }
+
+  function updateProductDelivery(productId, minDays, maxDays) {
+    const p = getProductById(productId);
+    if (!p) return;
+    const mn = Math.max(1, Math.round(Number(minDays) || 2));
+    const mx = Math.max(mn, Math.round(Number(maxDays) || mn));
+    p.deliveryMin = mn;
+    p.deliveryMax = mx;
+    notify();
+  }
+
   function updateProductStock(productId, size, value) {
     const p = getProductById(productId);
     if (!p) return;
@@ -361,6 +417,8 @@ window.THOMSPORT_STATE = (function () {
     createOrder,
     updateOrderStatus,
     updateProductPrice,
+    getDeliveryEstimate,
+    updateProductDelivery,
     updateProductStock,
     updateProductImage,
     updateFabricStock,

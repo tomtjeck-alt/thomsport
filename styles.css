@@ -1900,4 +1900,42 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
   .volume-tiers-grid { grid-template-columns: 1fr; }
 }
 
+/* Delivery Timeframe Badges & Modal Box */
+.delivery-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  margin-top: 6px;
+}
+
+.delivery-tag svg {
+  color: var(--orange);
+  flex-shrink: 0;
+}
+
+.delivery-info-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--orange-soft);
+  border: 1px solid rgba(255, 107, 0, 0.28);
+  font-size: 0.8rem;
+  color: var(--navy);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.delivery-info-box strong {
+  color: var(--orange-hover);
+}
+
+
 

@@ -68,6 +68,8 @@ window.THOMSPORT_STOREFRONT = (function () {
         .slice(0, 3)
         .join(" · ");
 
+      const delInfo = S.getDeliveryEstimate(p, { complexity: st.priceMode, qty: 1 });
+
       return `
         <article class="card product-card" data-product-id="${p.id}">
           <div class="product-media" data-open-modal="${p.id}">
@@ -87,6 +89,10 @@ window.THOMSPORT_STOREFRONT = (function () {
             <div class="price-box">
               <div class="price-main">${S.formatFCFA(displayPrice)}</div>
               <span class="price-note">${priceNote}</span>
+              <span class="delivery-tag">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Livraison : ${esc(delInfo.label)}
+              </span>
             </div>
             <div class="product-actions">
               <button type="button" class="btn btn-navy btn-sm" data-open-modal="${p.id}">Choisir &amp; Commander</button>
@@ -184,6 +190,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       const total = unitPrice * sel.qty;
       const sizeStock = p.stock ? (p.stock[sel.size] || 0) : 0;
       const hasMultiSizes = p.sizes.length > 1;
+      const delEst = S.getDeliveryEstimate(p, sel);
 
       body.innerHTML = `
         <div class="modal-product-grid">
@@ -271,6 +278,14 @@ window.THOMSPORT_STOREFRONT = (function () {
                     ${esc(m.label)}${m.extra ? ` (+${S.formatFCFA(m.extra)})` : ""}
                   </button>
                 `).join("")}
+              </div>
+            </div>
+
+            <div class="delivery-info-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <div>
+                <div>Délai de fabrication &amp; livraison estimé : <strong>${esc(delEst.label)}</strong></div>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${esc(delEst.note)}</div>
               </div>
             </div>
 
@@ -548,6 +563,11 @@ window.THOMSPORT_STOREFRONT = (function () {
         const promoRate = D.PROMO_CODES[st.promoCode] || 0;
         const promoAmount = Math.round(subtotal * promoRate);
         const finalTotal = subtotal - promoAmount;
+        const cartDelivery = st.cart.reduce((worst, i) => {
+          const prod = S.getProductById(i.productId);
+          const est = S.getDeliveryEstimate(prod, { complexity: i.complexity, markingId: i.markingId, qty: totalQty });
+          return est.max > worst.max ? est : worst;
+        }, { min: 2, max: 3, label: "2 à 3 jours ouvrés" });
 
         footEl.innerHTML = `
           <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -560,6 +580,7 @@ window.THOMSPORT_STOREFRONT = (function () {
               <input type="file" id="cart-attach-file" accept="image/*,.pdf,.dst,.pes" hidden />
             </label>
           </div>
+          <div class="summary-row" style="font-size:0.84rem;color:var(--orange-hover);margin-bottom:4px;"><dt>Délai estimé</dt><dd><strong>${esc(cartDelivery.label)}</strong></dd></div>
           <div class="summary-row" style="font-size:0.88rem;margin-bottom:4px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
           ${promoRate > 0 ? `<div class="summary-row" style="font-size:0.88rem;color:var(--green);margin-bottom:4px;"><dt>Promo ${esc(st.promoCode)} (-15%)</dt><dd>-${S.formatFCFA(promoAmount)}</dd></div>` : ""}
           <div class="summary-row summary-total" style="margin-bottom:12px;"><dt>Total à payer</dt><dd>${S.formatFCFA(finalTotal)}</dd></div>
@@ -1579,6 +1600,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       const discRate = S.getBulkDiscount(qty);
       const discount = Math.round(subtotal * discRate);
       const total = subtotal - discount;
+      const delEst = S.getDeliveryEstimate(p, { complexity, markingId, qty });
 
       // Highlight matching tier card
       root.querySelectorAll("[data-tier]").forEach((tc) => {
@@ -1598,10 +1620,12 @@ window.THOMSPORT_STOREFRONT = (function () {
           <div class="summary-row" style="color:#cbd5e1;"><dt>Prix unitaire</dt><dd style="color:#fff;">${S.formatFCFA(unit)}</dd></div>
           <div class="summary-row" style="color:#cbd5e1;"><dt>Quantité</dt><dd style="color:#fff;">${qty} articles</dd></div>
           ${discRate > 0 ? `<div class="summary-row" style="color:#ff9c54;font-weight:700;"><dt>Remise gros (-${Math.round(discRate * 100)} %)</dt><dd>-${S.formatFCFA(discount)}</dd></div>` : ""}
+          <div class="summary-row" style="color:#93c5fd;font-weight:700;"><dt>Délai estimé</dt><dd style="color:#ffffff;">${esc(delEst.label)}</dd></div>
           <div class="summary-row summary-total" style="border-top:1px solid rgba(255,255,255,0.18);padding-top:10px;color:#fff;"><dt>Total Estimé</dt><dd style="color:#ff9c54;">${S.formatFCFA(total)}</dd></div>
+          <div style="font-size:0.74rem;color:#94a3b8;margin-top:8px;line-height:1.45;">${esc(delEst.note)}</div>
         `;
       }
-      return { p, complexity, fab, mark, qty, unit, discRate, discount, total };
+      return { p, complexity, fab, mark, qty, unit, discRate, discount, total, delEst };
     }
 
     computeQuote();

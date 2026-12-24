@@ -285,8 +285,8 @@ window.THOMSPORT_ADMIN = (function () {
       <div class="card table-card">
         <div class="table-toolbar">
           <div>
-            <strong style="color:var(--navy);">Gestion des prix (Modèle simple / Modèle compliqué) &amp; Photos réelles</strong>
-            <div style="font-size:0.8rem;color:var(--text-muted);">Ajustez vos prix en FCFA ou chargez directement vos vraies photos d'articles.</div>
+            <strong style="color:var(--navy);">Gestion des prix (Modèle simple / compliqué), Délais de livraison &amp; Photos réelles</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Ajustez vos prix FCFA, le délai de livraison estimé (en jours ouvrés) ou chargez vos vraies photos d'articles.</div>
           </div>
         </div>
         <div class="table-wrap">
@@ -294,14 +294,17 @@ window.THOMSPORT_ADMIN = (function () {
             <thead>
               <tr>
                 <th>Article</th>
-                <th>Prix Modèle Simple (FCFA)</th>
-                <th>Supplément Compliqué (+FCFA)</th>
+                <th>Modèle Simple (FCFA)</th>
+                <th>Supplément Compliqué</th>
                 <th>Total Compliqué</th>
+                <th>Délai (jours)</th>
                 <th>Photo produit</th>
               </tr>
             </thead>
             <tbody>
-              ${products.map((p) => `
+              ${products.map((p) => {
+                const del = S.getDeliveryEstimate(p);
+                return `
                 <tr>
                   <td>
                     <div class="td-product">
@@ -316,13 +319,22 @@ window.THOMSPORT_ADMIN = (function () {
                   <td><input type="number" step="500" min="0" class="inline-input" value="${p.complexExtra}" data-p-complex="${p.id}" /></td>
                   <td><strong style="color:var(--orange-hover);">${S.formatFCFA(p.simplePrice + p.complexExtra)}</strong></td>
                   <td>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      <input type="number" min="1" max="30" class="inline-input inline-input-sm" style="width:48px;" value="${del.min}" data-p-dmin="${p.id}" aria-label="Jours min" />
+                      <span>à</span>
+                      <input type="number" min="1" max="30" class="inline-input inline-input-sm" style="width:48px;" value="${del.max}" data-p-dmax="${p.id}" aria-label="Jours max" />
+                      <span style="font-size:0.75rem;color:var(--text-muted);">j</span>
+                    </div>
+                  </td>
+                  <td>
                     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
                       Changer photo
                       <input type="file" accept="image/*" hidden data-p-upload="${p.id}" />
                     </label>
                   </td>
                 </tr>
-              `).join("")}
+              `;
+              }).join("")}
             </tbody>
           </table>
         </div>
@@ -336,6 +348,16 @@ window.THOMSPORT_ADMIN = (function () {
         const cVal = el.querySelector(`[data-p-complex="${pid}"]`).value;
         S.updateProductPrice(pid, sVal, cVal);
         S.showToast("Tarif mis à jour");
+      });
+    });
+
+    el.querySelectorAll("[data-p-dmin], [data-p-dmax]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const pid = inp.getAttribute("data-p-dmin") || inp.getAttribute("data-p-dmax");
+        const mn = el.querySelector(`[data-p-dmin="${pid}"]`).value;
+        const mx = el.querySelector(`[data-p-dmax="${pid}"]`).value;
+        S.updateProductDelivery(pid, mn, mx);
+        S.showToast("Délai de livraison mis à jour");
       });
     });
 
