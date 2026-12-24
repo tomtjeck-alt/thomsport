@@ -273,10 +273,10 @@ window.THOMSPORT_STATE = (function () {
       return { min: 10, max: 15, label: "10 à 15 jours ouvrés", note: "Série entreprise (100 à 200+ pcs) · Coupe, couture, marquage & contrôle qualité atelier." };
     }
     if (qty >= 50) {
-      return { min: 7, max: 10, label: "7 à 10 jours ouvrés", note: "Série entreprise / club (50 à 99 pcs) · Douala & Yaoundé coursier (+24–48h régions)." };
+      return { min: 7, max: 10, label: "7 à 10 jours ouvrés", note: "Série entreprise / club (50 à 99 pcs) · Coursier Douala & Yaoundé, ou expédition par agence de bus dans toutes les autres villes du Cameroun." };
     }
     if (qty >= 10) {
-      return { min: 4, max: 7, label: "4 à 7 jours ouvrés", note: "Petite série équipe / PME (10 à 49 pcs) · Douala & Yaoundé (+24–48h régions)." };
+      return { min: 4, max: 7, label: "4 à 7 jours ouvrés", note: "Petite série équipe / PME (10 à 49 pcs) · Coursier Douala & Yaoundé, ou expédition par agence de bus dans toutes les autres villes du Cameroun." };
     }
 
     let min = base.min;
@@ -288,7 +288,7 @@ window.THOMSPORT_STATE = (function () {
       min,
       max,
       label: min === max ? `${min} jours ouvrés` : `${min} à ${max} jours ouvrés`,
-      note: "Fabrication & contrôle atelier · Livraison coursier Douala/Yaoundé (+24h–48h autres régions)."
+      note: "Fabrication & contrôle atelier · Livraison coursier Douala/Yaoundé et expédition par agence de bus dans toutes les autres villes du Cameroun (au départ de Douala)."
     };
   }
 
