@@ -86,6 +86,10 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
             <h3 class="product-title" data-open-modal="${p.id}">${esc(p.name)}</h3>
             <p class="product-fabrics-line">${esc(fabricNames)}</p>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0 8px;cursor:pointer;" data-open-modal="${p.id}" title="Voir toutes les couleurs">
+              ${(p.colors || []).slice(0, 6).map((c) => `<span class="swatch-dot" style="background:${getSwatchHex(c)};width:13px;height:13px;border:1px solid rgba(7,18,38,0.22);" title="${esc(c)}"></span>`).join("")}
+              ${(p.colors || []).length > 6 ? `<span style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">+${p.colors.length - 6} couleurs</span>` : ""}
+            </div>
             <div class="price-box">
               <div class="price-main">${S.formatFCFA(displayPrice)}</div>
               <span class="price-note">${priceNote}</span>
@@ -149,22 +153,40 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
-  function getSwatchHex(colorLabel) {
-    const s = String(colorLabel || "").toLowerCase();
-    if (s.startsWith("bleu nuit")) return "#0b1a36";
-    if (s.startsWith("bleu royal")) return "#1d4ed8";
-    if (s.startsWith("bleu ciel")) return "#38bdf8";
-    if (s.startsWith("bleu")) return "#1e3a8a";
-    if (s.startsWith("blanc")) return "#f8fafc";
-    if (s.startsWith("noir")) return "#111827";
-    if (s.startsWith("rouge")) return "#dc2626";
-    if (s.startsWith("bordeaux")) return "#7f1d1d";
-    if (s.startsWith("vert")) return "#15803d";
-    if (s.startsWith("kaki")) return "#5c6142";
-    if (s.startsWith("gris")) return "#475569";
-    if (s.startsWith("jaune")) return "#facc15";
-    if (s.startsWith("orange")) return "#ff6b00";
+  function colorNameToHex(part) {
+    const s = String(part || "").trim().toLowerCase();
+    if (s.includes("bleu nuit") || s.includes("marine")) return "#0b1a36";
+    if (s.includes("bleu royal")) return "#1d4ed8";
+    if (s.includes("bleu ciel")) return "#38bdf8";
+    if (s.includes("bleu")) return "#1e3a8a";
+    if (s.includes("blanc")) return "#f8fafc";
+    if (s.includes("noir")) return "#111827";
+    if (s.includes("rouge")) return "#dc2626";
+    if (s.includes("bordeaux")) return "#7f1d1d";
+    if (s.includes("vert fluo")) return "#4ade80";
+    if (s.includes("vert forêt") || s.includes("vert foret")) return "#14532d";
+    if (s.includes("vert")) return "#15803d";
+    if (s.includes("kaki")) return "#5c6142";
+    if (s.includes("bandes gris") || s.includes("gris")) return "#64748b";
+    if (s.includes("jaune fluo") || s === "fluo") return "#d9f99d";
+    if (s.includes("jaune") || s === "or") return "#facc15";
+    if (s.includes("orange fluo")) return "#ff5500";
+    if (s.includes("orange")) return "#ff6b00";
+    if (s.includes("violet")) return "#7c3aed";
+    if (s.includes("rose")) return "#ec4899";
+    if (s.includes("marron")) return "#78350f";
+    if (s.includes("beige")) return "#d6c5a3";
     return "#071226";
+  }
+
+  function getSwatchHex(colorLabel) {
+    const parts = String(colorLabel || "").split(/[\/&+]/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      const c1 = colorNameToHex(parts[0]);
+      const c2 = colorNameToHex(parts[1]);
+      return `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
+    }
+    return colorNameToHex(colorLabel);
   }
 
   function openProductModal(productId) {
@@ -262,11 +284,14 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
 
             <div class="option-group">
-              <span class="option-label">4. Couleur</span>
+              <span class="option-label">4. Couleur (${p.colors.length} choix + sur mesure)</span>
               <div class="pill-choices">
                 ${p.colors.map((c) => `
-                  <button type="button" class="choice-pill ${c === sel.color ? "active" : ""}" data-m-color="${esc(c)}"><span class="swatch-dot" style="background:${getSwatchHex(c)};"></span>${esc(c)}</button>
+                  <button type="button" class="choice-pill ${c === sel.color ? "active" : ""}" data-m-color="${esc(c)}"><span class="swatch-dot" style="background:${getSwatchHex(c)};border:1px solid rgba(7,18,38,0.22);"></span>${esc(c)}</button>
                 `).join("")}
+              </div>
+              <div style="margin-top:8px;display:flex;align-items:center;gap:6px;">
+                <input type="text" id="m-custom-color" value="${p.colors.includes(sel.color) ? "" : esc(sel.color)}" placeholder="Autre couleur sur mesure (ex : Rose & Blanc, Turquoise...)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
               </div>
             </div>
 
@@ -321,6 +346,14 @@ window.THOMSPORT_STOREFRONT = (function () {
       body.querySelectorAll("[data-m-color]").forEach((b) => {
         b.addEventListener("click", () => { sel.color = b.getAttribute("data-m-color"); draw(); });
       });
+      const customColInp = document.getElementById("m-custom-color");
+      if (customColInp) {
+        customColInp.addEventListener("input", () => {
+          const val = customColInp.value.trim();
+          sel.color = val || p.colors[0];
+          body.querySelectorAll("[data-m-color]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-m-color") === sel.color));
+        });
+      }
       body.querySelectorAll("[data-m-mark]").forEach((b) => {
         b.addEventListener("click", () => { sel.markingId = b.getAttribute("data-m-mark"); draw(); });
       });
