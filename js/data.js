@@ -29,7 +29,7 @@ window.THOMSPORT_DATA = (function () {
       color: "#1a2c4e",
       image: "assets/images/fabrics/grim.jpg",
       description: "Tissu épais à tissage sergé diagonal ultra-résistant, conçu pour les chantiers et ateliers. Utilisé pour les tenues de travail, salopettes, chasubles et blouses.",
-      uses: ["Tenue de travail", "Salopette", "Chasuble (Choisible)", "Blouse", "Tablier"],
+      uses: ["Tenue de travail", "Salopette", "Chasuble", "Blouse", "Tablier"],
       metersAvailable: 145,
       minAlertMeters: 30,
       rolls: 5
@@ -212,7 +212,7 @@ window.THOMSPORT_DATA = (function () {
     },
     {
       id: "TS-TR-012",
-      name: "Chasuble Haute Visibilité (Choisible)",
+      name: "Chasuble Haute Visibilité",
       category: "travail",
       badge: "HAUTE VISIBILITÉ",
       isPro: true,

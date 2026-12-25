@@ -36,6 +36,7 @@ window.THOMSPORT_STATE = (function () {
       loadedProducts.forEach((lp) => {
         const dp = def.products.find((x) => x.id === lp.id);
         if (dp) {
+          lp.name = dp.name;
           if (typeof lp.image === "string" && lp.image.startsWith("assets/images/")) {
             lp.image = dp.image;
           }
@@ -44,9 +45,14 @@ window.THOMSPORT_STATE = (function () {
           }
         }
       });
+      const loadedFabrics = Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics;
+      loadedFabrics.forEach((lf) => {
+        const df = def.fabrics.find((x) => x.id === lf.id);
+        if (df && Array.isArray(df.uses)) lf.uses = clone(df.uses);
+      });
       return {
         products: loadedProducts,
-        fabrics: Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics,
+        fabrics: loadedFabrics,
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
