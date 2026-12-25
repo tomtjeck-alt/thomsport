@@ -638,7 +638,6 @@ window.THOMSPORT_STOREFRONT = (function () {
             <select id="cart-pay-method" style="padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;background:#fff;">
               <option value="MTN Mobile Money">MTN MoMo</option>
               <option value="Orange Money">Orange Money</option>
-              <option value="À la livraison / Atelier">À la livraison</option>
             </select>
           </div>
           <div class="summary-row" style="font-size:0.82rem;color:var(--orange-hover);margin-bottom:3px;"><dt>Délai estimé</dt><dd><strong>${esc(cartDelivery.label)}</strong></dd></div>
