@@ -82,6 +82,7 @@ window.THOMSPORT_PRODUCTION = (function () {
             <h1>Rayon Thomas — Couture, Employés, Devis &amp; Finances</h1>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="prod-send-report-btn">Envoyer mon Rapport à l'Admin</button>
             <a href="#boutique" class="btn btn-outline-light btn-sm">Boutique</a>
             <button type="button" class="btn btn-outline-light btn-sm" id="prod-lock-btn">Verrouiller</button>
           </div>
@@ -91,6 +92,7 @@ window.THOMSPORT_PRODUCTION = (function () {
           <button type="button" class="tab-btn ${activeTab === "board" ? "active" : ""}" data-ptab="board">File de Production (${activeOrders.length})</button>
           <button type="button" class="tab-btn ${activeTab === "employees" ? "active" : ""}" data-ptab="employees">Employés &amp; Paie (${st.employees.length})</button>
           <button type="button" class="tab-btn ${activeTab === "receipts" ? "active" : ""}" data-ptab="receipts">Reçus Clients (${st.orders.length})</button>
+          <button type="button" class="tab-btn ${activeTab === "suppliers" ? "active" : ""}" data-ptab="suppliers">Fournisseurs &amp; Prix (${(st.suppliers || []).length})</button>
           <button type="button" class="tab-btn ${activeTab === "devis" ? "active" : ""}" data-ptab="devis">Devis Atelier (Simple / Compliqué)</button>
           <button type="button" class="tab-btn ${activeTab === "fabrics" ? "active" : ""}" data-ptab="fabrics">Inventaire 11 Tissus</button>
           <button type="button" class="tab-btn ${activeTab === "finance" ? "active" : ""}" data-ptab="finance">Archives &amp; Bilan Financier (${archivedOrders.length})</button>
@@ -107,6 +109,16 @@ window.THOMSPORT_PRODUCTION = (function () {
       });
     });
 
+    document.getElementById("prod-send-report-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("prod-send-report-btn");
+      btn.disabled = true;
+      btn.textContent = "Envoi en cours...";
+      const ok = await S.sendWorkshopReportToAdmin();
+      btn.disabled = false;
+      btn.textContent = "Envoyer mon Rapport à l'Admin";
+      S.showToast(ok ? "Rapport envoyé à l'Admin (Fournisseurs, Paie & Bilan) !" : "Erreur d'envoi, vérifiez votre connexion internet.");
+    });
+
     document.getElementById("prod-lock-btn").addEventListener("click", () => {
       unlocked = false;
       sessionStorage.removeItem("thomsport_prod_ok");
@@ -118,6 +130,8 @@ window.THOMSPORT_PRODUCTION = (function () {
       mountEmployeesManager(body);
     } else if (activeTab === "receipts") {
       mountReceiptsList(body);
+    } else if (activeTab === "suppliers") {
+      window.THOMSPORT_ADMIN.mountSuppliersManager(body);
     } else if (activeTab === "devis") {
       window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "tom", "Devis Atelier Thomas");
     } else if (activeTab === "finance") {

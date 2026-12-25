@@ -821,5 +821,5 @@ window.THOMSPORT_ADMIN = (function () {
 
   function init() { S.subscribe(render); }
 
-  return { init, render };
+  return { init, render, mountSuppliersManager: renderSuppliersAndRestock };
 })();

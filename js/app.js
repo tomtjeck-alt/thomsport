@@ -97,6 +97,18 @@
   function handleIncomingReceiptLink() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const syncToken = params.get("sync");
+      if (syncToken) {
+        const snap = S.decodeWorkshopSnapshot(syncToken);
+        if (snap) {
+          const res = S.importWorkshopSnapshot(snap);
+          S.showToast(`Rapport de Tom synchronisé : ${res.suppliers} fournisseur(s), ${res.employees} employé(s), ${res.expenses} dépense(s) !`);
+        }
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+        }
+        return;
+      }
       const importToken = params.get("import");
       const recuToken = params.get("recu");
       const token = importToken || recuToken;

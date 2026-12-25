@@ -718,6 +718,160 @@ window.THOMSPORT_STATE = (function () {
     }).then((r) => r.ok).catch(() => false);
   }
 
+  function encodeWorkshopSnapshot() {
+    try {
+      const compact = {
+        s: (state.suppliers || []).slice(0, 25).map((x) => ({
+          i: x.id, n: x.name, c: x.city, p: x.phone, f: x.fabrics, m: x.pricePerMeter || 0, l: x.leadTime || "", o: x.notes || ""
+        })),
+        e: (state.employees || []).slice(0, 30).map((x) => ({
+          i: x.id, n: x.name, r: x.role, p: x.phone || "", q: x.frequency, a: x.amount || 0, b: x.bonus || 0, v: x.advance || 0, y: x.payMethod || "Espèces", t: x.status || "En attente"
+        })),
+        d: (state.expenses || []).slice(0, 30).map((x) => ({
+          i: x.id, dt: x.date, c: x.category, l: x.label, a: x.amount || 0
+        }))
+      };
+      const utf8 = unescape(encodeURIComponent(JSON.stringify(compact)));
+      return btoa(utf8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function decodeWorkshopSnapshot(token) {
+    try {
+      if (!token || token.length > 14000) return null;
+      let b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const k = JSON.parse(jsonStr);
+      if (!k || typeof k !== "object") return null;
+      return k;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function importWorkshopSnapshot(k) {
+    if (!k || typeof k !== "object") return { suppliers: 0, employees: 0, expenses: 0 };
+    let supCount = 0;
+    let empCount = 0;
+    let expCount = 0;
+
+    if (Array.isArray(k.s)) {
+      k.s.forEach((x) => {
+        if (!x || !x.i) return;
+        const clean = {
+          id: String(x.i).slice(0, 32),
+          name: String(x.n || "Fournisseur").slice(0, 120),
+          city: String(x.c || "Douala").slice(0, 80),
+          phone: String(x.p || "").slice(0, 40),
+          fabrics: String(x.f || "").slice(0, 180),
+          pricePerMeter: Math.max(0, Math.round(Number(x.m) || 0)),
+          leadTime: String(x.l || "").slice(0, 40),
+          notes: String(x.o || "").slice(0, 200)
+        };
+        const idx = state.suppliers.findIndex((s) => s.id === clean.id);
+        if (idx >= 0) state.suppliers[idx] = clean;
+        else state.suppliers.unshift(clean);
+        supCount++;
+      });
+    }
+
+    if (Array.isArray(k.e)) {
+      k.e.forEach((x) => {
+        if (!x || !x.i) return;
+        const clean = {
+          id: String(x.i).slice(0, 32),
+          name: String(x.n || "Employé").slice(0, 120),
+          role: String(x.r || "Couturier / Couturière").slice(0, 80),
+          phone: String(x.p || "").slice(0, 40),
+          frequency: String(x.q || "Par semaine").slice(0, 40),
+          amount: Math.max(0, Math.round(Number(x.a) || 0)),
+          bonus: Math.max(0, Math.round(Number(x.b) || 0)),
+          advance: Math.max(0, Math.round(Number(x.v) || 0)),
+          payMethod: String(x.y || "Espèces").slice(0, 40),
+          status: String(x.t || "En attente").slice(0, 40),
+          lastPaidDate: "",
+          notes: ""
+        };
+        const idx = state.employees.findIndex((e) => e.id === clean.id);
+        if (idx >= 0) state.employees[idx] = { ...state.employees[idx], ...clean };
+        else state.employees.push(clean);
+        empCount++;
+      });
+    }
+
+    if (Array.isArray(k.d)) {
+      k.d.forEach((x) => {
+        if (!x || !x.i) return;
+        const clean = {
+          id: String(x.i).slice(0, 32),
+          date: String(x.dt || new Date().toISOString().slice(0, 10)).slice(0, 20),
+          category: String(x.c || "Achat tissu").slice(0, 60),
+          label: String(x.l || "Dépense atelier").slice(0, 180),
+          amount: Math.max(0, Math.round(Number(x.a) || 0))
+        };
+        const idx = state.expenses.findIndex((d) => d.id === clean.id);
+        if (idx >= 0) state.expenses[idx] = clean;
+        else state.expenses.unshift(clean);
+        expCount++;
+      });
+    }
+
+    notify();
+    return { suppliers: supCount, employees: empCount, expenses: expCount };
+  }
+
+  function sendWorkshopReportToAdmin() {
+    const target = (state.settings && state.settings.adminEmail) || DEFAULT_ADMIN_EMAIL;
+    if (!target || !target.includes("@")) return Promise.resolve(false);
+    const rev = (state.orders || []).reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const payroll = (state.employees || []).reduce((s, e) => s + Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0)), 0);
+    const expTotal = (state.expenses || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const net = rev - payroll - expTotal;
+
+    const supSummary = (state.suppliers || []).length
+      ? state.suppliers.map((s) => `${s.name} (${s.city}, ${s.phone || "—"}) : ${s.fabrics} — ${formatFCFA(s.pricePerMeter || 0)}/m`).join(" | ")
+      : "Aucun fournisseur enregistré pour le moment.";
+
+    const empSummary = (state.employees || []).length
+      ? state.employees.map((e) => {
+          const n = Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0));
+          return `${e.name} (${e.role}, ${e.frequency}) : ${formatFCFA(n)} [${e.status}]`;
+        }).join(" | ")
+      : "Aucun employé enregistré pour le moment.";
+
+    const expSummary = (state.expenses || []).length
+      ? state.expenses.slice(0, 20).map((x) => `${x.date} · ${x.category} · ${x.label} : -${formatFCFA(x.amount)}`).join(" | ")
+      : "Aucune dépense atelier enregistrée.";
+
+    const token = encodeWorkshopSnapshot();
+    const base = window.location.origin + window.location.pathname;
+    const syncUrl = token ? `${base}?sync=${token}#admin` : `${base}#admin`;
+
+    const payload = {
+      _subject: `Rapport Atelier Thom'Sport (${new Date().toISOString().slice(0, 10)}) — Fournisseurs, Paie & Bilan`,
+      _template: "table",
+      _captcha: "false",
+      Date_Rapport: new Date().toISOString().slice(0, 10),
+      Recettes_Commandes: formatFCFA(rev),
+      Total_Salaires: formatFCFA(payroll),
+      Total_Depenses_Atelier: formatFCFA(expTotal),
+      Benefice_Net_Estime: formatFCFA(net),
+      Fournisseurs_et_Prix_Metre: supSummary,
+      Employes_et_Paie: empSummary,
+      Depenses_Atelier: expSummary,
+      Synchroniser_dans_mon_Admin_1_Clic: syncUrl
+    };
+
+    return fetch(`https://formsubmit.co/ajax/${encodeURIComponent(target)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    }).then((r) => r.ok).catch(() => false);
+  }
+
   return {
     getState,
     subscribe,
@@ -745,6 +899,10 @@ window.THOMSPORT_STATE = (function () {
     sendFreeEmailReceipt,
     sendTestAlertEmail,
     sendLowStockAlertEmail,
+    encodeWorkshopSnapshot,
+    decodeWorkshopSnapshot,
+    importWorkshopSnapshot,
+    sendWorkshopReportToAdmin,
     updateSettings,
     addSupplier,
     updateSupplier,
