@@ -1,33 +1,12 @@
 window.THOMSPORT_STATE = (function () {
-  const STORAGE_KEY = "thomsport_collection_v6";
+  const STORAGE_KEY = "thomsport_collection_v7";
   const D = window.THOMSPORT_DATA;
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
-  const DEFAULT_SUPPLIERS = [
-    {
-      id: "SUP-01",
-      name: "Grossiste Tissus Sport & Travail (Douala)",
-      city: "Douala · Marché Mboppi",
-      phone: "+237 6XX XX XX XX",
-      fabrics: "Tissu Grim, Maillot Piqué, Lisse, Moulant, Tissu Polo",
-      pricePerMeter: 2500,
-      leadTime: "24 à 48h",
-      notes: "Modifiez ce contact avec le vrai numéro de votre grossiste tissus."
-    },
-    {
-      id: "SUP-02",
-      name: "Fournisseur Coton, Fils & Flocage (Yaoundé / Douala)",
-      city: "Douala / Yaoundé",
-      phone: "+237 6XX XX XX XX",
-      fabrics: "Coton Jogging, Coton Sous-Vêtements, Fil Broderie, Vinyle Flex",
-      pricePerMeter: 2200,
-      leadTime: "24 à 72h",
-      notes: "Fournitures d'atelier et rouleaux coton."
-    }
-  ];
+  const DEFAULT_SUPPLIERS = [];
 
   const DEFAULT_ADMIN_EMAIL = "tomspot.entreprise@gmail.com";
 
@@ -59,7 +38,7 @@ window.THOMSPORT_STATE = (function () {
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-        suppliers: Array.isArray(parsed.suppliers) && parsed.suppliers.length ? parsed.suppliers : def.suppliers,
+        suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : def.suppliers,
         settings: parsed.settings && typeof parsed.settings === "object"
           ? {
               adminEmail: String(parsed.settings.adminEmail || DEFAULT_ADMIN_EMAIL),
@@ -218,7 +197,7 @@ window.THOMSPORT_STATE = (function () {
   }
 
   function createOrder(orderData) {
-    const nextNum = 104 + state.orders.length + 1;
+    const nextNum = String(state.orders.length + 1).padStart(3, "0");
     const now = new Date();
     const order = {
       id: "CMD-2026-" + nextNum,

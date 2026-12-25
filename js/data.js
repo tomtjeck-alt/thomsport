@@ -540,65 +540,7 @@ window.THOMSPORT_DATA = (function () {
     }
   ];
 
-  const INITIAL_ORDERS = [
-    {
-      id: "CMD-2026-104",
-      date: "2026-12-21",
-      customer: "Client Entreprise Douala",
-      phone: "+237 6XX XX XX XX",
-      profile: "Entreprise",
-      productId: "TS-TR-010",
-      productName: "Tenue de Travail Haute Visibilité",
-      complexity: "complex",
-      fabricId: "grim",
-      fabricName: "Tissu Grim",
-      marking: "broderie",
-      qty: 20,
-      sizeNotes: "5x M, 8x L, 5x XL, 2x XXL",
-      color: "Bleu Nuit / Fluo",
-      total: 530000,
-      status: "En couture",
-      notes: "Broderie Thom'Sport poitrine + dos, bandes haute visibilité."
-    },
-    {
-      id: "CMD-2026-105",
-      date: "2026-12-22",
-      customer: "Client Santé Yaoundé",
-      phone: "+237 6XX XX XX XX",
-      profile: "Entreprise",
-      productId: "TS-TR-013",
-      productName: "Blouse de Travail Professionnelle",
-      complexity: "simple",
-      fabricId: "grim",
-      fabricName: "Tissu Grim",
-      marking: "broderie",
-      qty: 15,
-      sizeNotes: "4x S, 6x M, 5x L",
-      color: "Bleu Nuit / Orange",
-      total: 187500,
-      status: "Reçue",
-      notes: "Modèle simple + broderie poche poitrine Thom'Sport."
-    },
-    {
-      id: "CMD-2026-106",
-      date: "2026-12-22",
-      customer: "Club Basket & Handball Bafoussam",
-      phone: "+237 6XX XX XX XX",
-      profile: "Club Sportif",
-      productId: "TS-BK-020",
-      productName: "Ensemble Maillot de Basket (Débardeur + Short)",
-      complexity: "complex",
-      fabricId: "maillot-pique",
-      fabricName: "Maillot Piqué",
-      marking: "flocage",
-      qty: 25,
-      sizeNotes: "Numéros 1 à 25, tailles S à XL",
-      color: "Bleu Nuit / Orange",
-      total: 400000,
-      status: "Flocage / Broderie",
-      notes: "Tissu maillot piqué + flocage numéros avant et dos."
-    }
-  ];
+  const INITIAL_ORDERS = [];
 
   const AUTH_HASHES = {
     admin: "d9a9e4e938780b5e6a89f1c315ba4bd3959e49c3da1ca32dce3d90061781f45f",
@@ -632,22 +574,7 @@ window.THOMSPORT_DATA = (function () {
     "À la pièce"
   ];
 
-  const INITIAL_EMPLOYEES = [
-    {
-      id: "EMP-01",
-      name: "Employé Atelier 1 (Exemple)",
-      role: "Couturier / Couturière",
-      phone: "+237 6XX XX XX XX",
-      frequency: "Par semaine",
-      amount: 25000,
-      bonus: 0,
-      advance: 0,
-      payMethod: "Espèces",
-      status: "En attente",
-      lastPaidDate: "",
-      notes: "Modifiez ou supprimez cet exemple, puis cliquez sur + Ajouter un employé."
-    }
-  ];
+  const INITIAL_EMPLOYEES = [];
 
   return {
     WHATSAPP_NUMBER,

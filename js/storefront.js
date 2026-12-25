@@ -2021,7 +2021,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       const ref = document.getElementById("track-order-input").value.trim().toUpperCase();
       const found = S.getState().orders.find((o) => o.id.toUpperCase() === ref);
       if (!found) {
-        result.innerHTML = `<div style="padding:12px;border-radius:9px;background:var(--red-soft);color:var(--red);font-size:0.86rem;">Aucune commande trouvée avec la référence <strong>${esc(ref)}</strong>. Essayez par exemple <strong>CMD-2026-104</strong>.</div>`;
+        result.innerHTML = `<div style="padding:12px;border-radius:9px;background:var(--red-soft);color:var(--red);font-size:0.86rem;">Aucune commande trouvée avec la référence <strong>${esc(ref)}</strong>. Vérifiez le numéro inscrit sur votre Reçu Officiel Thom'Sport.</div>`;
         return;
       }
       const stepIdx = D.ORDER_STATUSES.indexOf(found.status);
