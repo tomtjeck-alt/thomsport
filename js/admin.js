@@ -156,7 +156,7 @@ window.THOMSPORT_ADMIN = (function () {
     else if (activeTab === "suppliers") renderSuppliersAndRestock(body);
     else if (activeTab === "prices") renderPricesAndPhotos(body);
     else if (activeTab === "employees") window.THOMSPORT_PRODUCTION.mountEmployeesManager(body);
-    else if (activeTab === "finance") window.THOMSPORT_PRODUCTION.mountFinanceAndArchives(body);
+    else if (activeTab === "finance") window.THOMSPORT_PRODUCTION.mountFinanceAndArchives(body, { isAdmin: true });
     else if (activeTab === "receipts") renderReceiptsAndSync(body);
     else if (activeTab === "devis") window.THOMSPORT_STOREFRONT.mountInternalQuoteBuilder(body, "admin", "Devis Administrateur");
     else renderOrders(body);

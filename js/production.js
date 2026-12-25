@@ -579,13 +579,21 @@ window.THOMSPORT_PRODUCTION = (function () {
     return diffMs <= days * 24 * 60 * 60 * 1000;
   }
 
-  function printFinancialReport(periodLabel, orders, employees, expenses) {
+  function printFinancialReport(periodLabel, orders, employees, expenses, isAdmin) {
     const win = window.open("", "_blank", "width=940,height=740");
     if (!win) { S.showToast("Autorisez les pop-ups pour imprimer le bilan financier."); return; }
+    const st = S.getState();
+    const set = st.settings || { adminSharePct: 30, adminShareBase: "net", cadRate: 440 };
     const rev = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
     const payroll = employees.reduce((s, e) => s + Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0)), 0);
     const expTotal = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
     const net = rev - payroll - expTotal;
+    const baseAmt = set.adminShareBase === "revenue" ? rev : Math.max(0, net);
+    const pct = Math.min(100, Math.max(0, Number(set.adminSharePct ?? 30)));
+    const rate = Math.max(100, Number(set.cadRate || 440));
+    const adminFcfa = Math.round(baseAmt * (pct / 100));
+    const adminCad = (adminFcfa / rate).toFixed(2);
+    const tomFcfa = Math.max(0, baseAmt - adminFcfa);
     win.document.write(`<!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><title>Bilan Financier — Thom'Sport COLLECTION</title>
 <style>
@@ -595,6 +603,7 @@ window.THOMSPORT_PRODUCTION = (function () {
   .kpi { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; }
   .kpi small { color:#64748b; display:block; font-size:11px; text-transform:uppercase; }
   .kpi strong { font-size:16px; color:#071226; }
+  .share-box { border:2px solid #ff6b00; background:#fff7ed; border-radius:8px; padding:12px 14px; margin-bottom:18px; display:flex; justify-content:space-between; gap:14px; }
   h3 { margin:18px 0 8px; color:#071226; }
   table { width:100%; border-collapse:collapse; margin-bottom:14px; }
   th, td { border:1px solid #cbd5e1; padding:7px 9px; text-align:left; }
@@ -610,6 +619,12 @@ window.THOMSPORT_PRODUCTION = (function () {
     <div class="kpi"><small>Dépenses Atelier</small><strong>-${S.formatFCFA(expTotal)}</strong></div>
     <div class="kpi"><small>Solde Net Estimé</small><strong style="color:${net >= 0 ? "#15803d" : "#b91c1c"};">${S.formatFCFA(net)}</strong></div>
   </div>
+  ${isAdmin ? `
+  <div class="share-box">
+    <div><strong>Part Administrateur (${pct} % sur ${set.adminShareBase === "revenue" ? "Recettes" : "Bénéfice Net"}) :</strong><br/><span style="font-size:18px;font-weight:800;color:#ff6b00;">${S.formatFCFA(adminFcfa)}</span> <span style="font-weight:700;color:#15803d;">(≈ ${adminCad} $ CAD · taux ${rate} FCFA)</span></div>
+    <div style="text-align:right;"><strong>Part Atelier / Tom (${100 - pct} %) :</strong><br/><span style="font-size:17px;font-weight:800;">${S.formatFCFA(tomFcfa)}</span></div>
+  </div>
+  ` : ""}
   <h3>Commandes (${orders.length})</h3>
   <table>
     <thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Article</th><th>Qté</th><th>Statut</th><th>Montant</th></tr></thead>
@@ -655,8 +670,10 @@ window.THOMSPORT_PRODUCTION = (function () {
     S.showToast("Bilan Excel (CSV) téléchargé !");
   }
 
-  function mountFinanceAndArchives(el) {
+  function mountFinanceAndArchives(el, opts) {
+    const isAdmin = Boolean(opts && opts.isAdmin);
     const st = S.getState();
+    const set = st.settings || { adminSharePct: 30, adminShareBase: "net", cadRate: 440 };
     const days = financePeriod === "week" ? 7 : financePeriod === "month" ? 30 : 0;
     const periodLabel = financePeriod === "week" ? "7 derniers jours (Semaine)" : financePeriod === "month" ? "30 derniers jours (Mois)" : "Toutes périodes";
 
@@ -668,6 +685,14 @@ window.THOMSPORT_PRODUCTION = (function () {
     const totalPayroll = employees.reduce((s, e) => s + Math.max(0, (Number(e.amount) || 0) + (Number(e.bonus) || 0) - (Number(e.advance) || 0)), 0);
     const totalExpenses = periodExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
     const netBalance = totalRevenue - totalPayroll - totalExpenses;
+
+    const sharePct = Math.min(100, Math.max(0, Number(set.adminSharePct ?? 30)));
+    const shareBase = set.adminShareBase === "revenue" ? "revenue" : "net";
+    const cadRate = Math.max(100, Number(set.cadRate || 440));
+    const calcBaseAmt = shareBase === "revenue" ? totalRevenue : Math.max(0, netBalance);
+    const adminShareFcfa = Math.round(calcBaseAmt * (sharePct / 100));
+    const adminShareCad = (adminShareFcfa / cadRate).toFixed(2);
+    const tomShareFcfa = Math.max(0, calcBaseAmt - adminShareFcfa);
 
     const allOrders = st.orders || [];
     const filteredOrders = archiveFilter === "archived"
@@ -711,6 +736,41 @@ window.THOMSPORT_PRODUCTION = (function () {
           <div class="kpi-sub">Recettes − Salaires − Dépenses</div>
         </div>
       </div>
+
+      ${isAdmin ? `
+      <div class="card" style="padding:18px 20px;margin-bottom:18px;border:2px solid rgba(255,107,0,0.35);background:linear-gradient(135deg,#ffffff 0%,#fff7ed 100%);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);">Ma Part Administrateur Automatique (FCFA &amp; $ CAD)</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Calculée automatiquement à chaque vente et incluse dans votre Bilan PDF (visible uniquement par vous).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label style="font-size:0.78rem;font-weight:700;color:var(--navy);">Ma part (%)
+              <input type="number" id="adm-share-pct" min="0" max="100" step="1" class="inline-input inline-input-sm" style="width:66px;margin-left:4px;" value="${sharePct}" />
+            </label>
+            <select id="adm-share-base" class="inline-input" style="width:150px;">
+              <option value="net" ${shareBase === "net" ? "selected" : ""}>Sur Bénéfice Net</option>
+              <option value="revenue" ${shareBase === "revenue" ? "selected" : ""}>Sur Recettes Totales</option>
+            </select>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--navy);">1 $ CAD =
+              <input type="number" id="adm-cad-rate" min="100" max="2000" step="5" class="inline-input inline-input-sm" style="width:74px;margin-left:4px;" value="${cadRate}" /> FCFA
+            </label>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:0.74rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);">Ma Part Administrateur (${sharePct} %)</div>
+            <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--orange-hover);margin-top:4px;">${S.formatFCFA(adminShareFcfa)}</div>
+            <div style="font-size:0.9rem;font-weight:800;color:var(--green);">≈ ${adminShareCad} $ CAD</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:0.74rem;text-transform:uppercase;font-weight:800;color:var(--text-muted);">Part Atelier / Tom (${100 - sharePct} %)</div>
+            <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--navy);margin-top:4px;">${S.formatFCFA(tomShareFcfa)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Base : ${shareBase === "revenue" ? "Recettes" : "Bénéfice Net"} (${periodLabel})</div>
+          </div>
+        </div>
+      </div>
+      ` : ""}
 
       <div class="card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -822,19 +882,28 @@ window.THOMSPORT_PRODUCTION = (function () {
     el.querySelectorAll("[data-fin-period]").forEach((b) => {
       b.addEventListener("click", () => {
         financePeriod = b.getAttribute("data-fin-period");
-        mountFinanceAndArchives(el);
+        mountFinanceAndArchives(el, opts);
       });
     });
 
     el.querySelectorAll("[data-arch-filter]").forEach((b) => {
       b.addEventListener("click", () => {
         archiveFilter = b.getAttribute("data-arch-filter");
-        mountFinanceAndArchives(el);
+        mountFinanceAndArchives(el, opts);
       });
     });
 
+    if (isAdmin) {
+      const pctInp = document.getElementById("adm-share-pct");
+      const baseSel = document.getElementById("adm-share-base");
+      const rateInp = document.getElementById("adm-cad-rate");
+      if (pctInp) pctInp.addEventListener("change", () => { S.updateSettings({ adminSharePct: pctInp.value }); S.showToast(`Part Administrateur : ${pctInp.value} %`); });
+      if (baseSel) baseSel.addEventListener("change", () => { S.updateSettings({ adminShareBase: baseSel.value }); S.showToast("Base de calcul mise à jour"); });
+      if (rateInp) rateInp.addEventListener("change", () => { S.updateSettings({ cadRate: rateInp.value }); S.showToast(`Taux CAD mis à jour (${rateInp.value} FCFA)`); });
+    }
+
     document.getElementById("print-finance-pdf-btn").addEventListener("click", () => {
-      printFinancialReport(periodLabel, periodOrders, employees, periodExpenses);
+      printFinancialReport(periodLabel, periodOrders, employees, periodExpenses, isAdmin);
     });
 
     document.getElementById("export-finance-csv-btn").addEventListener("click", () => {
@@ -843,7 +912,7 @@ window.THOMSPORT_PRODUCTION = (function () {
 
     document.getElementById("toggle-add-exp-btn").addEventListener("click", () => {
       showAddExpForm = !showAddExpForm;
-      mountFinanceAndArchives(el);
+      mountFinanceAndArchives(el, opts);
     });
 
     const expForm = document.getElementById("add-expense-form");

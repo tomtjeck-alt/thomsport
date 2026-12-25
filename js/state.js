@@ -18,7 +18,15 @@ window.THOMSPORT_STATE = (function () {
       employees: clone(D.INITIAL_EMPLOYEES || []),
       expenses: [],
       suppliers: clone(DEFAULT_SUPPLIERS),
-      settings: { adminEmail: DEFAULT_ADMIN_EMAIL, tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
+      settings: {
+        adminEmail: DEFAULT_ADMIN_EMAIL,
+        tomEmail: "",
+        alertOnOrder: true,
+        alertOnLowStock: true,
+        adminSharePct: 30,
+        adminShareBase: "net",
+        cadRate: 440
+      },
       cart: [],
       wishlist: [],
       promoCode: "",
@@ -62,9 +70,20 @@ window.THOMSPORT_STATE = (function () {
               adminEmail: String(parsed.settings.adminEmail || DEFAULT_ADMIN_EMAIL),
               tomEmail: String(parsed.settings.tomEmail || ""),
               alertOnOrder: parsed.settings.alertOnOrder !== false,
-              alertOnLowStock: parsed.settings.alertOnLowStock !== false
+              alertOnLowStock: parsed.settings.alertOnLowStock !== false,
+              adminSharePct: Math.min(100, Math.max(0, Number(parsed.settings.adminSharePct ?? 30))),
+              adminShareBase: parsed.settings.adminShareBase === "revenue" ? "revenue" : "net",
+              cadRate: Math.max(100, Number(parsed.settings.cadRate || 440))
             }
-          : { adminEmail: DEFAULT_ADMIN_EMAIL, tomEmail: "", alertOnOrder: true, alertOnLowStock: true },
+          : {
+              adminEmail: DEFAULT_ADMIN_EMAIL,
+              tomEmail: "",
+              alertOnOrder: true,
+              alertOnLowStock: true,
+              adminSharePct: 30,
+              adminShareBase: "net",
+              cadRate: 440
+            },
         cart: Array.isArray(parsed.cart) ? parsed.cart : [],
         wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
         promoCode: typeof parsed.promoCode === "string" ? parsed.promoCode : "",
@@ -530,11 +549,14 @@ window.THOMSPORT_STATE = (function () {
   }
 
   function updateSettings(patch) {
-    if (!state.settings) state.settings = { adminEmail: "", tomEmail: "", alertOnOrder: true, alertOnLowStock: true };
+    if (!state.settings) state.settings = { adminEmail: DEFAULT_ADMIN_EMAIL, tomEmail: "", alertOnOrder: true, alertOnLowStock: true, adminSharePct: 30, adminShareBase: "net", cadRate: 440 };
     if (patch.adminEmail !== undefined) state.settings.adminEmail = String(patch.adminEmail || "").trim();
     if (patch.tomEmail !== undefined) state.settings.tomEmail = String(patch.tomEmail || "").trim();
     if (patch.alertOnOrder !== undefined) state.settings.alertOnOrder = Boolean(patch.alertOnOrder);
     if (patch.alertOnLowStock !== undefined) state.settings.alertOnLowStock = Boolean(patch.alertOnLowStock);
+    if (patch.adminSharePct !== undefined) state.settings.adminSharePct = Math.min(100, Math.max(0, Number(patch.adminSharePct) || 0));
+    if (patch.adminShareBase !== undefined) state.settings.adminShareBase = patch.adminShareBase === "revenue" ? "revenue" : "net";
+    if (patch.cadRate !== undefined) state.settings.cadRate = Math.max(100, Number(patch.cadRate) || 440);
     notify();
   }
 
@@ -680,6 +702,10 @@ window.THOMSPORT_STATE = (function () {
     if (!target || !target.includes("@")) return Promise.resolve(false);
     const urls = buildReceiptShareUrls(order);
     const ccList = [tomEmail, order.email].filter((m) => m && m.includes("@") && m !== target);
+    const sharePct = Math.max(0, Math.min(100, Number(state.settings && state.settings.adminSharePct != null ? state.settings.adminSharePct : 30)));
+    const cadRate = Math.max(1, Number(state.settings && state.settings.cadRate ? state.settings.cadRate : 440));
+    const estAdminFcfa = Math.round((Number(order.total) || 0) * (sharePct / 100));
+    const estAdminCad = (estAdminFcfa / cadRate).toFixed(2);
     const payload = {
       _subject: `Reçu Officiel Thom'Sport ${order.id} — ${order.customer} (${formatFCFA(order.total)})`,
       _template: "table",
@@ -694,6 +720,7 @@ window.THOMSPORT_STATE = (function () {
       Paiement: order.paymentMethod || "MTN MoMo / Orange Money",
       Delai: order.deliveryLabel || "Selon atelier",
       Total: formatFCFA(order.total),
+      Part_Admin_Estimee: `${formatFCFA(estAdminFcfa)} (≈ ${estAdminCad} $ CAD à ${sharePct}%)`,
       Lien_Atelier_Tom: urls.tomSyncUrl,
       Lien_Admin_Letricia: urls.adminSyncUrl,
       Lien_Recu_Client: urls.clientUrl
