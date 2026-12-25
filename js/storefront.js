@@ -1811,7 +1811,7 @@ window.THOMSPORT_STOREFRONT = (function () {
       {
         name: "Dr. Mireille K.",
         role: "Clinique & Laboratoire · Kribi",
-        text: "Blouses professionnelles et tabliers sur mesure livrés en 48h. Le catalogue tissus grand format nous a permis de choisir exactement la bonne matière."
+        text: "Blouses professionnelles et tabliers sur mesure livrés en 3 jours. Le catalogue tissus grand format nous a permis de choisir exactement la bonne matière."
       }
     ];
 
