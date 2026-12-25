@@ -68,9 +68,26 @@ window.THOMSPORT_STATE = (function () {
     }
   }
 
-  function notify() {
+  let autoReportTimer = null;
+  let lastAutoReportAction = "";
+
+  function scheduleAutoReportFromTom(actionLabel) {
+    try {
+      if ((window.location.hash || "").toLowerCase() !== "#production") return;
+      if (sessionStorage.getItem("thomsport_prod_ok") !== "1") return;
+      lastAutoReportAction = actionLabel || "Modification dans l'Atelier";
+      if (autoReportTimer) clearTimeout(autoReportTimer);
+      autoReportTimer = setTimeout(() => {
+        autoReportTimer = null;
+        sendWorkshopReportToAdmin(lastAutoReportAction);
+      }, 8000);
+    } catch (_) {}
+  }
+
+  function notify(tomActionLabel) {
     save();
     listeners.forEach((fn) => fn(state));
+    if (tomActionLabel) scheduleAutoReportFromTom(tomActionLabel);
   }
 
   function subscribe(fn) {
@@ -216,7 +233,7 @@ window.THOMSPORT_STATE = (function () {
     const order = state.orders.find((o) => o.id === orderId);
     if (!order) return;
     order.status = newStatus;
-    notify();
+    notify(`Commande ${order.id} passée à : ${newStatus}`);
   }
 
   function updateProductPrice(productId, simplePrice, complexExtra) {
@@ -305,7 +322,7 @@ window.THOMSPORT_STATE = (function () {
     if (typeof rolls !== "undefined") {
       f.rolls = Math.max(0, Math.round(Number(rolls) || 0));
     }
-    notify();
+    notify(`Stock tissu modifié : ${f.name} (${f.metersAvailable} m)`);
   }
 
   function resetAllData() {
@@ -436,7 +453,7 @@ window.THOMSPORT_STATE = (function () {
       notes: String(empData.notes || "").trim()
     };
     state.employees.push(emp);
-    notify();
+    notify("Nouvel employé enregistré");
     return emp;
   }
 
@@ -456,14 +473,14 @@ window.THOMSPORT_STATE = (function () {
       emp.status = patch.status;
       if (patch.status === "Payé") emp.lastPaidDate = new Date().toISOString().slice(0, 10);
     }
-    notify();
+    notify("Salaire / Employé mis à jour");
   }
 
   function deleteEmployee(empId) {
     const idx = state.employees.findIndex((e) => e.id === empId);
     if (idx === -1) return;
     state.employees.splice(idx, 1);
-    notify();
+    notify("Employé supprimé");
   }
 
   function addExpense(expData) {
@@ -475,7 +492,7 @@ window.THOMSPORT_STATE = (function () {
       amount: Math.max(0, Math.round(Number(expData.amount) || 0))
     };
     state.expenses.unshift(exp);
-    notify();
+    notify("Nouvelle dépense atelier enregistrée");
     return exp;
   }
 
@@ -483,7 +500,7 @@ window.THOMSPORT_STATE = (function () {
     const idx = state.expenses.findIndex((e) => e.id === expId);
     if (idx === -1) return;
     state.expenses.splice(idx, 1);
-    notify();
+    notify("Dépense atelier supprimée");
   }
 
   function toggleOrderArchive(orderId) {
@@ -491,7 +508,7 @@ window.THOMSPORT_STATE = (function () {
     if (!o) return;
     o.archived = !o.archived;
     if (o.archived) o.status = "Livrée";
-    notify();
+    notify("Statut d'archive commande mis à jour");
   }
 
   function updateSettings(patch) {
@@ -515,7 +532,7 @@ window.THOMSPORT_STATE = (function () {
       notes: String(data.notes || "").trim()
     };
     state.suppliers.unshift(sup);
-    notify();
+    notify("Nouveau fournisseur & prix tissu ajouté");
     return sup;
   }
 
@@ -529,14 +546,14 @@ window.THOMSPORT_STATE = (function () {
     if (patch.pricePerMeter !== undefined) sup.pricePerMeter = Math.max(0, Math.round(Number(patch.pricePerMeter) || 0));
     if (patch.leadTime !== undefined) sup.leadTime = String(patch.leadTime).trim();
     if (patch.notes !== undefined) sup.notes = String(patch.notes).trim();
-    notify();
+    notify("Prix / contact fournisseur modifié");
   }
 
   function deleteSupplier(supId) {
     const idx = (state.suppliers || []).findIndex((s) => s.id === supId);
     if (idx === -1) return;
     state.suppliers.splice(idx, 1);
-    notify();
+    notify("Fournisseur supprimé");
   }
 
   function importOrderIfMissing(raw) {
@@ -823,7 +840,8 @@ window.THOMSPORT_STATE = (function () {
     return { suppliers: supCount, employees: empCount, expenses: expCount };
   }
 
-  function sendWorkshopReportToAdmin() {
+  function sendWorkshopReportToAdmin(reason) {
+    if (autoReportTimer) { clearTimeout(autoReportTimer); autoReportTimer = null; }
     const target = (state.settings && state.settings.adminEmail) || DEFAULT_ADMIN_EMAIL;
     if (!target || !target.includes("@")) return Promise.resolve(false);
     const rev = (state.orders || []).reduce((s, o) => s + (Number(o.total) || 0), 0);
@@ -849,11 +867,13 @@ window.THOMSPORT_STATE = (function () {
     const token = encodeWorkshopSnapshot();
     const base = window.location.origin + window.location.pathname;
     const syncUrl = token ? `${base}?sync=${token}#admin` : `${base}#admin`;
+    const motif = reason || "Rapport envoyé manuellement par l'Atelier";
 
     const payload = {
-      _subject: `Rapport Atelier Thom'Sport (${new Date().toISOString().slice(0, 10)}) — Fournisseurs, Paie & Bilan`,
+      _subject: `Atelier Thom'Sport (${new Date().toISOString().slice(0, 10)}) — ${motif}`,
       _template: "table",
       _captcha: "false",
+      Action_Atelier: motif,
       Date_Rapport: new Date().toISOString().slice(0, 10),
       Recettes_Commandes: formatFCFA(rev),
       Total_Salaires: formatFCFA(payroll),
