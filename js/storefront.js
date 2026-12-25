@@ -644,7 +644,10 @@ window.THOMSPORT_STOREFRONT = (function () {
           <div class="summary-row" style="font-size:0.82rem;color:var(--orange-hover);margin-bottom:3px;"><dt>Délai estimé</dt><dd><strong>${esc(cartDelivery.label)}</strong></dd></div>
           <div class="summary-row" style="font-size:0.86rem;margin-bottom:3px;"><dt>Sous-total</dt><dd>${S.formatFCFA(subtotal)}</dd></div>
           ${promoRate > 0 ? `<div class="summary-row" style="font-size:0.86rem;color:var(--green);margin-bottom:3px;"><dt>Promo ${esc(st.promoCode)} (-15%)</dt><dd>-${S.formatFCFA(promoAmount)}</dd></div>` : ""}
-          <div class="summary-row summary-total" style="margin-bottom:10px;"><dt>Total à payer</dt><dd>${S.formatFCFA(finalTotal)}</dd></div>
+          <div class="summary-row summary-total" style="margin-bottom:8px;"><dt>Total à payer</dt><dd>${S.formatFCFA(finalTotal)}</dd></div>
+          <div style="background:#fff7ed;border:1px solid rgba(255,107,0,0.3);border-radius:8px;padding:7px 9px;font-size:0.74rem;color:var(--navy);margin-bottom:8px;line-height:1.35;">
+            <strong>Paiement simple :</strong> validez pour obtenir votre Reçu Officiel, puis faites le dépôt <strong>MTN MoMo (*126#)</strong> ou <strong>Orange Money (#150#)</strong> au <strong>+237 698 100 782</strong> et envoyez la preuve sur WhatsApp.
+          </div>
           <div style="display:flex;flex-direction:column;gap:7px;">
             <button type="button" class="btn btn-primary" id="checkout-order-btn">Valider &amp; Afficher mon Reçu Officiel</button>
             <button type="button" class="btn btn-whatsapp btn-sm" id="checkout-wa-btn">Envoyer directement par WhatsApp</button>
@@ -1986,9 +1989,14 @@ window.THOMSPORT_STOREFRONT = (function () {
           </div>
         </div>
 
-        <div style="background:#fff7ed;border:1px solid rgba(255,107,0,0.3);border-radius:9px;padding:10px 12px;font-size:0.78rem;color:var(--navy);margin-bottom:14px;">
-          <strong>Dépôt MTN MoMo / Orange Money :</strong> +237 698 100 782<br />
-          <span style="color:var(--text-muted);">Faites une <strong>capture d'écran</strong> de ce reçu ou cliquez ci-dessous pour le télécharger en PDF et l'envoyer à l'Atelier.</span>
+        <div style="background:#fff7ed;border:1px solid rgba(255,107,0,0.35);border-radius:10px;padding:12px 13px;font-size:0.79rem;color:var(--navy);margin-bottom:14px;line-height:1.45;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="color:#c2410c;">Comment régler votre commande :</strong>
+            <button type="button" class="btn btn-outline btn-sm" id="rcpt-copy-momo" style="padding:3px 9px;font-size:0.74rem;">Copier : 698 100 782</button>
+          </div>
+          <div><strong>1.</strong> Faites votre dépôt <strong>MTN MoMo (*126#)</strong> ou <strong>Orange Money (#150#)</strong> au <strong>+237 698 100 782</strong>.</div>
+          <div><strong>2.</strong> Faites une <strong>capture d'écran</strong> de ce reçu (ou téléchargez le PDF).</div>
+          <div><strong>3.</strong> Envoyez le reçu + la preuve de dépôt sur <strong>WhatsApp</strong> ci-dessous pour lancer la couture immédiatement !</div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -1999,6 +2007,10 @@ window.THOMSPORT_STOREFRONT = (function () {
       </div>
     `;
 
+    document.getElementById("rcpt-copy-momo").addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText("698100782").catch(() => {});
+      S.showToast("Numéro Mobile Money 698 100 782 copié !");
+    });
     document.getElementById("rcpt-pdf-btn").addEventListener("click", () => printOrderProforma(order));
     document.getElementById("rcpt-wa-btn").addEventListener("click", () => {
       const msg = `REÇU OFFICIEL THOM'SPORT\nRéf : ${order.id}\nDate : ${order.date} ${order.receiptTime || ""}\nClient : ${order.customer} (${order.phone || ""})\nArticle : ${order.qty}x ${order.productName} (${order.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"})\nTissu : ${order.fabricName || "Standard"}\nPaiement : ${order.paymentMethod || "MTN MoMo / OM"}\nTotal : ${S.formatFCFA(order.total)}\n\nEnregistrer dans Atelier Tom (1 clic) : ${urls.tomSyncUrl}`;
