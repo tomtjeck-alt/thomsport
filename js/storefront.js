@@ -1999,8 +1999,8 @@ window.THOMSPORT_STOREFRONT = (function () {
         </div>
 
         <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-whatsapp btn-lg" id="rcpt-wa-btn">Envoyer mon Reçu &amp; Preuve sur WhatsApp</button>
           <button type="button" class="btn btn-primary" id="rcpt-pdf-btn">Télécharger / Imprimer le Reçu (PDF)</button>
-          <button type="button" class="btn btn-whatsapp" id="rcpt-wa-btn">Envoyer ce Reçu à Tom sur WhatsApp</button>
           <button type="button" class="btn btn-outline btn-sm" id="rcpt-copy-btn">Copier le lien officiel du Reçu</button>
         </div>
       </div>
