@@ -32,8 +32,15 @@ window.THOMSPORT_STATE = (function () {
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
       const def = createDefaultState();
+      const loadedProducts = Array.isArray(parsed.products) && parsed.products.length ? parsed.products : def.products;
+      loadedProducts.forEach((lp) => {
+        const dp = def.products.find((x) => x.id === lp.id);
+        if (dp && typeof lp.image === "string" && lp.image.startsWith("assets/images/")) {
+          lp.image = dp.image;
+        }
+      });
       return {
-        products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : def.products,
+        products: loadedProducts,
         fabrics: Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics,
         orders: Array.isArray(parsed.orders) ? parsed.orders : def.orders,
         employees: Array.isArray(parsed.employees) ? parsed.employees : def.employees,
