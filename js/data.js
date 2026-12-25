@@ -190,7 +190,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Combinaison coupe standard en tissu Grim, zip frontal et 2 poches poitrine.",
       complexDesc: "Finition Haute Visibilité Thom'Sport avec bandes rétroréfléchissantes cousues, poches cargo passepoilées et renforts genoux.",
       fabrics: ["grim", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Bleu Royal / Fluo", "Bleu Ciel / Marine", "Noir / Orange", "Kaki / Noir", "Gris Anthracite / Fluo", "Blanc / Marine", "Vert Forêt / Or", "Rouge / Noir", "Bordeaux / Or"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Gris", "Blanc", "Kaki", "Vert", "Rouge", "Orange", "Bordeaux", "Marron"],
       sizes: ["S", "M", "L", "XL", "XXL"],
       stock: { S: 8, M: 14, L: 16, XL: 10, XXL: 6 }
     },
@@ -206,7 +206,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Salopette coupe droite tissu Grim avec bretelles réglables et poche bavette.",
       complexDesc: "Salopette renforcée multipoches cargo, liserés orange et bandes réfléchissantes bas de jambes.",
       fabrics: ["grim", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Bleu Royal / Fluo", "Bleu Ciel / Marine", "Noir / Orange", "Kaki / Noir", "Gris Anthracite / Fluo", "Blanc / Marine", "Vert Forêt / Or", "Rouge / Noir", "Bordeaux / Or"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Gris", "Blanc", "Kaki", "Vert", "Rouge", "Orange", "Bordeaux", "Marron"],
       sizes: ["S", "M", "L", "XL", "XXL"],
       stock: { S: 6, M: 12, L: 14, XL: 9, XXL: 5 }
     },
@@ -222,7 +222,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Chasuble standard sans manches à fermeture velcro ou zip simple.",
       complexDesc: "Chasuble pro en tissu Grim ou maille fluo avec bandes réfléchissantes ISO, porte-badge et poches.",
       fabrics: ["grim", "maillot-pique"],
-      colors: ["Jaune Fluo / Bandes Gris", "Orange Fluo / Bandes Gris", "Vert Fluo / Bandes Gris", "Bleu Royal / Bandes Gris", "Rouge / Bandes Gris", "Bleu Nuit / Bandes Gris", "Noir / Bandes Gris"],
+      colors: ["Jaune Fluo", "Orange Fluo", "Vert Fluo", "Bleu Royal", "Rouge", "Bleu Nuit", "Noir"],
       sizes: ["M", "L", "XL", "XXL"],
       stock: { M: 20, L: 25, XL: 18, XXL: 12 }
     },
@@ -238,7 +238,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Blouse manches longues boutonnée, 3 poches droites en tissu Grim ou coton.",
       complexDesc: "Blouse pro bicolore, fermeture sous patte cachée, passepoils contrastés et poches stylos/outils.",
       fabrics: ["grim", "coton-simple", "tissu-polo"],
-      colors: ["Bleu Nuit / Orange", "Bleu Royal / Fluo", "Bleu Ciel / Marine", "Noir / Orange", "Kaki / Noir", "Gris Anthracite / Fluo", "Blanc / Marine", "Vert Forêt / Or", "Rouge / Noir", "Bordeaux / Or"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Gris", "Blanc", "Kaki", "Vert", "Rouge", "Orange", "Bordeaux", "Marron"],
       sizes: ["S", "M", "L", "XL", "XXL"],
       stock: { S: 9, M: 15, L: 14, XL: 10, XXL: 4 }
     },
@@ -254,7 +254,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Tablier bavette coupe classique avec attache cou et taille, 1 poche centrale.",
       complexDesc: "Tablier renforcé tissu Grim ou Toile 600D, double poche outils avec rivets, boucles métal et liseré orange.",
       fabrics: ["grim", "toile-sac", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Bleu Royal / Fluo", "Bleu Ciel / Marine", "Noir / Orange", "Kaki / Noir", "Gris Anthracite / Fluo", "Blanc / Marine", "Vert Forêt / Or", "Rouge / Noir", "Bordeaux / Or"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Gris", "Blanc", "Kaki", "Vert", "Rouge", "Orange", "Bordeaux", "Marron"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 32 }
     },
@@ -270,7 +270,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Chemise corporate unie manches longues ou courtes, col classique, poche poitrine.",
       complexDesc: "Chemise cintrée finition premium : liserés aux couleurs de l'entreprise, col contrasté et broderie.",
       fabrics: ["tissu-polo", "coton-simple", "coton-sous-vetement"],
-      colors: ["Bleu Nuit / Orange", "Bleu Royal / Fluo", "Bleu Ciel / Marine", "Noir / Orange", "Kaki / Noir", "Gris Anthracite / Fluo", "Blanc / Marine", "Vert Forêt / Or", "Rouge / Noir", "Bordeaux / Or"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Gris", "Blanc", "Kaki", "Vert", "Rouge", "Orange", "Bordeaux", "Marron"],
       sizes: ["S", "M", "L", "XL", "XXL"],
       stock: { S: 7, M: 16, L: 18, XL: 11, XXL: 6 }
     },
@@ -286,7 +286,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Chapeau bob coton ou tissu Grim uni avec surpiqûre simple.",
       complexDesc: "Chapeau doublé avec œillets brodés, surpiqûre orange contrastée et logo brodé relief.",
       fabrics: ["grim", "coton-simple", "toile-sac"],
-      colors: ["Bleu Nuit / Orange", "Noir / Or", "Blanc / Marine", "Rouge / Blanc", "Vert Cameroun / Or", "Kaki / Orange", "Bleu Royal / Blanc", "Jaune Or / Noir", "Gris Anthracite / Orange", "Bordeaux / Blanc"],
+      colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 28 }
     },
@@ -302,7 +302,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Chapeau à large bord anti-soleil en tissu Grim ou coton épais.",
       complexDesc: "Large bord avec passepoil orange, œillets d'aération métal, cordon réglable et broderie frontale.",
       fabrics: ["grim", "toile-sac", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Noir / Or", "Blanc / Marine", "Rouge / Blanc", "Vert Cameroun / Or", "Kaki / Orange", "Bleu Royal / Blanc", "Jaune Or / Noir", "Gris Anthracite / Orange", "Bordeaux / Blanc"],
+      colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 24 }
     },
@@ -318,7 +318,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Casquette structurée 6 panneaux unie avec réglage arrière.",
       complexDesc: "Visière sandwich bicolore orange, œillets brodés contrastés et broderie haute densité.",
       fabrics: ["grim", "coton-simple", "tissu-polo"],
-      colors: ["Bleu Nuit / Orange", "Noir / Or", "Blanc / Marine", "Rouge / Blanc", "Vert Cameroun / Or", "Kaki / Orange", "Bleu Royal / Blanc", "Jaune Or / Noir", "Gris Anthracite / Orange", "Bordeaux / Blanc"],
+      colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 34 }
     },
@@ -334,7 +334,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Casquette avant coton et arrière filet respirant unie.",
       complexDesc: "Passepoils contrastés orange sur la calotte et visière sandwich + broderie frontale.",
       fabrics: ["coton-simple", "grim", "tissu-polo"],
-      colors: ["Bleu Nuit / Orange", "Noir / Or", "Blanc / Marine", "Rouge / Blanc", "Vert Cameroun / Or", "Kaki / Orange", "Bleu Royal / Blanc", "Jaune Or / Noir", "Gris Anthracite / Orange", "Bordeaux / Blanc"],
+      colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 26 }
     },
@@ -350,7 +350,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Maillot sport coupe standard uni en maillot piqué, lisse ou moulant.",
       complexDesc: "Découpes raglan bicolores, col V renforcé, empiècements latéraux et finitions match.",
       fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 6, S: 12, M: 18, L: 20, XL: 14, XXL: 8 }
     },
@@ -366,7 +366,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "T-shirt léger col rond uni idéal flocage, événements et écoles.",
       complexDesc: "T-shirt bicolore avec bandes contrastées manches/ourlet et coupe sport ajustée.",
       fabrics: ["coton-sous-vetement", "coton-simple", "maillot-lisse", "maillot-pique"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 10, S: 18, M: 26, L: 24, XL: 15, XXL: 10 }
     },
@@ -382,7 +382,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Polo classique en tissu polo maille piquée avec patte 3 boutons.",
       complexDesc: "Polo bicolore avec col et bas de manches contrastés, poche stylo et finition entreprise.",
       fabrics: ["tissu-polo", "coton-simple"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 5, S: 11, M: 16, L: 16, XL: 12, XXL: 6 }
     },
@@ -398,7 +398,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Veste zippée coupe droite en coton jogging avec 2 poches simples.",
       complexDesc: "Veste de représentation avec bandes manches contrastées, poches zippées et col doublé.",
       fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 3, S: 8, M: 10, L: 12, XL: 8, XXL: 4 }
     },
@@ -414,7 +414,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Pantalon jogging coupe standard taille élastique et cordon.",
       complexDesc: "Coupe fuselée avec bandes latérales contrastées, poches zippées et chevilles resserrées.",
       fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 4, S: 9, M: 12, L: 14, XL: 9, XXL: 5 }
     },
@@ -430,7 +430,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Short léger coupe standard taille élastique.",
       complexDesc: "Short match avec bandes latérales, poches zippées et fentes d'aisance renforcées.",
       fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "interlock"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 6, S: 14, M: 18, L: 18, XL: 12, XXL: 6 }
     },
@@ -446,7 +446,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Ensemble veste + pantalon coupe standard unie.",
       complexDesc: "Ensemble club complet avec bandes contrastées, poches zippées et finitions bicolores.",
       fabrics: ["coton-jogging", "interlock", "scuba"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 3, S: 7, M: 11, L: 12, XL: 8, XXL: 4 }
     },
@@ -462,7 +462,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Ensemble maillot + short coupe standard en tissu piqué ou lisse.",
       complexDesc: "Tenue match complète bicolore avec découpes techniques en maillot piqué, lisse ou moulant.",
       fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 6, S: 12, M: 16, L: 18, XL: 12, XXL: 6 }
     },
@@ -478,7 +478,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Sac pochon 14L léger à cordons coulissants.",
       complexDesc: "Sac renforcé coins œillets métal, poche zippée extérieure et toile imperméable 600D.",
       fabrics: ["toile-sac", "grim"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["UNIQUE"],
       stock: { UNIQUE: 38 }
     },
@@ -494,7 +494,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Ensemble débardeur + short basket en maille respirante coupe standard unie.",
       complexDesc: "Tenue basket compétition avec col V contrasté, bandes latérales orange, flocage nom et numéro avant/arrière.",
       fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 5, S: 10, M: 16, L: 16, XL: 12, XXL: 6 }
     },
@@ -510,7 +510,7 @@ window.THOMSPORT_DATA = (function () {
       simpleDesc: "Maillot manches courtes renforcé + short handball en tissu sport résistant aux tractions.",
       complexDesc: "Tenue handball compétition à coutures renforcées, empiècements épaules contrastés et flocage club complet.",
       fabrics: ["maillot-pique", "maillot-lisse", "maillot-moulant", "interlock"],
-      colors: ["Bleu Nuit / Orange", "Blanc / Orange", "Noir / Or", "Vert Cameroun / Jaune", "Rouge / Blanc", "Jaune Or / Vert", "Bleu Royal / Blanc", "Bleu Ciel / Marine", "Orange / Noir", "Bordeaux / Or", "Violet / Blanc", "Gris Anthracite / Orange"],
+      colors: ["Bleu Nuit", "Bleu Royal", "Bleu Ciel", "Noir", "Blanc", "Gris", "Rouge", "Orange", "Vert", "Jaune", "Bordeaux", "Violet", "Rose"],
       sizes: ["XS", "S", "M", "L", "XL", "XXL"],
       stock: { XS: 5, S: 10, M: 16, L: 16, XL: 12, XXL: 6 }
     }
