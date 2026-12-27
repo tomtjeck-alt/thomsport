@@ -360,7 +360,7 @@ window.THOMSPORT_DATA = (function () {
       category: "hauts",
       badge: "SPÉCIAL FLOCAGE",
       isPro: false,
-      image: "assets/images/tshirt-atelier.jpg",
+      image: "assets/images/tshirt-atelier.jpg?v=42",
       simplePrice: 4500,
       complexExtra: 2000,
       simpleDesc: "T-shirt léger col rond uni idéal flocage, événements et écoles.",

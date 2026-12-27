@@ -4,6 +4,9 @@ window.THOMSPORT_STOREFRONT = (function () {
 
   let activeCategory = "all";
   let activeFabricGroup = "all";
+  const cardSelectedColor = {};
+  const garmentBaseCache = {};
+  const recolorUrlCache = {};
 
   function esc(str) {
     return String(str || "")
@@ -42,6 +45,363 @@ window.THOMSPORT_STOREFRONT = (function () {
     if (complexBtn) complexBtn.classList.toggle("active", mode === "complex");
   }
 
+  function colorNameToHex(part) {
+    const s = String(part || "").trim().toLowerCase();
+    if (s.includes("bleu nuit") || s.includes("marine")) return "#132445";
+    if (s.includes("bleu royal")) return "#1d4ed8";
+    if (s.includes("bleu ciel") || s.includes("ciel")) return "#38bdf8";
+    if (s.includes("turquoise") || s.includes("cyan")) return "#06b6d4";
+    if (s.includes("indigo")) return "#4338ca";
+    if (s.includes("bleu")) return "#1e40af";
+    if (s.includes("blanc") || s.includes("ivoire") || s.includes("crème") || s.includes("creme")) return "#f1f4f8";
+    if (s.includes("noir")) return "#181b22";
+    if (s.includes("bordeaux") || s.includes("grenat")) return "#7f1d1d";
+    if (s.includes("rouge")) return "#d21c24";
+    if (s.includes("corail") || s.includes("saumon")) return "#f97360";
+    if (s.includes("vert fluo")) return "#4ade80";
+    if (s.includes("vert forêt") || s.includes("vert foret")) return "#14532d";
+    if (s.includes("menthe")) return "#34d399";
+    if (s.includes("olive") || s.includes("kaki")) return "#5c6142";
+    if (s.includes("vert")) return "#168a42";
+    if (s.includes("bandes gris") || s.includes("gris") || s.includes("argent")) return "#848c98";
+    if (s.includes("jaune fluo") || s === "fluo") return "#d9f93d";
+    if (s.includes("jaune") || s.includes("doré") || s.includes("dore") || s === "or") return "#f4c81a";
+    if (s.includes("orange fluo")) return "#ff5500";
+    if (s.includes("orange")) return "#f26c16";
+    if (s.includes("lilas") || s.includes("mauve")) return "#a78bfa";
+    if (s.includes("violet") || s.includes("pourpre")) return "#7c3aed";
+    if (s.includes("fuchsia") || s.includes("magenta")) return "#d946ef";
+    if (s.includes("rose")) return "#ec4899";
+    if (s.includes("marron") || s.includes("chocolat")) return "#78350f";
+    if (s.includes("camel")) return "#b47b44";
+    if (s.includes("beige") || s.includes("sable")) return "#d6c5a3";
+    return null;
+  }
+
+  function getSwatchHex(colorLabel) {
+    const parts = String(colorLabel || "").split(/[\/&+]/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      const c1 = colorNameToHex(parts[0]) || "#071226";
+      const c2 = colorNameToHex(parts[1]) || "#ff6b00";
+      return `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
+    }
+    return colorNameToHex(colorLabel) || "#071226";
+  }
+
+  function parseHexRgb(hex) {
+    const clean = String(hex || "").replace("#", "");
+    if (clean.length !== 6) return null;
+    const n = parseInt(clean, 16);
+    if (Number.isNaN(n)) return null;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function getProductBaseInfo(product) {
+    if (!product) return { baseType: "navy", defaultColor: "Bleu Nuit" };
+    if (product.id === "TS-TR-012" || String(product.image || "").includes("chasuble")) {
+      return { baseType: "fluo", defaultColor: "Jaune Fluo" };
+    }
+    return { baseType: "navy", defaultColor: "Bleu Nuit" };
+  }
+
+  function getRecolorTargetHex(colorLabel) {
+    const parts = String(colorLabel || "").split(/[\/&+,]/).map((x) => x.trim()).filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      const hx = colorNameToHex(parts[i]);
+      if (hx) return hx;
+    }
+    return colorNameToHex(colorLabel);
+  }
+
+  function analyzeGarmentImage(imgUrl, baseType, cb) {
+    const key = `${imgUrl}|${baseType}`;
+    const cached = garmentBaseCache[key];
+    if (cached && cached.ready) {
+      cb(cached);
+      return;
+    }
+    if (cached && cached.waiters) {
+      cached.waiters.push(cb);
+      return;
+    }
+    const entry = { ready: false, waiters: [cb] };
+    garmentBaseCache[key] = entry;
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const maxDim = 520;
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        const w = Math.max(1, Math.round((img.naturalWidth || 400) * scale));
+        const h = Math.max(1, Math.round((img.naturalHeight || 400) * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        const sampleAt = (x, y) => {
+          const i = (y * w + x) * 4;
+          return [d[i], d[i + 1], d[i + 2]];
+        };
+        const corners = [
+          sampleAt(2, 2),
+          sampleAt(Math.max(0, w - 3), 2),
+          sampleAt(2, Math.max(0, h - 3)),
+          sampleAt(Math.max(0, w - 3), Math.max(0, h - 3))
+        ];
+        const bgR = (corners[0][0] + corners[1][0] + corners[2][0] + corners[3][0]) / 4;
+        const bgG = (corners[0][1] + corners[1][1] + corners[2][1] + corners[3][1]) / 4;
+        const bgB = (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4;
+
+        const total = w * h;
+        const bg = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0;
+        let tail = 0;
+
+        const trySeed = (x, y) => {
+          const idx = y * w + x;
+          if (bg[idx]) return;
+          const p = idx * 4;
+          if (Math.abs(d[p] - bgR) + Math.abs(d[p + 1] - bgG) + Math.abs(d[p + 2] - bgB) < 75) {
+            bg[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+        for (let x = 0; x < w; x++) {
+          trySeed(x, 0);
+          trySeed(x, h - 1);
+        }
+        for (let y = 0; y < h; y++) {
+          trySeed(0, y);
+          trySeed(w - 1, y);
+        }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const x = idx % w;
+          const y = (idx - x) / w;
+          const p = idx * 4;
+          const pr = d[p];
+          const pg = d[p + 1];
+          const pb = d[p + 2];
+
+          const neighbors = [
+            x + 1 < w ? idx + 1 : -1,
+            x - 1 >= 0 ? idx - 1 : -1,
+            y + 1 < h ? idx + w : -1,
+            y - 1 >= 0 ? idx - w : -1
+          ];
+          for (let k = 0; k < 4; k++) {
+            const nIdx = neighbors[k];
+            if (nIdx < 0 || bg[nIdx]) continue;
+            const np = nIdx * 4;
+            const r = d[np];
+            const g = d[np + 1];
+            const b = d[np + 2];
+            const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+            const sat = (mx - mn) / (mx + 0.001);
+            const bgDiff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+            const stepDiff = Math.abs(r - pr) + Math.abs(g - pg) + Math.abs(b - pb);
+            if (bgDiff < 68 && sat < 0.14 && stepDiff < 22) {
+              bg[nIdx] = 1;
+              queue[tail++] = nIdx;
+            }
+          }
+        }
+
+        const mask = new Float32Array(total);
+        const lums = [];
+        for (let idx = 0; idx < total; idx++) {
+          if (bg[idx]) continue;
+          const p = idx * 4;
+          const r = d[p];
+          const g = d[p + 1];
+          const b = d[p + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const sat = (mx - mn) / (mx + 0.001);
+          let hue = 0;
+          if (mx !== mn) {
+            if (mx === r) hue = (60 * ((g - b) / (mx - mn)) + 360) % 360;
+            else if (mx === g) hue = 60 * ((b - r) / (mx - mn)) + 120;
+            else hue = 60 * ((r - g) / (mx - mn)) + 240;
+          }
+
+          let wPix = 0;
+          if (baseType === "fluo") {
+            if (hue >= 32 && hue <= 120 && sat > 0.18) {
+              wPix = Math.min(1, (sat - 0.16) / 0.14);
+            }
+          } else {
+            const isOrange = hue >= 5 && hue <= 52 && sat > 0.28 && r > b + 28;
+            const isNeutralShadowOrSilver = (lum > 0.52 && sat < 0.11) || (lum > 0.66 && sat < 0.17);
+            const isHalo = lum > 0.85 && sat < 0.12;
+            if (!isOrange && !isNeutralShadowOrSilver && !isHalo) {
+              wPix = 1;
+              if (lum > 0.44 && sat < 0.12) {
+                wPix = Math.max(0, (0.52 - lum) / 0.08);
+              } else if (lum > 0.54 && sat < 0.18) {
+                wPix = Math.max(0, (0.66 - lum) / 0.12);
+              }
+              if (hue >= 5 && hue <= 55 && sat > 0.18 && r > b + 12) {
+                wPix *= Math.max(0, 1 - (sat - 0.18) / 0.12);
+              }
+            }
+          }
+          if (wPix > 0.01) {
+            mask[idx] = wPix;
+            if (wPix > 0.6) lums.push(lum);
+          }
+        }
+
+        lums.sort((a, b) => a - b);
+        const pLo = lums.length ? lums[Math.floor(lums.length * 0.04)] : 0.1;
+        const pHi = lums.length ? lums[Math.floor(lums.length * 0.96)] : 0.5;
+        const span = Math.max(0.08, pHi - pLo);
+
+        entry.w = w;
+        entry.h = h;
+        entry.orig = new Uint8ClampedArray(d);
+        entry.mask = mask;
+        entry.pLo = pLo;
+        entry.span = span;
+        entry.ready = true;
+      } catch (_) {
+        entry.failed = true;
+        entry.ready = true;
+      }
+      const ws = entry.waiters.slice();
+      entry.waiters = [];
+      ws.forEach((fn) => fn(entry));
+    };
+    img.onerror = () => {
+      entry.failed = true;
+      entry.ready = true;
+      const ws = entry.waiters.slice();
+      entry.waiters = [];
+      ws.forEach((fn) => fn(entry));
+    };
+    img.src = imgUrl;
+  }
+
+  function recolorProductImage(product, colorLabel, onDone) {
+    if (!product || !product.image) return;
+    const baseInfo = getProductBaseInfo(product);
+    const normColor = String(colorLabel || "").trim().toLowerCase();
+    const normDef = baseInfo.defaultColor.toLowerCase();
+    if (!normColor || normColor === normDef) {
+      onDone(product.image);
+      return;
+    }
+    const targetHex = getRecolorTargetHex(colorLabel);
+    if (!targetHex) {
+      onDone(product.image);
+      return;
+    }
+    const targetRgb = parseHexRgb(targetHex);
+    if (!targetRgb) {
+      onDone(product.image);
+      return;
+    }
+    const cacheKey = `${product.image}|${targetHex}`;
+    if (recolorUrlCache[cacheKey]) {
+      onDone(recolorUrlCache[cacheKey]);
+      return;
+    }
+
+    analyzeGarmentImage(product.image, baseInfo.baseType, (base) => {
+      if (!base || base.failed || !base.orig) {
+        onDone(product.image);
+        return;
+      }
+      try {
+        const w = base.w;
+        const h = base.h;
+        const orig = base.orig;
+        const mask = base.mask;
+        const pLo = base.pLo;
+        const span = base.span;
+
+        const tr = targetRgb[0] / 255;
+        const tg = targetRgb[1] / 255;
+        const tb = targetRgb[2] / 255;
+        const tLum = 0.299 * tr + 0.587 * tg + 0.114 * tb;
+        const tMax = Math.max(tr, tg, tb);
+        const tMin = Math.min(tr, tg, tb);
+        const tSat = (tMax - tMin) / (tMax + 0.0001);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        const outImg = ctx.createImageData(w, h);
+        const out = outImg.data;
+        out.set(orig);
+
+        const total = w * h;
+        const isWhiteTarget = tLum > 0.84 && tSat < 0.14;
+        const isBlackTarget = tLum < 0.17 && tSat < 0.25;
+
+        for (let idx = 0; idx < total; idx++) {
+          const wPix = mask[idx];
+          if (wPix <= 0) continue;
+          const p = idx * 4;
+          const r = orig[p];
+          const g = orig[p + 1];
+          const b = orig[p + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          let n = (lum - pLo) / span;
+          if (n < 0) n = 0;
+          else if (n > 1.15) n = 1.15;
+          const nClamped = n > 1 ? 1 : n;
+
+          let nr;
+          let ng;
+          let nb;
+          if (isWhiteTarget) {
+            const shade = 0.72 + 0.28 * nClamped;
+            nr = tr * shade;
+            ng = tg * shade;
+            nb = tb * shade;
+          } else if (isBlackTarget) {
+            const shade = 0.36 + 1.42 * nClamped;
+            nr = tr * shade;
+            ng = tg * shade;
+            nb = tb * shade;
+          } else {
+            const shade = 0.38 + 0.82 * nClamped;
+            const spec = n > 0.82 ? (n - 0.82) * 0.35 : 0;
+            nr = tr * shade + spec * (1 - tr);
+            ng = tg * shade + spec * (1 - tg);
+            nb = tb * shade + spec * (1 - tb);
+          }
+
+          const fr = Math.max(0, Math.min(255, Math.round(nr * 255)));
+          const fg = Math.max(0, Math.min(255, Math.round(ng * 255)));
+          const fb = Math.max(0, Math.min(255, Math.round(nb * 255)));
+          const inv = 1 - wPix;
+          out[p] = Math.round(r * inv + fr * wPix);
+          out[p + 1] = Math.round(g * inv + fg * wPix);
+          out[p + 2] = Math.round(b * inv + fb * wPix);
+        }
+
+        ctx.putImageData(outImg, 0, 0);
+        const url = canvas.toDataURL("image/jpeg", 0.9);
+        recolorUrlCache[cacheKey] = url;
+        onDone(url);
+      } catch (_) {
+        onDone(product.image);
+      }
+    });
+  }
+
   function renderProducts() {
     const grid = document.getElementById("product-grid");
     if (!grid) return;
@@ -69,11 +429,12 @@ window.THOMSPORT_STOREFRONT = (function () {
         .join(" · ");
 
       const delInfo = S.getDeliveryEstimate(p, { complexity: st.priceMode, qty: 1 });
+      const activeCol = cardSelectedColor[p.id] || p.colors[0];
 
       return `
         <article class="card product-card" data-product-id="${p.id}">
           <div class="product-media" data-open-modal="${p.id}">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+            <img src="${esc(p.image)}" alt="${esc(p.name)}" data-card-img="${p.id}" />
             <span class="product-badge ${p.isPro ? "pro" : ""}">${esc(p.badge)}</span>
             <button type="button" class="wish-toggle ${isWish ? "active" : ""}" data-wish="${p.id}" aria-label="Ajouter aux favoris">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="${isWish ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -86,9 +447,11 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
             <h3 class="product-title" data-open-modal="${p.id}">${esc(p.name)}</h3>
             <p class="product-fabrics-line">${esc(fabricNames)}</p>
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0 8px;cursor:pointer;" data-open-modal="${p.id}" title="Voir toutes les couleurs">
-              ${(p.colors || []).slice(0, 6).map((c) => `<span class="swatch-dot" style="background:${getSwatchHex(c)};width:13px;height:13px;border:1px solid rgba(7,18,38,0.22);" title="${esc(c)}"></span>`).join("")}
-              ${(p.colors || []).length > 6 ? `<span style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">+${p.colors.length - 6} couleurs</span>` : ""}
+            <div class="card-swatches-row" title="Cliquez une couleur pour voir la tenue changer">
+              ${(p.colors || []).slice(0, 8).map((c) => `
+                <button type="button" class="card-swatch-btn ${c === activeCol ? "active" : ""}" data-card-swatch-prod="${p.id}" data-card-swatch-col="${esc(c)}" style="background:${getSwatchHex(c)};" aria-label="Couleur ${esc(c)}" title="${esc(c)}"></button>
+              `).join("")}
+              ${(p.colors || []).length > 8 ? `<button type="button" style="background:none;border:none;padding:0 2px;font-size:0.72rem;font-weight:700;color:var(--orange-hover);cursor:pointer;" data-open-modal="${p.id}">+${p.colors.length - 8}</button>` : ""}
             </div>
             <div class="price-box">
               <div class="price-main">${S.formatFCFA(displayPrice)}</div>
@@ -107,10 +470,49 @@ window.THOMSPORT_STOREFRONT = (function () {
       `;
     }).join("");
 
+    // Restore any previously previewed card colors
+    list.forEach((p) => {
+      const activeCol = cardSelectedColor[p.id];
+      if (activeCol && activeCol !== getProductBaseInfo(p).defaultColor) {
+        const imgEl = grid.querySelector(`[data-card-img="${p.id}"]`);
+        if (imgEl) {
+          recolorProductImage(p, activeCol, (url) => {
+            if (imgEl.isConnected) imgEl.src = url;
+          });
+        }
+      }
+    });
+
+    grid.querySelectorAll("[data-card-swatch-prod]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const pid = btn.getAttribute("data-card-swatch-prod");
+        const col = btn.getAttribute("data-card-swatch-col");
+        const prod = S.getProductById(pid);
+        if (!prod) return;
+        cardSelectedColor[pid] = col;
+        const card = btn.closest(".product-card");
+        if (card) {
+          card.querySelectorAll("[data-card-swatch-prod]").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-card-swatch-col") === col);
+          });
+          const imgEl = card.querySelector(`[data-card-img="${pid}"]`);
+          if (imgEl) {
+            recolorProductImage(prod, col, (url) => {
+              if (imgEl.isConnected && cardSelectedColor[pid] === col) {
+                imgEl.src = url;
+              }
+            });
+          }
+        }
+      });
+    });
+
     grid.querySelectorAll("[data-open-modal]").forEach((el) => {
       el.addEventListener("click", (e) => {
-        if (e.target.closest("[data-wish]")) return;
-        openProductModal(el.getAttribute("data-open-modal"));
+        if (e.target.closest("[data-wish]") || e.target.closest("[data-card-swatch-prod]")) return;
+        const pid = el.getAttribute("data-open-modal");
+        openProductModal(pid, cardSelectedColor[pid]);
       });
     });
 
@@ -134,12 +536,13 @@ window.THOMSPORT_STOREFRONT = (function () {
           fabricId: fab.id,
           markingId: "standard"
         });
+        const chosenColor = cardSelectedColor[p.id] || p.colors[0];
         S.addToCart({
           productId: p.id,
           name: p.name,
           image: p.image,
           size: p.sizes[Math.min(1, p.sizes.length - 1)],
-          color: p.colors[0],
+          color: chosenColor,
           fabricId: fab.id,
           fabricName: fab.name,
           complexity,
@@ -148,48 +551,12 @@ window.THOMSPORT_STOREFRONT = (function () {
           unitPrice,
           qty: 1
         });
-        S.showToast(`${p.name} ajouté au panier`);
+        S.showToast(`${p.name} (${chosenColor}) ajouté au panier`);
       });
     });
   }
 
-  function colorNameToHex(part) {
-    const s = String(part || "").trim().toLowerCase();
-    if (s.includes("bleu nuit") || s.includes("marine")) return "#0b1a36";
-    if (s.includes("bleu royal")) return "#1d4ed8";
-    if (s.includes("bleu ciel")) return "#38bdf8";
-    if (s.includes("bleu")) return "#1e3a8a";
-    if (s.includes("blanc")) return "#f8fafc";
-    if (s.includes("noir")) return "#111827";
-    if (s.includes("rouge")) return "#dc2626";
-    if (s.includes("bordeaux")) return "#7f1d1d";
-    if (s.includes("vert fluo")) return "#4ade80";
-    if (s.includes("vert forêt") || s.includes("vert foret")) return "#14532d";
-    if (s.includes("vert")) return "#15803d";
-    if (s.includes("kaki")) return "#5c6142";
-    if (s.includes("bandes gris") || s.includes("gris")) return "#64748b";
-    if (s.includes("jaune fluo") || s === "fluo") return "#d9f99d";
-    if (s.includes("jaune") || s === "or") return "#facc15";
-    if (s.includes("orange fluo")) return "#ff5500";
-    if (s.includes("orange")) return "#ff6b00";
-    if (s.includes("violet")) return "#7c3aed";
-    if (s.includes("rose")) return "#ec4899";
-    if (s.includes("marron")) return "#78350f";
-    if (s.includes("beige")) return "#d6c5a3";
-    return "#071226";
-  }
-
-  function getSwatchHex(colorLabel) {
-    const parts = String(colorLabel || "").split(/[\/&+]/).map((x) => x.trim()).filter(Boolean);
-    if (parts.length >= 2) {
-      const c1 = colorNameToHex(parts[0]);
-      const c2 = colorNameToHex(parts[1]);
-      return `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`;
-    }
-    return colorNameToHex(colorLabel);
-  }
-
-  function openProductModal(productId) {
+  function openProductModal(productId, initialColor) {
     const p = S.getProductById(productId);
     const modal = document.getElementById("product-modal");
     const body = document.getElementById("product-modal-body");
@@ -199,11 +566,26 @@ window.THOMSPORT_STOREFRONT = (function () {
     const sel = {
       complexity: st.priceMode,
       fabricId: p.fabrics[0],
-      color: p.colors[0],
+      color: initialColor || p.colors[0],
       size: p.sizes.find((sz) => (p.stock[sz] || 0) > 0) || p.sizes[0],
       markingId: "standard",
       qty: 1
     };
+
+    function applyModalPreviewColor() {
+      const imgEl = document.getElementById("modal-product-img");
+      const badgeEl = document.getElementById("modal-color-badge");
+      const chosen = sel.color || p.colors[0];
+      if (badgeEl) {
+        badgeEl.innerHTML = `<span class="swatch-dot" style="background:${getSwatchHex(chosen)};"></span>Couleur : ${esc(chosen)}`;
+      }
+      if (!imgEl) return;
+      recolorProductImage(p, chosen, (url) => {
+        if (imgEl.isConnected && sel.color === chosen) {
+          imgEl.src = url;
+        }
+      });
+    }
 
     function draw() {
       const fab = S.getFabricById(sel.fabricId);
@@ -214,10 +596,19 @@ window.THOMSPORT_STOREFRONT = (function () {
       const hasMultiSizes = p.sizes.length > 1;
       const delEst = S.getDeliveryEstimate(p, sel);
 
+      // Keep cached image immediately if already recolored to avoid flicker on redraw
+      const targetHex = getRecolorTargetHex(sel.color);
+      const cachedPreview = (sel.color && sel.color.toLowerCase() !== getProductBaseInfo(p).defaultColor.toLowerCase() && targetHex && recolorUrlCache[`${p.image}|${targetHex}`])
+        ? recolorUrlCache[`${p.image}|${targetHex}`]
+        : p.image;
+
       body.innerHTML = `
         <div class="modal-product-grid">
           <div class="modal-img-wrap">
-            <img src="${esc(p.image)}" alt="${esc(p.name)}" />
+            <img id="modal-product-img" src="${esc(cachedPreview)}" alt="${esc(p.name)}" />
+            <span id="modal-color-badge" class="modal-color-badge">
+              <span class="swatch-dot" style="background:${getSwatchHex(sel.color)};"></span>Couleur : ${esc(sel.color)}
+            </span>
           </div>
           <div>
             <div class="product-meta">
@@ -284,14 +675,14 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
 
             <div class="option-group">
-              <span class="option-label">4. Couleur (${p.colors.length} choix + sur mesure)</span>
+              <span class="option-label">4. Couleur (${p.colors.length} choix — aperçu en direct)</span>
               <div class="pill-choices">
                 ${p.colors.map((c) => `
                   <button type="button" class="choice-pill ${c === sel.color ? "active" : ""}" data-m-color="${esc(c)}"><span class="swatch-dot" style="background:${getSwatchHex(c)};border:1px solid rgba(7,18,38,0.22);"></span>${esc(c)}</button>
                 `).join("")}
               </div>
               <div style="margin-top:8px;display:flex;align-items:center;gap:6px;">
-                <input type="text" id="m-custom-color" value="${p.colors.includes(sel.color) ? "" : esc(sel.color)}" placeholder="Autre couleur sur mesure (ex : Rose & Blanc, Turquoise...)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
+                <input type="text" id="m-custom-color" value="${p.colors.includes(sel.color) ? "" : esc(sel.color)}" placeholder="Autre couleur sur mesure (ex : Turquoise, Corail, Olive...)" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
               </div>
             </div>
 
@@ -334,6 +725,8 @@ window.THOMSPORT_STOREFRONT = (function () {
         </div>
       `;
 
+      applyModalPreviewColor();
+
       body.querySelectorAll("[data-m-complex]").forEach((b) => {
         b.addEventListener("click", () => { sel.complexity = b.getAttribute("data-m-complex"); draw(); });
       });
@@ -344,7 +737,21 @@ window.THOMSPORT_STOREFRONT = (function () {
         b.addEventListener("click", () => { sel.size = b.getAttribute("data-m-size"); draw(); });
       });
       body.querySelectorAll("[data-m-color]").forEach((b) => {
-        b.addEventListener("click", () => { sel.color = b.getAttribute("data-m-color"); draw(); });
+        b.addEventListener("click", () => {
+          sel.color = b.getAttribute("data-m-color");
+          cardSelectedColor[p.id] = sel.color;
+          body.querySelectorAll("[data-m-color]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-m-color") === sel.color));
+          const customEl = document.getElementById("m-custom-color");
+          if (customEl) customEl.value = "";
+          applyModalPreviewColor();
+          // Also sync boutique card behind the modal
+          const cardImg = document.querySelector(`[data-card-img="${p.id}"]`);
+          if (cardImg) {
+            recolorProductImage(p, sel.color, (url) => {
+              if (cardImg.isConnected) cardImg.src = url;
+            });
+          }
+        });
       });
       const customColInp = document.getElementById("m-custom-color");
       if (customColInp) {
@@ -352,6 +759,7 @@ window.THOMSPORT_STOREFRONT = (function () {
           const val = customColInp.value.trim();
           sel.color = val || p.colors[0];
           body.querySelectorAll("[data-m-color]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-m-color") === sel.color));
+          applyModalPreviewColor();
         });
       }
       body.querySelectorAll("[data-m-mark]").forEach((b) => {
@@ -589,13 +997,13 @@ window.THOMSPORT_STOREFRONT = (function () {
       } else {
         cartEl.innerHTML = st.cart.map((item) => `
           <div class="cart-item">
-            <img src="${esc(item.image)}" alt="${esc(item.name)}" />
+            <img src="${esc(item.image)}" alt="${esc(item.name)}" data-cart-img-prod="${esc(item.productId)}" data-cart-img-col="${esc(item.color)}" />
             <div>
               <strong style="font-size:0.9rem;color:var(--navy);">${esc(item.name)}</strong>
               <div style="font-size:0.76rem;color:var(--text-muted);">
                 ${item.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} · ${esc(item.fabricName)} · Taille ${esc(item.size)}
               </div>
-              <div style="font-size:0.76rem;color:var(--text-muted);">${esc(item.color)} · ${esc(item.markingLabel)}</div>
+              <div style="font-size:0.76rem;color:var(--text-muted);"><span class="swatch-dot" style="background:${getSwatchHex(item.color)};width:10px;height:10px;margin-right:4px;"></span>${esc(item.color)} · ${esc(item.markingLabel)}</div>
               <div class="cart-qty-row">
                 <div class="qty-stepper">
                   <button type="button" data-cart-dec="${esc(item.key)}">-</button>
@@ -607,6 +1015,16 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
           </div>
         `).join("");
+
+        cartEl.querySelectorAll("[data-cart-img-prod]").forEach((imgEl) => {
+          const prod = S.getProductById(imgEl.getAttribute("data-cart-img-prod"));
+          const col = imgEl.getAttribute("data-cart-img-col");
+          if (prod && col) {
+            recolorProductImage(prod, col, (url) => {
+              if (imgEl.isConnected) imgEl.src = url;
+            });
+          }
+        });
 
         const subtotal = st.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
         const promoRate = D.PROMO_CODES[st.promoCode] || 0;

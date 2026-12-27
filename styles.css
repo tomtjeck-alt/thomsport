@@ -883,8 +883,41 @@ button, input, select, textarea { font: inherit; }
 
 .modal-product-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 26px; align-items: start; }
 .modal-product-grid .product-meta { padding-right: 44px; }
-.modal-img-wrap { background: var(--surface-alt); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
-.modal-img-wrap img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.modal-img-wrap { position: relative; background: var(--surface-alt); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+.modal-img-wrap img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; transition: opacity 0.16s ease; }
+.modal-color-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 18, 38, 0.88);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(7, 18, 38, 0.25);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.modal-color-badge .swatch-dot { margin-right: 0; border-color: rgba(255, 255, 255, 0.55); width: 11px; height: 11px; }
+.card-swatches-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 2px 0 8px; }
+.card-swatch-btn {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(7, 18, 38, 0.25);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.card-swatch-btn:hover { transform: scale(1.18); }
+.card-swatch-btn.active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.8px var(--orange);
+  transform: scale(1.12);
+}
 
 .option-group { margin: 14px 0; }
 .option-label { display: block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 7px; }
