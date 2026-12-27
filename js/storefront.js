@@ -456,10 +456,11 @@ window.THOMSPORT_STOREFRONT = (function () {
             <div class="price-box">
               <div class="price-main">${S.formatFCFA(displayPrice)}</div>
               <span class="price-note">${priceNote}</span>
-              <span class="delivery-tag">
+              <span class="delivery-tag" title="Délai indiqué pour 1 à 9 pièces — adapté automatiquement selon la quantité commandée">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                Livraison : ${esc(delInfo.label)}
+                Livraison (1–9 pcs) : ${esc(delInfo.label)}
               </span>
+              <span style="display:block;font-size:0.69rem;color:var(--text-muted);margin-top:2px;">Délai ajusté automatiquement dès 10+ pièces</span>
             </div>
             <div class="product-actions">
               <button type="button" class="btn btn-navy btn-sm" data-open-modal="${p.id}">Choisir &amp; Commander</button>
@@ -699,9 +700,25 @@ window.THOMSPORT_STOREFRONT = (function () {
 
             <div class="delivery-info-box">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <div>
-                <div>Délai de fabrication &amp; livraison estimé : <strong>${esc(delEst.label)}</strong></div>
+              <div style="flex:1;">
+                <div>Délai estimé (${sel.qty} pièce${sel.qty > 1 ? "s" : ""}) : <strong>${esc(delEst.label)}</strong></div>
                 <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${esc(delEst.note)}</div>
+                <details class="size-guide-details" style="margin-top:8px;">
+                  <summary>Pourquoi le délai change selon la quantité ? (Barème atelier)</summary>
+                  <p style="font-size:0.75rem;color:var(--text-muted);margin:6px 0 8px;line-height:1.45;">
+                    Chaque pièce est cousue, marquée et contrôlée dans notre atelier à Douala. Plus la quantité est grande, plus le temps de confection est ajusté automatiquement :
+                  </p>
+                  <table class="size-guide-table">
+                    <thead><tr><th>Quantité</th><th>Délai atelier &amp; livraison</th></tr></thead>
+                    <tbody>
+                      <tr style="${sel.qty < 10 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>1 à 9 pièces</strong></td><td>${esc(S.getDeliveryEstimate(p, { complexity: sel.complexity, markingId: sel.markingId, qty: 1 }).label)}</td></tr>
+                      <tr style="${sel.qty >= 10 && sel.qty < 50 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>10 à 49 pièces</strong></td><td>4 à 7 jours ouvrés (petite série / équipe)</td></tr>
+                      <tr style="${sel.qty >= 50 && sel.qty < 100 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>50 à 99 pièces</strong></td><td>7 à 10 jours ouvrés (série entreprise / club)</td></tr>
+                      <tr style="${sel.qty >= 100 && sel.qty < 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>100 à 249 pièces</strong></td><td>10 à 15 jours ouvrés (grande série)</td></tr>
+                      <tr style="${sel.qty >= 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>250+ pièces</strong></td><td>15 à 21 jours ouvrés (3–4 sem. dès 1 000+ pcs)</td></tr>
+                    </tbody>
+                  </table>
+                </details>
               </div>
             </div>
 
@@ -2127,9 +2144,17 @@ window.THOMSPORT_STOREFRONT = (function () {
           <div class="summary-row" style="color:#cbd5e1;"><dt>Prix unitaire</dt><dd style="color:#fff;">${S.formatFCFA(unit)}</dd></div>
           <div class="summary-row" style="color:#cbd5e1;"><dt>Quantité</dt><dd style="color:#fff;">${qty} articles</dd></div>
           ${discRate > 0 ? `<div class="summary-row" style="color:#ff9c54;font-weight:700;"><dt>Remise gros (-${Math.round(discRate * 100)} %)</dt><dd>-${S.formatFCFA(discount)}</dd></div>` : ""}
-          <div class="summary-row" style="color:#93c5fd;font-weight:700;"><dt>Délai estimé</dt><dd style="color:#ffffff;">${esc(delEst.label)}</dd></div>
+          <div class="summary-row" style="color:#93c5fd;font-weight:700;"><dt>Délai estimé (${qty} pcs)</dt><dd style="color:#ffffff;">${esc(delEst.label)}</dd></div>
           <div class="summary-row summary-total" style="border-top:1px solid rgba(255,255,255,0.18);padding-top:10px;color:#fff;"><dt>Total Estimé</dt><dd style="color:#ff9c54;">${S.formatFCFA(total)}</dd></div>
           <div style="font-size:0.74rem;color:#94a3b8;margin-top:8px;line-height:1.45;">${esc(delEst.note)}</div>
+          <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:0.73rem;color:#cbd5e1;line-height:1.5;">
+            <strong style="color:#ff9c54;display:block;margin-bottom:4px;">Barème des délais atelier selon la quantité :</strong>
+            <div style="${qty < 10 ? "color:#ffffff;font-weight:700;" : ""}">• 1 à 9 pcs : 2 à 5 jours ouvrés (selon l'article)</div>
+            <div style="${qty >= 10 && qty < 50 ? "color:#ffffff;font-weight:700;" : ""}">• 10 à 49 pcs : 4 à 7 jours ouvrés</div>
+            <div style="${qty >= 50 && qty < 100 ? "color:#ffffff;font-weight:700;" : ""}">• 50 à 99 pcs : 7 à 10 jours ouvrés</div>
+            <div style="${qty >= 100 && qty < 250 ? "color:#ffffff;font-weight:700;" : ""}">• 100 à 249 pcs : 10 à 15 jours ouvrés</div>
+            <div style="${qty >= 250 ? "color:#ffffff;font-weight:700;" : ""}">• 250+ pcs : 15 à 21 jours ouvrés (3–4 sem. dès 1 000+ pcs)</div>
+          </div>
         `;
       }
       return { p, complexity, fab, mark, qty, unit, discRate, discount, total, delEst };
