@@ -2723,6 +2723,214 @@ window.THOMSPORT_STOREFRONT = (function () {
     });
   }
 
+  // =========================================================
+  // GUIDE VOCAL INTERACTIF (#guide) — VOIX HUMAINE MP3
+  // =========================================================
+  let guideAudioEl = null;
+  let guideStopFn = null;
+
+  function stopGuideAudio() {
+    if (typeof guideStopFn === "function") guideStopFn();
+  }
+
+  function initVoiceGuide() {
+    const root = document.getElementById("page-guide");
+    if (!root) return;
+
+    const TRACKS = [
+      { id: 0, title: "Bienvenue chez Thom'Sport COLLECTION", src: "assets/audio/guide-0-bienvenue.mp3?v=45" },
+      { id: 1, title: "Étape 1 : Choisir votre tenue & voir les couleurs en direct", src: "assets/audio/guide-1-couleurs.mp3?v=45" },
+      { id: 2, title: "Étape 2 : Choisir la bonne taille (vêtements & chapeaux)", src: "assets/audio/guide-2-tailles.mp3?v=45" },
+      { id: 3, title: "Étape 3 : Commander plusieurs couleurs ou tailles en un seul lot", src: "assets/audio/guide-3-lot.mp3?v=45" },
+      { id: 4, title: "Étape 4 : Reçu Officiel, MTN MoMo / Orange Money & WhatsApp", src: "assets/audio/guide-4-paiement.mp3?v=45" },
+      { id: 5, title: "Étape 5 : Délais de fabrication & livraison partout au Cameroun", src: "assets/audio/guide-5-livraison.mp3?v=45" }
+    ];
+
+    guideAudioEl = new Audio();
+    guideAudioEl.preload = "none";
+
+    let currentIndex = 0;
+    let isTourMode = false;
+    let isPlaying = false;
+
+    const playAllBtn = document.getElementById("guide-play-all");
+    const restartBtn = document.getElementById("guide-restart");
+    const nextBtn = document.getElementById("guide-next");
+    const waveEl = document.getElementById("guide-voice-wave");
+    const statusLabel = document.getElementById("guide-now-playing");
+    const timeLabel = document.getElementById("guide-time-label");
+    const progressBar = document.getElementById("guide-progress-bar");
+    const progressFill = document.getElementById("guide-progress-fill");
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function syncUI() {
+      if (waveEl) waveEl.classList.toggle("playing", isPlaying);
+      if (playAllBtn) {
+        playAllBtn.innerHTML = isPlaying
+          ? "&#9208; Mettre en pause"
+          : "&#9654; Écouter toute l'explication vocale";
+      }
+      if (statusLabel) {
+        const t = TRACKS[currentIndex];
+        statusLabel.textContent = isPlaying
+          ? `En lecture : ${t.title}`
+          : (guideAudioEl.currentTime > 0 ? `En pause : ${t.title}` : `Prêt à écouter : ${t.title}`);
+      }
+      root.querySelectorAll("[data-guide-card]").forEach((card) => {
+        const idx = Number(card.getAttribute("data-guide-card"));
+        card.classList.toggle("active-step", idx === currentIndex && (isPlaying || guideAudioEl.currentTime > 0));
+      });
+      root.querySelectorAll("[data-guide-play]").forEach((btn) => {
+        const idx = Number(btn.getAttribute("data-guide-play"));
+        if (idx === currentIndex && isPlaying) {
+          btn.innerHTML = "&#9208; Pause";
+          btn.classList.add("btn-primary");
+          btn.classList.remove("btn-navy");
+        } else {
+          btn.innerHTML = "&#9654; Écouter cette étape";
+          btn.classList.remove("btn-primary");
+          btn.classList.add("btn-navy");
+        }
+      });
+    }
+
+    function playTrack(idx, tour, shouldScroll) {
+      if (idx < 0 || idx >= TRACKS.length) return;
+      isTourMode = !!tour;
+      const sameTrack = currentIndex === idx && guideAudioEl.src && guideAudioEl.src.includes(TRACKS[idx].src);
+      currentIndex = idx;
+      if (!sameTrack) {
+        guideAudioEl.src = TRACKS[idx].src;
+        if (progressFill) progressFill.style.width = "0%";
+      }
+      const playPromise = guideAudioEl.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          isPlaying = true;
+          syncUI();
+        }).catch(() => {
+          isPlaying = false;
+          syncUI();
+          S.showToast("Appuyez sur le bouton Lecture pour activer le son.");
+        });
+      } else {
+        isPlaying = true;
+        syncUI();
+      }
+      if (shouldScroll) {
+        const card = root.querySelector(`[data-guide-card="${idx}"]`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    guideStopFn = () => {
+      if (guideAudioEl) {
+        guideAudioEl.pause();
+      }
+      isPlaying = false;
+      isTourMode = false;
+      syncUI();
+    };
+
+    guideAudioEl.addEventListener("timeupdate", () => {
+      const cur = guideAudioEl.currentTime || 0;
+      const dur = guideAudioEl.duration || 0;
+      if (progressFill && dur > 0) {
+        progressFill.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+      }
+      if (timeLabel) {
+        timeLabel.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+      }
+    });
+
+    guideAudioEl.addEventListener("ended", () => {
+      if (isTourMode && currentIndex + 1 < TRACKS.length) {
+        playTrack(currentIndex + 1, true, true);
+      } else {
+        isPlaying = false;
+        isTourMode = false;
+        syncUI();
+        if (currentIndex === TRACKS.length - 1) {
+          S.showToast("Visite guidée terminée ! Vous êtes prêt à commander.");
+        }
+      }
+    });
+
+    if (playAllBtn) {
+      playAllBtn.addEventListener("click", () => {
+        if (isPlaying) {
+          guideAudioEl.pause();
+          isPlaying = false;
+          syncUI();
+        } else {
+          playTrack(currentIndex, true, false);
+        }
+      });
+    }
+
+    if (restartBtn) {
+      restartBtn.addEventListener("click", () => {
+        guideAudioEl.currentTime = 0;
+        playTrack(0, true, false);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const nextIdx = (currentIndex + 1) % TRACKS.length;
+        playTrack(nextIdx, true, true);
+      });
+    }
+
+    if (progressBar) {
+      progressBar.addEventListener("click", (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+        if (guideAudioEl.duration) {
+          guideAudioEl.currentTime = ratio * guideAudioEl.duration;
+        }
+      });
+    }
+
+    root.querySelectorAll("[data-guide-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-guide-play"));
+        if (idx === currentIndex && isPlaying) {
+          guideAudioEl.pause();
+          isPlaying = false;
+          syncUI();
+        } else {
+          playTrack(idx, false, false);
+        }
+      });
+    });
+
+    const copyNumBtn = document.getElementById("guide-copy-momo");
+    if (copyNumBtn) {
+      copyNumBtn.addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText("698100782").catch(() => {});
+        S.showToast("Numéro +237 698 100 782 copié !");
+      });
+    }
+
+    const testHatBtn = document.getElementById("guide-test-hat");
+    if (testHatBtn) {
+      testHatBtn.addEventListener("click", () => {
+        stopGuideAudio();
+        window.location.hash = "#boutique";
+        setTimeout(() => openProductModal("TS-CH-016"), 120);
+      });
+    }
+
+    syncUI();
+  }
+
   function init() {
     const simpleBtn = document.getElementById("mode-simple-btn");
     const complexBtn = document.getElementById("mode-complex-btn");
@@ -2742,6 +2950,7 @@ window.THOMSPORT_STOREFRONT = (function () {
     initModelUploads();
     initReviewsAndClub();
     initCompteProTracker();
+    initVoiceGuide();
 
     const renderAll = () => {
       renderPriceModeBar();
@@ -2756,5 +2965,5 @@ window.THOMSPORT_STOREFRONT = (function () {
     S.subscribe(renderAll);
   }
 
-  return { init, openProductModal, openOfficialReceiptModal, printOrderProforma, mountInternalQuoteBuilder, selectFabricInAtelier };
+  return { init, openProductModal, openOfficialReceiptModal, printOrderProforma, mountInternalQuoteBuilder, selectFabricInAtelier, stopGuideAudio };
 })();

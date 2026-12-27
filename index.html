@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23071226' stroke='%23ff6b00' stroke-width='5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='26' fill='%23ffffff'%3ETS%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=42" />
+  <link rel="stylesheet" href="styles.css?v=45" />
 </head>
 <body>
   <!-- Exact thomsport.vercel.app Top Announcement Bar -->
@@ -46,8 +46,9 @@
       <nav class="main-nav" aria-label="Navigation principale" id="main-nav">
         <a href="#accueil" data-route="accueil">ACCUEIL</a>
         <a href="#boutique" data-route="boutique">BOUTIQUE</a>
+        <a href="#guide" data-route="guide" class="nav-accent">&#128266; GUIDE VOCAL</a>
         <a href="#tissus" data-route="tissus">TISSUS</a>
-        <a href="#videos" data-route="videos" class="nav-accent">&#9881; MACHINES</a>
+        <a href="#videos" data-route="videos">&#9881; MACHINES</a>
         <a href="#atelier" data-route="atelier">ATELIER</a>
         <a href="#votre-modele" data-route="votre-modele">MODÈLE</a>
         <a href="#packs" data-route="packs">PACKS</a>
@@ -77,6 +78,7 @@
     <div class="mobile-nav" id="mobile-nav" hidden>
       <a href="#accueil">Accueil</a>
       <a href="#boutique">Boutique</a>
+      <a href="#guide">&#128266; Comment commander (Guide vocal)</a>
       <a href="#tissus">Tissus</a>
       <a href="#videos">&#9881; Machines</a>
       <a href="#atelier">Atelier</a>
@@ -107,8 +109,8 @@
             </p>
             <div class="hero-ctas">
               <a href="#boutique" class="btn btn-primary btn-lg">OUVRIR LA BOUTIQUE (FCFA) &rarr;</a>
+              <a href="#guide" class="btn btn-outline-light btn-lg">&#128266; COMMENT COMMANDER (VOIX)</a>
               <a href="#votre-modele" class="btn btn-outline-light btn-lg">DÉPOSER VOTRE MODÈLE</a>
-              <a href="#videos" class="btn btn-outline-light btn-lg">&#9654; NOS MACHINES (4 VIDÉOS)</a>
             </div>
           </div>
         </div>
@@ -515,6 +517,130 @@
     </section>
 
     <!-- =========================================================
+         PAGE GUIDE VOCAL (#guide) : Explication vocale humaine pas à pas
+         ========================================================= -->
+    <section class="page-view" id="page-guide" hidden>
+      <div class="container section-pad">
+        <div class="section-header">
+          <div>
+            <span class="kicker">GUIDE AUDIO HUMAIN · COMMENT ÇA MARCHE</span>
+            <h1>Comment commander chez Thom'Sport COLLECTION</h1>
+            <p class="section-sub">Appuyez sur lecture pour écouter notre conseillère vous expliquer chaque étape simplement, comme au téléphone, puis commandez en quelques clics.</p>
+          </div>
+          <a href="#boutique" class="btn btn-primary">Aller à la Boutique &rarr;</a>
+        </div>
+
+        <!-- Console Audio Principale -->
+        <div class="guide-console">
+          <div class="guide-console-top">
+            <div class="guide-host">
+              <div class="guide-avatar-wrap">
+                <img src="assets/images/logo-thomsport-whatsapp.jpg" alt="Conseillère Thom'Sport COLLECTION" />
+              </div>
+              <div>
+                <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:#ff944d;font-weight:800;">Voix humaine · Visite guidée complète (2 min)</div>
+                <h2 style="margin:3px 0 4px;font-family:var(--font-display);font-size:1.3rem;color:#ffffff;">Votre conseillère Thom'Sport vous guide pas à pas</h2>
+                <div style="font-size:0.84rem;color:#cbd5e1;">Idéal sur téléphone : écoutez toute l'explication d'un coup, ou cliquez sur l'étape qui vous intéresse.</div>
+              </div>
+            </div>
+            <div class="voice-wave" id="guide-voice-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="guide-controls-row">
+            <button type="button" class="btn btn-primary btn-lg" id="guide-play-all">&#9654; Écouter toute l'explication vocale</button>
+            <button type="button" class="btn btn-outline-light" id="guide-next">&#9197; Étape suivante</button>
+            <button type="button" class="btn btn-outline-light" id="guide-restart">&#8634; Recommencer</button>
+          </div>
+
+          <div class="guide-progress-wrap">
+            <div class="guide-progress-meta">
+              <strong id="guide-now-playing">Prêt à écouter : Bienvenue chez Thom'Sport COLLECTION</strong>
+              <span id="guide-time-label">0:00 / 0:00</span>
+            </div>
+            <div class="guide-progress-bar" id="guide-progress-bar" title="Cliquer pour avancer ou reculer">
+              <div class="guide-progress-fill" id="guide-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Les 6 Étapes Interactives -->
+        <div class="guide-steps-grid">
+          <article class="guide-step-card" data-guide-card="0">
+            <div class="guide-step-head">
+              <span class="guide-step-num">BIENVENUE</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="0">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Bienvenue à l'atelier Thom'Sport (Douala)</h3>
+            <p>Confection sur mesure de tenues de travail (tissu Grim), maillots de sport pour clubs et écoles, chemises d'entreprise, polos brodés, casquettes et chapeaux — commandez directement depuis votre téléphone, à l'unité ou en grande série.</p>
+            <div class="guide-step-actions">
+              <a href="#boutique" class="btn btn-outline btn-sm">Voir les 21 articles &rarr;</a>
+            </div>
+          </article>
+
+          <article class="guide-step-card" data-guide-card="1">
+            <div class="guide-step-head">
+              <span class="guide-step-num">ÉTAPE 1</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="1">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Choisir la tenue &amp; voir les couleurs en direct</h3>
+            <p>Ouvrez un article, choisissez <strong>Modèle simple</strong> ou <strong>Modèle compliqué</strong> et votre tissu, puis cliquez sur n'importe quelle couleur (Noir, Rouge, Bleu, Vert, Blanc, Gris, Jaune, Orange…) : <strong>la photo change immédiatement de couleur devant vos yeux</strong> !</p>
+            <div class="guide-step-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="guide-test-hat">Essayer sur un Chapeau &rarr;</button>
+            </div>
+          </article>
+
+          <article class="guide-step-card" data-guide-card="2">
+            <div class="guide-step-head">
+              <span class="guide-step-num">ÉTAPE 2</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="2">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Choisir la bonne taille (vêtements &amp; chapeaux)</h3>
+            <p>Pour les vêtements : tailles <strong>XS à XXL</strong> avec guide en cm. Pour les chapeaux et casquettes : <strong>Enfant (52–54 cm), S, M, L, XL</strong> ou <strong>tour de tête sur mesure</strong> avec le guide intégré pour mesurer facilement.</p>
+          </article>
+
+          <article class="guide-step-card" data-guide-card="3">
+            <div class="guide-step-head">
+              <span class="guide-step-num">ÉTAPE 3</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="3">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Commander plusieurs couleurs ou tailles en un seul lot</h3>
+            <p>Besoin de mélanger plusieurs couleurs ? Cliquez sur <strong>« + Ajouter ce choix à mon lot »</strong> après chaque couleur : la fenêtre reste ouverte et calcule votre total automatiquement.</p>
+            <div class="guide-mini-example">
+              <strong>Exemple réel :</strong> 3 &times; Noir (M) + 5 &times; Bleu Royal (L) + 8 &times; Vert (M) = <strong>16 chapeaux</strong> &rarr; <strong>64 000 FCFA</strong> calculés tout seuls, puis 1 clic sur <em>Tout ajouter au panier</em> !
+            </div>
+          </article>
+
+          <article class="guide-step-card" data-guide-card="4">
+            <div class="guide-step-head">
+              <span class="guide-step-num">ÉTAPE 4</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="4">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Reçu Officiel, Paiement MTN MoMo / Orange Money &amp; WhatsApp</h3>
+            <p>Validez votre panier pour afficher aussitôt votre <strong>Grand Reçu Officiel Thom'Sport</strong> (prêt à capturer ou télécharger en PDF). Faites ensuite le dépôt <strong>MTN MoMo (*126#)</strong> ou <strong>Orange Money (#150#)</strong> au <strong>+237 698 100 782</strong>, puis cliquez sur le bouton vert <strong>WhatsApp</strong> pour envoyer votre reçu et votre preuve à l'atelier.</p>
+            <div class="guide-step-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="guide-copy-momo">Copier le numéro : 698 100 782</button>
+            </div>
+          </article>
+
+          <article class="guide-step-card" data-guide-card="5">
+            <div class="guide-step-head">
+              <span class="guide-step-num">ÉTAPE 5</span>
+              <button type="button" class="btn btn-navy btn-sm" data-guide-play="5">&#9654; Écouter cette étape</button>
+            </div>
+            <h3>Délais atelier &amp; livraison partout au Cameroun</h3>
+            <p><strong>1 à 9 pièces :</strong> 2 à 5 jours ouvrés &middot; <strong>10 à 49 pièces :</strong> 4 à 7 jours &middot; <strong>50 à 99 pièces :</strong> 7 à 10 jours &middot; <strong>100+ pièces :</strong> 10 à 15 jours.<br/><strong>Livraison Coursier :</strong> Douala &middot; <strong>Expédition par agence de bus ou train :</strong> toutes les autres villes du Cameroun.</p>
+            <div class="guide-step-actions">
+              <a href="#boutique" class="btn btn-primary btn-sm">Commencer ma commande &rarr;</a>
+              <a href="https://wa.me/237698100782" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Poser une question WhatsApp</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
          RAYON ADMINISTRATEUR (#admin) : Inventaire + Prix + Devis + Commandes
          ========================================================= -->
     <section id="view-admin" class="page-view private-shell" hidden></section>
@@ -557,6 +683,7 @@
         <ul>
           <li><a href="#accueil">Accueil</a></li>
           <li><a href="#boutique">Boutique Officielle</a></li>
+          <li><a href="#guide">&#128266; Comment commander (Guide vocal)</a></li>
           <li><a href="#tissus">Nos 11 Tissus (Grand Format)</a></li>
           <li><a href="#videos">&#9881; Nos Machines en Action</a></li>
           <li><a href="#atelier">Atelier Flocage &amp; Broderie</a></li>
@@ -654,11 +781,11 @@
     WhatsApp Direct
   </a>
 
-  <script src="js/data.js?v=44"></script>
-  <script src="js/state.js?v=44"></script>
-  <script src="js/storefront.js?v=44"></script>
-  <script src="js/admin.js?v=44"></script>
-  <script src="js/production.js?v=44"></script>
-  <script src="js/app.js?v=44"></script>
+  <script src="js/data.js?v=45"></script>
+  <script src="js/state.js?v=45"></script>
+  <script src="js/storefront.js?v=45"></script>
+  <script src="js/admin.js?v=45"></script>
+  <script src="js/production.js?v=45"></script>
+  <script src="js/app.js?v=45"></script>
 </body>
 </html>

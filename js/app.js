@@ -14,6 +14,8 @@
     "#modeles": "page-votre-modele",
     "#packs": "page-packs",
     "#avis": "page-avis",
+    "#guide": "page-guide",
+    "#comment-commander": "page-guide",
     "#compte": "page-compte",
     "#admin": "view-admin",
     "#production": "view-production"
@@ -27,6 +29,10 @@
     const mobileNav = document.getElementById("mobile-nav");
     if (mobileNav) mobileNav.hidden = true;
 
+    if (targetId !== "page-guide" && Storefront && typeof Storefront.stopGuideAudio === "function") {
+      Storefront.stopGuideAudio();
+    }
+
     document.querySelectorAll(".page-view").forEach((section) => {
       section.hidden = section.id !== targetId;
     });
@@ -36,7 +42,9 @@
 
     document.querySelectorAll("#main-nav a").forEach((a) => {
       const linkRoute = "#" + a.getAttribute("data-route");
-      const isMatch = linkRoute === route || (route === "#modeles" && linkRoute === "#votre-modele");
+      const isMatch = linkRoute === route
+        || (route === "#modeles" && linkRoute === "#votre-modele")
+        || (route === "#comment-commander" && linkRoute === "#guide");
       a.classList.toggle("active", isMatch);
     });
 
