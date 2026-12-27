@@ -287,8 +287,8 @@ window.THOMSPORT_DATA = (function () {
       complexDesc: "Chapeau doublé avec œillets brodés, surpiqûre orange contrastée et logo brodé relief.",
       fabrics: ["grim", "coton-simple", "toile-sac"],
       colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
-      sizes: ["UNIQUE"],
-      stock: { UNIQUE: 28 }
+      sizes: ["Enfant (52–54 cm)", "S (55–56 cm)", "M (57–58 cm)", "L (59–60 cm)", "XL (61–62 cm)"],
+      stock: { "Enfant (52–54 cm)": 6, "S (55–56 cm)": 8, "M (57–58 cm)": 14, "L (59–60 cm)": 10, "XL (61–62 cm)": 6 }
     },
     {
       id: "TS-CH-017",
@@ -303,8 +303,8 @@ window.THOMSPORT_DATA = (function () {
       complexDesc: "Large bord avec passepoil orange, œillets d'aération métal, cordon réglable et broderie frontale.",
       fabrics: ["grim", "toile-sac", "coton-simple"],
       colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
-      sizes: ["UNIQUE"],
-      stock: { UNIQUE: 24 }
+      sizes: ["Enfant (52–54 cm)", "S (55–56 cm)", "M (57–58 cm)", "L (59–60 cm)", "XL (61–62 cm)"],
+      stock: { "Enfant (52–54 cm)": 5, "S (55–56 cm)": 6, "M (57–58 cm)": 12, "L (59–60 cm)": 10, "XL (61–62 cm)": 6 }
     },
     {
       id: "TS-CH-018",
@@ -319,8 +319,8 @@ window.THOMSPORT_DATA = (function () {
       complexDesc: "Visière sandwich bicolore orange, œillets brodés contrastés et broderie haute densité.",
       fabrics: ["grim", "coton-simple", "tissu-polo"],
       colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
-      sizes: ["UNIQUE"],
-      stock: { UNIQUE: 34 }
+      sizes: ["Enfant (52–55 cm)", "Adulte Standard (56–60 cm)", "Grand / XL (61–63 cm)"],
+      stock: { "Enfant (52–55 cm)": 8, "Adulte Standard (56–60 cm)": 22, "Grand / XL (61–63 cm)": 10 }
     },
     {
       id: "TS-CH-019",
@@ -335,8 +335,8 @@ window.THOMSPORT_DATA = (function () {
       complexDesc: "Passepoils contrastés orange sur la calotte et visière sandwich + broderie frontale.",
       fabrics: ["coton-simple", "grim", "tissu-polo"],
       colors: ["Bleu Nuit", "Noir", "Blanc", "Gris", "Rouge", "Vert", "Kaki", "Bleu Royal", "Orange", "Jaune", "Bordeaux", "Beige"],
-      sizes: ["UNIQUE"],
-      stock: { UNIQUE: 26 }
+      sizes: ["Enfant (52–55 cm)", "Adulte Standard (56–60 cm)", "Grand / XL (61–63 cm)"],
+      stock: { "Enfant (52–55 cm)": 6, "Adulte Standard (56–60 cm)": 18, "Grand / XL (61–63 cm)": 8 }
     },
     {
       id: "TS-HT-001",

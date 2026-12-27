@@ -568,10 +568,16 @@ window.THOMSPORT_STOREFRONT = (function () {
       complexity: st.priceMode,
       fabricId: p.fabrics[0],
       color: initialColor || p.colors[0],
-      size: p.sizes.find((sz) => (p.stock[sz] || 0) > 0) || p.sizes[0],
+      size: p.sizes.find((sz) => sz.startsWith("M ") || sz.startsWith("Adulte Standard")) || p.sizes.find((sz) => (p.stock[sz] || 0) > 0) || p.sizes[0],
+      customSize: "",
       markingId: "standard",
       qty: 1
     };
+    const lotItems = [];
+
+    function getEffectiveSize() {
+      return sel.customSize ? `Sur mesure (${sel.customSize})` : sel.size;
+    }
 
     function applyModalPreviewColor() {
       const imgEl = document.getElementById("modal-product-img");
@@ -588,14 +594,47 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
     }
 
+    function addCurrentChoiceToLot() {
+      const fab = S.getFabricById(sel.fabricId);
+      const mark = S.getMarkingById(sel.markingId);
+      const unitPrice = S.computeUnitPrice(p, sel);
+      const effSize = getEffectiveSize();
+      const key = `${sel.color}|${effSize}|${fab.id}|${sel.complexity}|${mark.id}`;
+      const existing = lotItems.find((x) => x.key === key);
+      if (existing) {
+        existing.qty += sel.qty;
+      } else {
+        lotItems.push({
+          key,
+          color: sel.color,
+          size: effSize,
+          fabricId: fab.id,
+          fabricName: fab.name,
+          complexity: sel.complexity,
+          markingId: mark.id,
+          markingLabel: mark.label,
+          unitPrice,
+          qty: sel.qty
+        });
+      }
+      S.showToast(`Ajouté au lot : ${sel.qty} × ${sel.color} (${effSize})`);
+      sel.qty = 1;
+      draw();
+    }
+
     function draw() {
       const fab = S.getFabricById(sel.fabricId);
       const mark = S.getMarkingById(sel.markingId);
       const unitPrice = S.computeUnitPrice(p, sel);
-      const total = unitPrice * sel.qty;
+      const currentTotal = unitPrice * sel.qty;
+      const lotQty = lotItems.reduce((s, it) => s + it.qty, 0);
+      const lotTotal = lotItems.reduce((s, it) => s + it.unitPrice * it.qty, 0);
+      const displayQty = lotItems.length ? lotQty : sel.qty;
+      const displayTotal = lotItems.length ? lotTotal : currentTotal;
       const sizeStock = p.stock ? (p.stock[sel.size] || 0) : 0;
       const hasMultiSizes = p.sizes.length > 1;
-      const delEst = S.getDeliveryEstimate(p, sel);
+      const isHat = p.category === "chapeaux";
+      const delEst = S.getDeliveryEstimate(p, { complexity: sel.complexity, markingId: sel.markingId, qty: displayQty });
 
       // Keep cached image immediately if already recolored to avoid flicker on redraw
       const targetHex = getRecolorTargetHex(sel.color);
@@ -650,14 +689,34 @@ window.THOMSPORT_STOREFRONT = (function () {
             </div>
 
             <div class="option-group">
-              <span class="option-label">3. Taille</span>
+              <span class="option-label">3. ${isHat ? "Taille / Tour de tête (cm)" : "Taille"}</span>
               <div class="pill-choices">
                 ${p.sizes.map((sz) => {
                   const q = (p.stock && p.stock[sz]) || 0;
-                  return `<button type="button" class="choice-pill ${sz === sel.size ? "active" : ""} ${q === 0 ? "out" : ""}" data-m-size="${sz}">${esc(sz)} (${q})</button>`;
+                  return `<button type="button" class="choice-pill ${!sel.customSize && sz === sel.size ? "active" : ""} ${q === 0 ? "out" : ""}" data-m-size="${esc(sz)}">${esc(sz)} (${q})</button>`;
                 }).join("")}
               </div>
-              ${hasMultiSizes ? `
+              ${isHat ? `
+                <div style="margin-top:8px;">
+                  <input type="text" id="m-custom-size" value="${esc(sel.customSize)}" placeholder="Tour de tête sur mesure en cm (ex : 58,5 cm ou 63 cm)" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;" />
+                </div>
+                <details class="size-guide-details">
+                  <summary>Guide des tailles Chapeaux — Comment mesurer son tour de tête (cm)</summary>
+                  <p style="font-size:0.76rem;color:var(--text-muted);margin:6px 0 8px;line-height:1.45;">
+                    Passez un mètre ruban souple autour de la tête, à environ <strong>1 cm au-dessus des sourcils et des oreilles</strong>, sans trop serrer.
+                  </p>
+                  <table class="size-guide-table">
+                    <thead><tr><th>Taille</th><th>Tour de tête (cm)</th><th>Profil conseillé</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>Enfant</strong></td><td>52 – 54 cm</td><td>Enfants &amp; juniors</td></tr>
+                      <tr><td><strong>S</strong></td><td>55 – 56 cm</td><td>Petit tour de tête adulte</td></tr>
+                      <tr><td><strong>M (Standard)</strong></td><td>57 – 58 cm</td><td>Taille adulte la plus courante</td></tr>
+                      <tr><td><strong>L</strong></td><td>59 – 60 cm</td><td>Adulte moyen / grand</td></tr>
+                      <tr><td><strong>XL</strong></td><td>61 – 62 cm</td><td>Grand tour de tête</td></tr>
+                    </tbody>
+                  </table>
+                </details>
+              ` : (hasMultiSizes ? `
                 <details class="size-guide-details">
                   <summary>Guide des tailles (cm) — Cameroun / Standard</summary>
                   <table class="size-guide-table">
@@ -672,7 +731,7 @@ window.THOMSPORT_STOREFRONT = (function () {
                     </tbody>
                   </table>
                 </details>
-              ` : ""}
+              ` : "")}
             </div>
 
             <div class="option-group">
@@ -701,7 +760,7 @@ window.THOMSPORT_STOREFRONT = (function () {
             <div class="delivery-info-box">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b00" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <div style="flex:1;">
-                <div>Délai estimé (${sel.qty} pièce${sel.qty > 1 ? "s" : ""}) : <strong>${esc(delEst.label)}</strong></div>
+                <div>Délai estimé (${displayQty} pièce${displayQty > 1 ? "s" : ""}) : <strong>${esc(delEst.label)}</strong></div>
                 <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${esc(delEst.note)}</div>
                 <details class="size-guide-details" style="margin-top:8px;">
                   <summary>Pourquoi le délai change selon la quantité ? (Barème atelier)</summary>
@@ -711,31 +770,74 @@ window.THOMSPORT_STOREFRONT = (function () {
                   <table class="size-guide-table">
                     <thead><tr><th>Quantité</th><th>Délai atelier &amp; livraison</th></tr></thead>
                     <tbody>
-                      <tr style="${sel.qty < 10 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>1 à 9 pièces</strong></td><td>${esc(S.getDeliveryEstimate(p, { complexity: sel.complexity, markingId: sel.markingId, qty: 1 }).label)}</td></tr>
-                      <tr style="${sel.qty >= 10 && sel.qty < 50 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>10 à 49 pièces</strong></td><td>4 à 7 jours ouvrés (petite série / équipe)</td></tr>
-                      <tr style="${sel.qty >= 50 && sel.qty < 100 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>50 à 99 pièces</strong></td><td>7 à 10 jours ouvrés (série entreprise / club)</td></tr>
-                      <tr style="${sel.qty >= 100 && sel.qty < 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>100 à 249 pièces</strong></td><td>10 à 15 jours ouvrés (grande série)</td></tr>
-                      <tr style="${sel.qty >= 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>250+ pièces</strong></td><td>15 à 21 jours ouvrés (3–4 sem. dès 1 000+ pcs)</td></tr>
+                      <tr style="${displayQty < 10 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>1 à 9 pièces</strong></td><td>${esc(S.getDeliveryEstimate(p, { complexity: sel.complexity, markingId: sel.markingId, qty: 1 }).label)}</td></tr>
+                      <tr style="${displayQty >= 10 && displayQty < 50 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>10 à 49 pièces</strong></td><td>4 à 7 jours ouvrés (petite série / équipe)</td></tr>
+                      <tr style="${displayQty >= 50 && displayQty < 100 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>50 à 99 pièces</strong></td><td>7 à 10 jours ouvrés (série entreprise / club)</td></tr>
+                      <tr style="${displayQty >= 100 && displayQty < 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>100 à 249 pièces</strong></td><td>10 à 15 jours ouvrés (grande série)</td></tr>
+                      <tr style="${displayQty >= 250 ? "background:#fff7ed;font-weight:700;" : ""}"><td><strong>250+ pièces</strong></td><td>15 à 21 jours ouvrés (3–4 sem. dès 1 000+ pcs)</td></tr>
                     </tbody>
                   </table>
                 </details>
               </div>
             </div>
 
+            <div style="margin-top:12px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:0.8rem;color:var(--navy);font-weight:700;">
+                  Quantité pour <span style="color:var(--orange-hover);">${esc(sel.color)}</span> (${esc(getEffectiveSize())}) :
+                </div>
+                <div class="qty-stepper">
+                  <button type="button" id="m-qty-minus">-</button>
+                  <input type="number" id="m-qty-input" min="1" max="500" value="${sel.qty}" aria-label="Quantité" style="width:48px;text-align:center;border:none;background:transparent;font-weight:800;font-size:0.92rem;color:var(--navy);" />
+                  <button type="button" id="m-qty-plus">+</button>
+                </div>
+              </div>
+              <button type="button" id="m-add-to-lot" class="btn btn-outline btn-sm" style="width:100%;margin-top:10px;border-color:var(--orange);color:var(--orange-hover);font-weight:800;">
+                + Ajouter ce choix à mon lot (plusieurs couleurs ou tailles)
+              </button>
+              <div style="font-size:0.72rem;color:var(--text-muted);margin-top:5px;text-align:center;">
+                Exemple : choisissez 3 Noir → « + Ajouter au lot », puis 5 Bleu → « + Ajouter au lot », puis 8 Vert → Total calculé automatiquement !
+              </div>
+            </div>
+
+            ${lotItems.length ? `
+              <div style="margin-top:12px;padding:12px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.85rem;color:var(--navy);">Mon lot composé (${lotQty} pièce${lotQty > 1 ? "s" : ""})</strong>
+                  <button type="button" id="m-clear-lot" style="background:none;border:none;color:#b91c1c;font-size:0.74rem;font-weight:700;cursor:pointer;text-decoration:underline;">Vider le lot</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${lotItems.map((it, idx) => `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ffffff;padding:7px 10px;border-radius:8px;border:1px solid #fed7aa;font-size:0.8rem;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="swatch-dot" style="background:${getSwatchHex(it.color)};margin-right:0;"></span>
+                        <strong>${it.qty} × ${esc(it.color)}</strong>
+                        <span style="color:var(--text-muted);">· ${esc(it.size)}</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                        <strong style="color:var(--navy);">${S.formatFCFA(it.unitPrice * it.qty)}</strong>
+                        <button type="button" data-lot-remove="${idx}" aria-label="Retirer" style="background:#fee2e2;color:#b91c1c;border:none;width:22px;height:22px;border-radius:50%;font-weight:800;cursor:pointer;line-height:1;">&times;</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+
             <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--border);margin-top:14px;">
               <div>
-                <div style="font-size:0.78rem;color:var(--text-muted);">Total (${sel.qty} pièce${sel.qty > 1 ? "s" : ""})</div>
-                <div style="font-family:var(--font-display);font-size:1.35rem;font-weight:800;color:var(--orange-hover);">${S.formatFCFA(total)}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">${lotItems.length ? `Total du lot (${lotQty} pièce${lotQty > 1 ? "s" : ""})` : `Total (${sel.qty} pièce${sel.qty > 1 ? "s" : ""})`}</div>
+                <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:800;color:var(--orange-hover);">${S.formatFCFA(displayTotal)}</div>
               </div>
-              <div class="qty-stepper">
-                <button type="button" id="m-qty-minus">-</button>
-                <span>${sel.qty}</span>
-                <button type="button" id="m-qty-plus">+</button>
+              <div style="font-size:0.76rem;color:var(--text-muted);text-align:right;">
+                ${lotItems.length ? `${lotItems.length} choix différents` : `${S.formatFCFA(unitPrice)} / pièce`}
               </div>
             </div>
 
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-lg" id="m-add-cart" style="flex:1;">Ajouter au panier</button>
+              <button type="button" class="btn btn-primary btn-lg" id="m-add-cart" style="flex:1;">
+                ${lotItems.length ? `Tout ajouter au panier (${lotQty} pcs)` : "Ajouter au panier"}
+              </button>
               <button type="button" class="btn btn-whatsapp btn-lg" id="m-order-wa">WhatsApp</button>
             </div>
           </div>
@@ -751,8 +853,15 @@ window.THOMSPORT_STOREFRONT = (function () {
         b.addEventListener("click", () => { sel.fabricId = b.getAttribute("data-m-fabric"); draw(); });
       });
       body.querySelectorAll("[data-m-size]").forEach((b) => {
-        b.addEventListener("click", () => { sel.size = b.getAttribute("data-m-size"); draw(); });
+        b.addEventListener("click", () => { sel.size = b.getAttribute("data-m-size"); sel.customSize = ""; draw(); });
       });
+      const customSizeInp = document.getElementById("m-custom-size");
+      if (customSizeInp) {
+        customSizeInp.addEventListener("input", () => {
+          sel.customSize = customSizeInp.value.trim();
+          body.querySelectorAll("[data-m-size]").forEach((b) => b.classList.toggle("active", !sel.customSize && b.getAttribute("data-m-size") === sel.size));
+        });
+      }
       body.querySelectorAll("[data-m-color]").forEach((b) => {
         b.addEventListener("click", () => {
           sel.color = b.getAttribute("data-m-color");
@@ -761,13 +870,15 @@ window.THOMSPORT_STOREFRONT = (function () {
           const customEl = document.getElementById("m-custom-color");
           if (customEl) customEl.value = "";
           applyModalPreviewColor();
-          // Also sync boutique card behind the modal
           const cardImg = document.querySelector(`[data-card-img="${p.id}"]`);
           if (cardImg) {
             recolorProductImage(p, sel.color, (url) => {
               if (cardImg.isConnected) cardImg.src = url;
             });
           }
+          // Update the inline quantity label cleanly without full redraw
+          const qtyLbl = body.querySelector("#m-qty-minus")?.closest("div")?.parentElement?.querySelector("span");
+          if (qtyLbl) qtyLbl.textContent = sel.color;
         });
       });
       const customColInp = document.getElementById("m-custom-color");
@@ -784,15 +895,57 @@ window.THOMSPORT_STOREFRONT = (function () {
       });
       const minus = document.getElementById("m-qty-minus");
       const plus = document.getElementById("m-qty-plus");
+      const qtyInp = document.getElementById("m-qty-input");
       if (minus) minus.addEventListener("click", () => { sel.qty = Math.max(1, sel.qty - 1); draw(); });
       if (plus) plus.addEventListener("click", () => { sel.qty = Math.min(500, sel.qty + 1); draw(); });
+      if (qtyInp) {
+        qtyInp.addEventListener("change", () => {
+          sel.qty = Math.max(1, Math.min(500, Math.round(Number(qtyInp.value) || 1)));
+          draw();
+        });
+      }
+
+      const addLotBtn = document.getElementById("m-add-to-lot");
+      if (addLotBtn) addLotBtn.addEventListener("click", addCurrentChoiceToLot);
+
+      const clearLotBtn = document.getElementById("m-clear-lot");
+      if (clearLotBtn) clearLotBtn.addEventListener("click", () => { lotItems.length = 0; draw(); });
+
+      body.querySelectorAll("[data-lot-remove]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const idx = Number(b.getAttribute("data-lot-remove"));
+          if (!Number.isNaN(idx)) lotItems.splice(idx, 1);
+          draw();
+        });
+      });
 
       document.getElementById("m-add-cart").addEventListener("click", () => {
+        if (lotItems.length) {
+          lotItems.forEach((it) => {
+            S.addToCart({
+              productId: p.id,
+              name: p.name,
+              image: p.image,
+              size: it.size,
+              color: it.color,
+              fabricId: it.fabricId,
+              fabricName: it.fabricName,
+              complexity: it.complexity,
+              markingId: it.markingId,
+              markingLabel: it.markingLabel,
+              unitPrice: it.unitPrice,
+              qty: it.qty
+            });
+          });
+          modal.hidden = true;
+          S.showToast(`${lotQty} × ${p.name} (${lotItems.length} choix) ajoutés au panier !`);
+          return;
+        }
         S.addToCart({
           productId: p.id,
           name: p.name,
           image: p.image,
-          size: sel.size,
+          size: getEffectiveSize(),
           color: sel.color,
           fabricId: fab.id,
           fabricName: fab.name,
@@ -803,11 +956,39 @@ window.THOMSPORT_STOREFRONT = (function () {
           qty: sel.qty
         });
         modal.hidden = true;
-        S.showToast(`${p.name} ajouté au panier`);
+        S.showToast(`${p.name} (${sel.color}) ajouté au panier`);
       });
 
       document.getElementById("m-order-wa").addEventListener("click", () => {
-        S.createOrder({
+        if (lotItems.length) {
+          const breakdown = lotItems.map((it) => `${it.qty}x ${it.color} (${it.size})`).join(" + ");
+          const order = S.createOrder({
+            customer: "Demande WhatsApp (Lot multi-choix)",
+            phone: "Via WhatsApp Atelier",
+            profile: "WhatsApp",
+            productId: p.id,
+            productName: p.name,
+            complexity: sel.complexity,
+            fabricId: fab.id,
+            fabricName: fab.name,
+            marking: mark.id,
+            qty: lotQty,
+            color: lotItems.map((it) => `${it.qty}x ${it.color}`).join(", "),
+            sizeNotes: breakdown,
+            deliveryLabel: delEst.label,
+            paymentMethod: "MTN MoMo / Orange Money",
+            total: lotTotal,
+            notes: `Lot multi-couleurs / tailles : ${breakdown}`
+          });
+          S.sendFreeEmailReceipt(order);
+          modal.hidden = true;
+          openOfficialReceiptModal(order);
+          const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander un lot de ${lotQty}x ${p.name} : ${breakdown} | Tissu : ${fab.name} | Marquage : ${mark.label} | Délai estimé : ${delEst.label} | Total : ${S.formatFCFA(lotTotal)} (Réf : ${order.id})`;
+          window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+          return;
+        }
+        const effSize = getEffectiveSize();
+        const order = S.createOrder({
           customer: "Demande WhatsApp (Fiche produit)",
           phone: "Via WhatsApp Atelier",
           profile: "WhatsApp",
@@ -819,11 +1000,14 @@ window.THOMSPORT_STOREFRONT = (function () {
           marking: mark.id,
           qty: sel.qty,
           color: sel.color,
-          sizeNotes: `Taille ${sel.size} (${sel.qty} pcs)`,
-          total,
+          sizeNotes: `Taille ${effSize} (${sel.qty} pcs)`,
+          deliveryLabel: delEst.label,
+          paymentMethod: "MTN MoMo / Orange Money",
+          total: currentTotal,
           notes: "Demande envoyée sur WhatsApp depuis la fiche produit."
         });
-        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${sel.size} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total : ${S.formatFCFA(total)}`;
+        S.sendFreeEmailReceipt(order);
+        const msg = `Bonjour Thom'Sport COLLECTION ! Je souhaite commander : ${sel.qty}x ${p.name} | ${sel.complexity === "complex" ? "Modèle compliqué" : "Modèle simple"} | Tissu : ${fab.name} | Taille : ${effSize} | Couleur : ${sel.color} | Marquage : ${mark.label} | Total : ${S.formatFCFA(currentTotal)} (Réf : ${order.id})`;
         window.open(`https://wa.me/${D.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       });
     }

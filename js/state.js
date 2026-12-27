@@ -51,6 +51,10 @@ window.THOMSPORT_STATE = (function () {
           if (Array.isArray(dp.colors)) {
             lp.colors = clone(dp.colors);
           }
+          if (dp.category === "chapeaux" && (!Array.isArray(lp.sizes) || (lp.sizes.length === 1 && lp.sizes[0] === "UNIQUE"))) {
+            lp.sizes = clone(dp.sizes);
+            lp.stock = clone(dp.stock);
+          }
         }
       });
       const loadedFabrics = Array.isArray(parsed.fabrics) && parsed.fabrics.length ? parsed.fabrics : def.fabrics;
